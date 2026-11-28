@@ -1,6 +1,6 @@
 {
   "schema": "lottery-health-v1",
-  "generatedAt": "2026-11-28T10:23:19.889Z",
+  "generatedAt": "2026-11-28T21:50:17.051Z",
   "games": {
     "ssq": {
       "latestIssue": "2026136",
@@ -9,7 +9,7 @@
       "sourceRows": 3533,
       "independentlyVerified": 35,
       "sourceVerification": "cross-checked",
-      "lastCheckAt": "2026-11-28T10:23:19.889Z",
+      "lastCheckAt": "2026-11-28T21:50:17.051Z",
       "firstObservedAt": "2026-11-26T23:10:39.590Z",
       "statusCode": "on-schedule",
       "delayDays": 0,
@@ -19,18 +19,18 @@
       "mirrorError": ""
     },
     "dlt": {
-      "latestIssue": "2026135",
-      "latestDate": "2026-11-25",
-      "expectedBySchedule": "2026-11-25",
-      "sourceRows": 2953,
+      "latestIssue": "2026136",
+      "latestDate": "2026-11-28",
+      "expectedBySchedule": "2026-11-28",
+      "sourceRows": 2954,
       "independentlyVerified": 1,
       "sourceVerification": "single-source",
-      "lastCheckAt": "2026-11-28T10:23:19.889Z",
-      "firstObservedAt": "2026-11-25T15:30:09.796Z",
+      "lastCheckAt": "2026-11-28T21:50:17.051Z",
+      "firstObservedAt": "2026-11-28T21:50:17.051Z",
       "statusCode": "on-schedule",
       "delayDays": 0,
       "freshness": "最新开奖覆盖常规日程",
-      "settlement": "已核对12条，暂无逾期待核对记录",
+      "settlement": "已核对13条，暂无逾期待核对记录",
       "officialError": "HTTP Error 567: Unknown Status",
       "mirrorError": ""
     }

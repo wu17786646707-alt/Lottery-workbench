@@ -1,6 +1,6 @@
 {
   "schema": "lottery-static-v12",
-  "generatedAt": "2026-11-28T10:23:17.621922+00:00",
+  "generatedAt": "2026-11-28T21:50:14.737370+00:00",
   "ssq": [
     {
       "issue": "2026136",
@@ -67167,6 +67167,25 @@
   ],
   "dlt": [
     {
+      "issue": "2026136",
+      "date": "2026-11-28",
+      "main": [
+        1,
+        12,
+        24,
+        28,
+        32
+      ],
+      "extra": [
+        1,
+        8
+      ],
+      "verification": "single-source",
+      "sources": [
+        "yangxb919/lottery-data (来源声明500.com)"
+      ]
+    },
+    {
       "issue": "2026135",
       "date": "2026-11-25",
       "main": [
@@ -123300,8 +123319,8 @@
       "mirrorSource": "yangxb919/lottery-data",
       "mirrorError": "",
       "officialError": "HTTP Error 567: Unknown Status",
-      "latestIssue": "2026135",
-      "rows": 2953
+      "latestIssue": "2026136",
+      "rows": 2954
     }
   },
   "quarantine": []
