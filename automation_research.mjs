@@ -123,7 +123,14 @@ export function run(now=new Date(),root='.'){
   });
   const rec={joint:jointPlan(rows,game,{factor:acceptedFactor[game]}),revisionKey,revision:(priorRecord?.revision??(priorRecord?1:0))+1,columnSourceByMode:Object.fromEntries(modes.map(m=>[m,plans[m].source])),goldByMode:Object.fromEntries(modes.map(m=>[m,plans[m].gold])),stagesByMode:Object.fromEntries(modes.map(m=>[m,plans[m].stages])),primaryCompoundMode:'veteran',compoundDecision:'联合观察票以 joint.stages 为准，A/B/C 独立票为历史比较基线。',id:hash(`${game}|${target}|${rows[0].issue}|${revisionKey}`),game,targetDate:target,baseIssue:rows[0].issue,
    createdAt:now.toISOString(),policy:processPolicy,window:Math.min(30,rows.length),
-   origin:"GitHub Actions public automation; not the user's private device records",status:'pending',picks,compoundPicks,featureSnapshot:{previousIssue:rows[0].issue,patternHistory:historicPatterns(rows,game,60),method:'三阶段正式选号：先取23码，再按分区和奇偶缩至15码，定胆后取复式再取单式。形态依据包括软杀号、龙头凤尾、三区比例、奇偶大小、和值跨度、重号连号斜连号，双区独立研究；不代表预测概率',policy:processPolicy}};
+   origin:"GitHub Actions public automation; not the user's private device records",status:'pending',picks,compoundPicks,featureSnapshot:{previousIssue:rows[0].issue,patternHistory:historicPatterns(rows,game,60),method:'先按30期低频各区排除1码，再取23码，再按分区和奇偶缩至15码，定胆后取复式再取单式。两区共用正式排除记录，主区缩水参考分区与奇偶，双区独立研究；不代表预测概率',policy:processPolicy}};
+  // Invalid official tickets must never be published, including independently shaped researcher tickets.
+  const officialStages=[...rec.joint.stages,...rec.picks.filter(p=>p.mode!=='random'),...rec.compoundPicks,
+   ...Object.values(rec.columnSourceByMode),...Object.values(rec.stagesByMode).flat()];
+  for(const part of ['main','extra']){
+   const banned=rec.joint.exclusions[part].map(x=>x.number);
+   if(officialStages.some(t=>t[part].some(n=>banned.includes(n))))throw Error('正式排除号码出现在待发布候选中');
+  }
   if(index<0)records.push(rec);else records[index]=rec;
   changed=true;diagnostics[game].readiness='新建公开候选，待工作流提交到 GitHub';
  }

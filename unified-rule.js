@@ -1,5 +1,6 @@
 // Parameters are fixed for this release before comparison with prior draws.
-export const RULE='research-v18.28-short';
+import {officialExclusions} from './engine.js';
+export const RULE='research-v18.30-exclusions';
 const params={analyst:[.55,.45,.65],veteran:[.5,.5,.95],trend:[.35,.65,.65]};
 const asc=(a,b)=>a-b;
 const nums=items=>items.map(f=>f.n).sort(asc);
@@ -34,9 +35,15 @@ export function shaped(pool,size,gold,shape,weight){
   }
   return chosen;
 }
+export function eligible(rank,list){
+ const excluded=new Set(list.map(x=>x.number));
+ return rank.filter(f=>!excluded.has(f.n));
+}
 export function integrated(rows,game,mode,{useGold=true,outer=true}={}){
   const ssq=game==='ssq',mainMax=ssq?33:35,k=ssq?6:5,weights=params[mode];
-  const ranked=rankFacts(rows,mainMax,'main',weights),rear=rankFacts(rows,ssq?16:12,'extra',weights);
+  const exclusions=officialExclusions(rows,game);
+  const ranked=eligible(rankFacts(rows,mainMax,'main',weights),exclusions.main);
+  const rear=eligible(rankFacts(rows,ssq?16:12,'extra',weights),exclusions.extra);
   const zone=n=>Math.min(2,Math.floor((n-1)/(ssq?11:12))),sample=rows.slice(0,30).flatMap(d=>d.main);
   const shape={zone,shares:[0,1,2].map(z=>sample.filter(n=>zone(n)===z).length/sample.length),odd:sample.filter(n=>n%2).length/sample.length};
   const big=ranked.slice(0,23),mid=shaped(outer?big:ranked,15,[],shape,weights[2]);
@@ -50,5 +57,5 @@ export function integrated(rows,game,mode,{useGold=true,outer=true}={}){
   const gold=useGold?nums(candidates.slice(0,cap)):[];
   const budget=shaped(mid,k+2,gold,shape,weights[2]),single=shaped(budget,k,gold,shape,weights[2]);
   const stages=[big,mid,budget,single].map((p,i)=>({main:nums(p),extra:nums(rear.slice(0,[6,4,ssq?2:3,ssq?1:2][i]))}));
-  return {gold,stages,ranked,rear,shares:shape.shares,odd:shape.odd};
+  return {exclusions,gold,stages,ranked,rear,shares:shape.shares,odd:shape.odd};
 }

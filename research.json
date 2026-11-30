@@ -1,6 +1,6 @@
 {
   "schema": "lottery-public-research-v1",
-  "generatedAt": "2026-11-29T21:53:08.205Z",
+  "generatedAt": "2026-11-30T00:10:52.214Z",
   "records": [
     {
       "id": "d9fc9018",
@@ -58090,8 +58090,32 @@
     },
     {
       "joint": {
+        "exclusions": {
+          "game": "dlt",
+          "method": "cold",
+          "baseIssue": "2026136",
+          "window": 30,
+          "main": [
+            {
+              "number": 23,
+              "frequency": 1,
+              "miss": 11,
+              "lowerBound": false,
+              "reason": "近30期出现1次，按低频排序"
+            }
+          ],
+          "extra": [
+            {
+              "number": 5,
+              "frequency": 0,
+              "miss": 41,
+              "lowerBound": false,
+              "reason": "近30期出现0次，按低频排序"
+            }
+          ]
+        },
         "gapDepth": 2954,
-        "rule": "research-v18.28-joint",
+        "rule": "research-v18.30-joint",
         "factor": null,
         "gold": [],
         "stages": [
@@ -58697,8 +58721,8 @@
           ]
         ]
       },
-      "revisionKey": "e0e68fb0",
-      "revision": 1,
+      "revisionKey": "c9f21187",
+      "revision": 2,
       "columnSourceByMode": {
         "analyst": {
           "main": [
@@ -58986,12 +59010,12 @@
       },
       "primaryCompoundMode": "veteran",
       "compoundDecision": "联合观察票以 joint.stages 为准，A/B/C 独立票为历史比较基线。",
-      "id": "2c8246d6",
+      "id": "0e6c2bfb",
       "game": "dlt",
       "targetDate": "2026-11-30",
       "baseIssue": "2026136",
-      "createdAt": "2026-11-28T21:50:17.051Z",
-      "policy": "research-v18.28-short",
+      "createdAt": "2026-11-30T00:10:52.214Z",
+      "policy": "research-v18.30-exclusions",
       "window": 30,
       "origin": "GitHub Actions public automation; not the user's private device records",
       "status": "pending",
@@ -59013,7 +59037,7 @@
           "snapshot": {
             "baseIssue": "2026136",
             "window": 120,
-            "policy": "research-v18.28-short",
+            "policy": "research-v18.30-exclusions",
             "seed": "dlt|2026136|analyst|research-v17.0-shape-first|5|120",
             "hash": "1b96d92f",
             "search": 1,
@@ -59188,7 +59212,7 @@
           "snapshot": {
             "baseIssue": "2026136",
             "window": 120,
-            "policy": "research-v18.28-short",
+            "policy": "research-v18.30-exclusions",
             "seed": "dlt|2026136|veteran|research-v17.0-shape-first|5|120",
             "hash": "1b96d92f",
             "search": 1,
@@ -59363,7 +59387,7 @@
           "snapshot": {
             "baseIssue": "2026136",
             "window": 120,
-            "policy": "research-v18.28-short",
+            "policy": "research-v18.30-exclusions",
             "seed": "dlt|2026136|trend|research-v17.0-shape-first|5|120",
             "hash": "1b96d92f",
             "search": 1,
@@ -59810,7 +59834,7 @@
           "snapshot": {
             "baseIssue": "2026136",
             "window": 120,
-            "policy": "research-v18.28-short",
+            "policy": "research-v18.30-exclusions",
             "seed": "dlt|2026136|analyst|research-v17.0-shape-first|5|120|extension",
             "hash": "1b96d92f",
             "search": 1,
@@ -60016,7 +60040,7 @@
           "snapshot": {
             "baseIssue": "2026136",
             "window": 120,
-            "policy": "research-v18.28-short",
+            "policy": "research-v18.30-exclusions",
             "seed": "dlt|2026136|veteran|research-v17.0-shape-first|5|120|extension",
             "hash": "1b96d92f",
             "search": 1,
@@ -60222,7 +60246,7 @@
           "snapshot": {
             "baseIssue": "2026136",
             "window": 120,
-            "policy": "research-v18.28-short",
+            "policy": "research-v18.30-exclusions",
             "seed": "dlt|2026136|trend|research-v17.0-shape-first|5|120|extension",
             "hash": "1b96d92f",
             "search": 1,
@@ -60406,26 +60430,6 @@
               5
             ]
           }
-        },
-        {
-          "mode": "random",
-          "main": [
-            10,
-            12,
-            17,
-            19,
-            24,
-            26,
-            34
-          ],
-          "extra": [
-            5,
-            10
-          ],
-          "bets": 21,
-          "cost": 42,
-          "policy": "V18.4 prospective equal-cost random compound baseline",
-          "createdAt": "2026-11-28T21:50:17.289025+00:00"
         }
       ],
       "featureSnapshot": {
@@ -60760,53 +60764,38 @@
             "4": 0
           }
         },
-        "method": "三阶段正式选号：先取23码，再按分区和奇偶缩至15码，定胆后取复式再取单式。形态依据包括软杀号、龙头凤尾、三区比例、奇偶大小、和值跨度、重号连号斜连号，双区独立研究；不代表预测概率",
-        "policy": "research-v18.28-short"
-      },
-      "v187Compound": {
-        "createdAt": "2026-11-28T21:50:17.472Z",
-        "targetIssue": "2026137",
-        "targetDate": "2026-11-30",
-        "baseIssue": "2026136",
-        "mode": "multi",
-        "policy": "V18.7-lock-multiwindow-soft-kill-penalty",
-        "main": [
-          10,
-          12,
-          14,
-          24,
-          25
-        ],
-        "extra": [
-          1,
-          4,
-          6,
-          7,
-          8,
-          9,
-          12
-        ],
-        "softKills": {
-          "main": [
-            23,
-            30,
-            31,
-            21
-          ],
-          "extra": [
-            5
-          ]
-        },
-        "bets": 21,
-        "cost": 42,
-        "source": "GitHub Actions before-draw public record",
-        "explain": "只使用已开奖的10/30/60/120期频率，软杀号减分而非禁止；分数不是开奖概率。"
+        "method": "先按30期低频各区排除1码，再取23码，再按分区和奇偶缩至15码，定胆后取复式再取单式。两区共用正式排除记录，主区缩水参考分区与奇偶，双区独立研究；不代表预测概率",
+        "policy": "research-v18.30-exclusions"
       }
     },
     {
       "joint": {
+        "exclusions": {
+          "game": "ssq",
+          "method": "cold",
+          "baseIssue": "2026137",
+          "window": 30,
+          "main": [
+            {
+              "number": 8,
+              "frequency": 0,
+              "miss": 36,
+              "lowerBound": false,
+              "reason": "近30期出现0次，按低频排序"
+            }
+          ],
+          "extra": [
+            {
+              "number": 1,
+              "frequency": 0,
+              "miss": 43,
+              "lowerBound": false,
+              "reason": "近30期出现0次，按低频排序"
+            }
+          ]
+        },
         "gapDepth": 3534,
-        "rule": "research-v18.28-joint",
+        "rule": "research-v18.30-joint",
         "factor": null,
         "gold": [
           10
@@ -61436,8 +61425,8 @@
           ]
         ]
       },
-      "revisionKey": "8c1976ec",
-      "revision": 1,
+      "revisionKey": "b3d5077d",
+      "revision": 2,
       "columnSourceByMode": {
         "analyst": {
           "main": [
@@ -61728,12 +61717,12 @@
       },
       "primaryCompoundMode": "veteran",
       "compoundDecision": "联合观察票以 joint.stages 为准，A/B/C 独立票为历史比较基线。",
-      "id": "bec62997",
+      "id": "344816bf",
       "game": "ssq",
       "targetDate": "2026-12-01",
       "baseIssue": "2026137",
-      "createdAt": "2026-11-29T21:53:07.785Z",
-      "policy": "research-v18.28-short",
+      "createdAt": "2026-11-30T00:10:52.214Z",
+      "policy": "research-v18.30-exclusions",
       "window": 30,
       "origin": "GitHub Actions public automation; not the user's private device records",
       "status": "pending",
@@ -61755,7 +61744,7 @@
           "snapshot": {
             "baseIssue": "2026137",
             "window": 120,
-            "policy": "research-v18.28-short",
+            "policy": "research-v18.30-exclusions",
             "seed": "ssq|2026137|analyst|research-v17.0-shape-first|6|120",
             "hash": "a7d2bfbe",
             "search": 1,
@@ -61930,7 +61919,7 @@
           "snapshot": {
             "baseIssue": "2026137",
             "window": 120,
-            "policy": "research-v18.28-short",
+            "policy": "research-v18.30-exclusions",
             "seed": "ssq|2026137|veteran|research-v17.0-shape-first|6|120",
             "hash": "a7d2bfbe",
             "search": 1,
@@ -62105,7 +62094,7 @@
           "snapshot": {
             "baseIssue": "2026137",
             "window": 120,
-            "policy": "research-v18.28-short",
+            "policy": "research-v18.30-exclusions",
             "seed": "ssq|2026137|trend|research-v17.0-shape-first|6|120",
             "hash": "a7d2bfbe",
             "search": 1,
@@ -62552,7 +62541,7 @@
           "snapshot": {
             "baseIssue": "2026137",
             "window": 120,
-            "policy": "research-v18.28-short",
+            "policy": "research-v18.30-exclusions",
             "seed": "ssq|2026137|analyst|research-v17.0-shape-first|6|120|extension",
             "hash": "a7d2bfbe",
             "search": 1,
@@ -62758,7 +62747,7 @@
           "snapshot": {
             "baseIssue": "2026137",
             "window": 120,
-            "policy": "research-v18.28-short",
+            "policy": "research-v18.30-exclusions",
             "seed": "ssq|2026137|veteran|research-v17.0-shape-first|6|120|extension",
             "hash": "a7d2bfbe",
             "search": 1,
@@ -62964,7 +62953,7 @@
           "snapshot": {
             "baseIssue": "2026137",
             "window": 120,
-            "policy": "research-v18.28-short",
+            "policy": "research-v18.30-exclusions",
             "seed": "ssq|2026137|trend|research-v17.0-shape-first|6|120|extension",
             "hash": "a7d2bfbe",
             "search": 1,
@@ -63148,26 +63137,6 @@
               7
             ]
           }
-        },
-        {
-          "mode": "random",
-          "main": [
-            6,
-            14,
-            15,
-            22,
-            23,
-            28,
-            30,
-            32
-          ],
-          "extra": [
-            10
-          ],
-          "bets": 28,
-          "cost": 56,
-          "policy": "V18.4 prospective equal-cost random compound baseline",
-          "createdAt": "2026-11-29T21:53:08.055306+00:00"
         }
       ],
       "featureSnapshot": {
@@ -63505,46 +63474,8 @@
             "5": 0
           }
         },
-        "method": "三阶段正式选号：先取23码，再按分区和奇偶缩至15码，定胆后取复式再取单式。形态依据包括软杀号、龙头凤尾、三区比例、奇偶大小、和值跨度、重号连号斜连号，双区独立研究；不代表预测概率",
-        "policy": "research-v18.28-short"
-      },
-      "v187Compound": {
-        "createdAt": "2026-11-29T21:53:08.205Z",
-        "targetIssue": "2026138",
-        "targetDate": "2026-12-01",
-        "baseIssue": "2026137",
-        "mode": "multi",
-        "policy": "V18.7-lock-multiwindow-soft-kill-penalty",
-        "main": [
-          4,
-          10,
-          14,
-          22,
-          24,
-          26,
-          30
-        ],
-        "extra": [
-          4,
-          5,
-          11,
-          12
-        ],
-        "softKills": {
-          "main": [
-            8,
-            3,
-            23,
-            15
-          ],
-          "extra": [
-            7
-          ]
-        },
-        "bets": 28,
-        "cost": 56,
-        "source": "GitHub Actions before-draw public record",
-        "explain": "只使用已开奖的10/30/60/120期频率，软杀号减分而非禁止；分数不是开奖概率。"
+        "method": "先按30期低频各区排除1码，再取23码，再按分区和奇偶缩至15码，定胆后取复式再取单式。两区共用正式排除记录，主区缩水参考分区与奇偶，双区独立研究；不代表预测概率",
+        "policy": "research-v18.30-exclusions"
       }
     }
   ],
@@ -63612,7 +63543,7 @@
     "dlt": {
       "latest": "2026136",
       "target": "2026-11-30",
-      "readiness": "已采用当前策略和最新历史"
+      "readiness": "新建公开候选，待工作流提交到 GitHub"
     }
   }
 }

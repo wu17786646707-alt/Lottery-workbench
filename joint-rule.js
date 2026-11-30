@@ -1,5 +1,6 @@
-import {rankFacts,shaped} from './unified-rule.js';
-export const JOINT='research-v18.28-joint';
+import {officialExclusions} from './engine.js';
+import {rankFacts,shaped,eligible} from './unified-rule.js';
+export const JOINT='research-v18.30-joint';
 export const factors=['head','tail','size','sum','span'];
 const asc=(a,b)=>a-b;
 const nums=f=>f.map(x=>x.n).sort(asc);
@@ -25,7 +26,9 @@ export function jointPlan(history,game,{factor=null,useGold=true,outer=true}={})
   const rows=history,ssq=game==='ssq',max=ssq?33:35,k=ssq?6:5;
   if(rows.length<30)throw Error('联合方案至少需要30期历史');
   const recent=rows.slice(0,30),last10=recent.slice(0,10),zone=n=>Math.min(2,Math.floor((n-1)/(ssq?11:12)));
-  const facts=rankFacts(rows,max,'main',[.55,.45]),rear=rankFacts(rows,ssq?16:12,'extra',ssq?[.55,.45]:[.35,.65]);
+  const exclusions=officialExclusions(rows,game);
+  const allFacts=rankFacts(rows,max,'main',[.55,.45]),allRear=rankFacts(rows,ssq?16:12,'extra',ssq?[.55,.45]:[.35,.65]);
+  const facts=eligible(allFacts,exclusions.main),rear=eligible(allRear,exclusions.extra);
   const shape=sample=>{
     const all=sample.flatMap(d=>d.main);
     return {zone,shares:[0,1,2].map(z=>all.filter(n=>zone(n)===z).length/all.length),odd:all.filter(n=>n%2).length/all.length};
@@ -55,10 +58,10 @@ export function jointPlan(history,game,{factor=null,useGold=true,outer=true}={})
     const score=utility(subset,broad)-(factor? .08*Math.abs(observe(nums(subset),factor,max)-center)/scale:0);
     if(score>high){best=subset;high=score;}
   }
-  return {gapDepth:rows.length,rule:JOINT,factor,gold,stages:[big,mid,budget,best].map((p,i)=>({main:nums(p),extra:nums(rear.slice(0,[6,4,ssq?2:3,ssq?1:2][i]))})),
+  return {exclusions,gapDepth:rows.length,rule:JOINT,factor,gold,stages:[big,mid,budget,best].map((p,i)=>({main:nums(p),extra:nums(rear.slice(0,[6,4,ssq?2:3,ssq?1:2][i]))})),
     selected,proposals:proposals.map(nums),merits,zoneShares:[broad.shares,short.shares],
-    evidence:facts.map(f=>[f.n,f.thirty,f.change,f.frequencyRank,f.trendRank,+f.score.toFixed(4),f.ten,f.miss]),
-    rearEvidence:rear.map(f=>[f.n,f.thirty,f.change,f.frequencyRank,f.trendRank,+f.score.toFixed(4),f.ten,f.miss])};
+    evidence:allFacts.map(f=>[f.n,f.thirty,f.change,f.frequencyRank,f.trendRank,+f.score.toFixed(4),f.ten,f.miss]),
+    rearEvidence:allRear.map(f=>[f.n,f.thirty,f.change,f.frequencyRank,f.trendRank,+f.score.toFixed(4),f.ten,f.miss])};
 }
 export const stageHits=(joint,actual)=>joint.stages.map(p=>({
   main:p.main.filter(n=>actual.main.includes(n)),extra:p.extra.filter(n=>actual.extra.includes(n))

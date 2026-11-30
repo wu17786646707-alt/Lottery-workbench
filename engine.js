@@ -102,7 +102,25 @@ export function rollingCompoundBacktest(draws,game,mode='trend',config={}){
   disclaimer:'每期开奖前使用以前期数生成复式候选。主区/后区覆盖命中数不是盈利或中奖率；随选球数变多自然增加覆盖；理论随机值用于对照。'};
 }
 export const scoreLabel={analyst:'数据研究员 A',veteran:'经验研究员 B',trend:'走势图独立选号 C',random:'随机基准'};
-export function classifyKill(rows,game,method='cold',mainCount=5,extraCount=2){if(rows.length<30)throw Error('至少30期数据');if(!['cold','hot','miss'].includes(method))throw Error('杀号规则无效');const r=GAMES[game],out={game,method,baseIssue:rows[0].issue,window:rows.length,main:[],extra:[]};for(const [kind,max,k,count] of [['main',r.mainMax,r.mainCount,mainCount],['extra',r.extraMax,r.extraCount,extraCount]]){const st=stats(rows,kind,max),len=Math.max(0,Math.min(max-k,Number(count)||0)),order=Array.from({length:max},(_,i)=>i+1).sort((a,b)=>{let d=method==='miss'?st.miss[b-1]-st.miss[a-1]:method==='hot'?st.freq[b-1]-st.freq[a-1]:st.freq[a-1]-st.freq[b-1];return d||a-b});out[kind]=order.slice(0,len).map(n=>({number:n,frequency:st.freq[n-1],miss:st.miss[n-1],reason:method==='miss'?`当前遗漏${st.miss[n-1]}期，按最大遗漏排序`:method==='hot'?`近${rows.length}期出现${st.freq[n-1]}次，按高频排序`:`近${rows.length}期出现${st.freq[n-1]}次，按低频排序`}))}return out}
+export function classifyKill(rows,game,method='cold',mainCount=5,extraCount=2,window=rows.length){
+ if(window<30||rows.length<window)throw Error('统计窗口需要至少30期且已备齐');
+ if(!['cold','hot','miss'].includes(method))throw Error('杀号规则无效');
+ const cfg=GAMES[game],out={game,method,baseIssue:rows[0].issue,window,main:[],extra:[]};
+ for(const [part,max,k,count] of [['main',cfg.mainMax,cfg.mainCount,mainCount],['extra',cfg.extraMax,cfg.extraCount,extraCount]]){
+  if(!Number.isInteger(count)||count<0||count>max-k)throw Error('排除个数应为范围内的整数');
+  const counts=stats(rows.slice(0,window),part,max).freq;
+  const facts=counts.map((frequency,i)=>{
+   const number=i+1,index=rows.findIndex(d=>d[part].includes(number));
+   return {number,frequency,miss:index<0?rows.length:index,lowerBound:index<0};
+  });
+  facts.sort((a,b)=>(method==='miss'?b.miss-a.miss:method==='hot'?b.frequency-a.frequency:a.frequency-b.frequency)||a.number-b.number);
+  out[part]=facts.slice(0,count).map(f=>({...f,reason:method==='miss'?'按可见历史的连续遗漏排序':'近'+window+'期出现'+f.frequency+'次，按'+(method==='hot'?'高':'低')+'频排序'}));
+ }
+ return out;
+}
+export function officialExclusions(rows,game){
+ return classifyKill(rows,game,'cold',1,1,30);
+}
 export const hit=(a,b)=>a.filter(n=>b.includes(n)).length;
 export function nextDraw(rows,baseIssue){return [...rows].filter(x=>x.issue>baseIssue).sort((a,b)=>a.issue.localeCompare(b.issue))[0]||null}
 function signPermutationP(diffs,seed,iterations=999){const abs=Math.abs(mean(diffs)),r=rngFrom(seed);if(!diffs.length)return 1;let ext=1;for(let i=0;i<iterations;i++){let x=0;for(const d of diffs)x+=d*(r()<.5?-1:1);if(Math.abs(x/diffs.length)>=abs-1e-12)ext++}return ext/(iterations+1)}
@@ -121,7 +139,7 @@ export function rollingBacktest(draws,game,config={}){const ordered=[...draws].s
  return {game,train,test,actual:series.length,policy:POLICY,asOf:ordered.at(-1)?.issue,summary,series,disclaimer:'时间滚动回放，不含未来数据；随机对照每期采用24个独立固定种子，p值与置信区间均为探索性，采用保守多重比较校正。重复调参和回看可能使统计结论失真，不代表未来中奖概率提升。'};
 }
 export function evaluateKills(draws,game,config={}){const ordered=[...draws].sort((a,b)=>a.issue.localeCompare(b.issue)),train=Number(config.train)||60,test=Number(config.test)||60,method=config.method||'cold',nMain=Number(config.mainCount??5),nExtra=Number(config.extraCount??2);if(ordered.length<train+Math.min(test,20))throw Error('历史数据不足');let badMain=0,badExtra=0,randMain=0,randExtra=0,hitAll=0,items=[];
- for(let i=Math.max(train,ordered.length-test);i<ordered.length;i++){const past=ordered.slice(i-train,i).reverse(),draw=ordered[i],kill=classifyKill(past,game,method,nMain,nExtra),r=rngFrom(`${game}|${draw.issue}|kill-baseline`),rule=GAMES[game];const randomExclude=(max,k)=>{const a=Array.from({length:max},(_,j)=>j+1);for(let j=0;j<k;j++){const t=j+Math.floor(r()*(a.length-j));[a[j],a[t]]=[a[t],a[j]]}return a.slice(0,k)};const m=kill.main.map(x=>x.number),e=kill.extra.map(x=>x.number),kM=hit(m,draw.main),kE=hit(e,draw.extra);badMain+=kM;badExtra+=kE;randMain+=hit(randomExclude(rule.mainMax,m.length),draw.main);randExtra+=hit(randomExclude(rule.extraMax,e.length),draw.extra);if(kM+kE===0)hitAll++;items.push({issue:draw.issue,badMain:kM,badExtra:kE,randomMain:0,randomExtra:0})}
+ for(let i=Math.max(train,ordered.length-test);i<ordered.length;i++){const past=ordered.slice(0,i).reverse(),draw=ordered[i],kill=classifyKill(past,game,method,nMain,nExtra,train),r=rngFrom(`${game}|${draw.issue}|kill-baseline`),rule=GAMES[game];const randomExclude=(max,k)=>{const a=Array.from({length:max},(_,j)=>j+1);for(let j=0;j<k;j++){const t=j+Math.floor(r()*(a.length-j));[a[j],a[t]]=[a[t],a[j]]}return a.slice(0,k)};const m=kill.main.map(x=>x.number),e=kill.extra.map(x=>x.number),kM=hit(m,draw.main),kE=hit(e,draw.extra);badMain+=kM;badExtra+=kE;const randomMain=hit(randomExclude(rule.mainMax,m.length),draw.main),randomExtra=hit(randomExclude(rule.extraMax,e.length),draw.extra);randMain+=randomMain;randExtra+=randomExtra;if(kM+kE===0)hitAll++;items.push({issue:draw.issue,badMain:kM,badExtra:kE,randomMain,randomExtra,excluded:{main:m,extra:e},wrong:{main:m.filter(n=>draw.main.includes(n)),extra:e.filter(n=>draw.extra.includes(n))}})}
  const periods=items.length;return {game,method,train,periods,badMain,badExtra,randMain,randExtra,cleanPeriods:hitAll,randomExpectedMain:periods*nMain*GAMES[game].mainCount/GAMES[game].mainMax,randomExpectedExtra:periods*nExtra*GAMES[game].extraCount/GAMES[game].extraMax,items,disclaimer:'误杀=被排除号码实际开出；低误杀不自动代表未来有效。随机对照的误杀数亦有波动。'};
 }
 export function sensitivity(rows,game,mode='trend'){const sizes=[30,60,100].filter(n=>rows.length>=n),out=[];for(const n of sizes){const p=pick(rows,game,mode,{window:n});out.push({window:n,main:p.main,extra:p.extra})}return out}

@@ -41,7 +41,7 @@ export function alternativeCompound(rows,game,primary){
  const single=Array.isArray(primary.single)?primary.single:[...primary.main].slice(0,g.mainCount);
  if(single.length!==g.mainCount||!single.every(n=>primary.main.includes(n)))throw Error('旧复式没有包含对应单式，不能生成备选结构');
  const main=[...single];if(main.length<m)main.push(...primary.main.filter(n=>!main.includes(n)).slice(0,m-main.length));main.sort((a,b)=>a-b);
- const existing=new Set(primary.extra),added=chooseAdditional(rows,game,e-primary.extra.length,existing);
+ const existing=new Set(primary.extra),added=chooseAdditional(rows,game,e-primary.extra.length,new Set([...existing,...(primary.exclusions?.extra||[]).map(x=>x.number)]));
  const extra=[...existing,...added.map(x=>x.n)].sort((a,b)=>a-b);
  const actual=featuresOf(main,rows[0].main,game,rows[1]?.main||[]);
  const newEx=added.map(f=>({kind:'extra',number:f.n,observed:f.counts[120],expected:Number(f.expected[120].toFixed(2)),miss:f.miss,reason:`同预算增加后区覆盖：近30期${f.counts[30]}次，近120期${f.counts[120]}次，遗漏${f.miss}期。按高/低/中频交替选入，不意味着更可能开出。`}));
@@ -55,7 +55,7 @@ export function selectCompound(rows,game,primary,type){
  if(type===original)return {...primary,type};
  if(type===COMPOUND_TYPES[game][1]&&primary.singleExtra)return {...primary,...exactCoverage(game,primary.main.length,primary.singleExtra.length),extra:primary.singleExtra,type};
  if(type===COMPOUND_TYPES[game][0]&&original!==type){
-  const extra=[...primary.extra,...chooseAdditional(rows,game,1,new Set(primary.extra)).map(f=>f.n)].sort((a,b)=>a-b);
+  const extra=[...primary.extra,...chooseAdditional(rows,game,1,new Set([...primary.extra,...(primary.exclusions?.extra||[]).map(x=>x.number)])).map(f=>f.n)].sort((a,b)=>a-b);
   return {...primary,...exactCoverage(game,primary.main.length,extra.length),extra,type};
  }
  const defaultType=original;

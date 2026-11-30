@@ -65,7 +65,7 @@ export function stagedResearch(history,game,mode){
   const excluded=(max,allowed)=>Array.from({length:max},(_,i)=>i+1).filter(n=>!allowed.includes(n));
   const single=pickV15(rows,game,mode,{bans:{main:excluded(cfg.mainMax,final.main),extra:excluded(cfg.extraMax,final.extra)},search:1});
   const compound=extendCompound(rows,game,mode,{bans:{main:excluded(cfg.mainMax,budget.main)}},single);
-  compound.extra=[...budget.extra];compound.singleExtra=single.extra;
+  compound.exclusions=plan.exclusions;single.exclusions=plan.exclusions;compound.extra=[...budget.extra];compound.singleExtra=single.extra;
   Object.assign(compound,exactCoverage(game,budget.main.length,budget.extra.length));
   compound.additionalCost=game==='dlt'?3*compound.bets:null;
   const summary='频次与走势合评，三区和奇偶参与逐层取舍。主区金胆：'+(plan.gold.join('、')||'无')+'。';
@@ -86,7 +86,7 @@ export function researcherPlan(rows, game, mode, record) {
   const budget = record?.compoundPicks?.find(p => p.mode === mode);
   if (!saved) return stagedResearch(rows, game, mode);
   function restore(p) {
-    return {...p, game, mode, explain:p.explanations || [],
+    return {...p, game, mode, exclusions:record.joint?.exclusions, explain:p.explanations || [],
       summ:{text:p.summary || '开奖前留档'}, published:true};
   }
   return {single:restore(saved), compound:budget ? {...restore(budget),single:saved.main,singleExtra:saved.extra} : null,

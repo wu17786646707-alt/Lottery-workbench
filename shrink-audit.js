@@ -28,6 +28,35 @@ export function retention(parent,child,actual){
  return {available,kept:child.filter(inDraw).length,expected:available*child.length/parent.length};
 }
 
+function rankedSelection(ordered,fixed,size){
+ return [...fixed,...ordered.filter(n=>!fixed.includes(n))].slice(0,size);
+}
+
+export function compoundComparison(plan,actual){
+ const [long,short]=plan.proposals;
+ const onlyLong=long.filter(n=>!short.includes(n));
+ const onlyShort=short.filter(n=>!long.includes(n));
+ const chosen=plan.stages[2].main;
+ const pool=plan.stages[1].main;
+ const order=plan.evidence.map(row=>row[0]).filter(n=>pool.includes(n));
+ const reference=rankedSelection(order,plan.gold,chosen.length);
+ const removed=reference.filter(n=>!chosen.includes(n));
+ const added=chosen.filter(n=>!reference.includes(n));
+ const byRank=balls=>balls.map(n=>format([n])+'（池内第'+(order.indexOf(n)+1)+'）').join('、');
+ const windows=onlyLong.length
+  ? '共同 '+(long.length-onlyLong.length)+' 个，各有 '+onlyLong.length+' 个不同。仅30期有 '+format(onlyLong)+'，仅10期有 '+format(onlyShort)+'。采用'+(plan.selected===0?'30':'10')+'期方案。'
+  : '两个窗口的 '+chosen.length+' 个主区号完全相同。';
+ const adjustment=removed.length
+  ? '换出 '+byRank(removed)+'，换入 '+byRank(added)+'。'
+  : '正式复式与同胆按分选出的主区号码完全相同。';
+ const overlap=balls=>balls.filter(n=>actual.main.includes(n));
+ const result=actual&&removed.length
+  ? '<p>开奖核对 · 换出组命中 '+format(overlap(removed))+'，换入组命中 '+format(overlap(added))+'（— 表示零个）。</p>' : '';
+ return '<section class="compound-comparison" aria-label="复式主区取舍"><p><b>30期与10期方案</b>　'+windows+'</p>'+
+ '<p><b>结构筛选的取舍</b>　'+adjustment+'</p>'+result+
+ '<small>比较范围为同一15码主区池，保留相同金胆和名额，按分排名与正式复式逐号对照。</small></section>';
+}
+
 export function removalDiagnosis(plan,actual){
  const stages=plan.stages;
  const sections=[];
@@ -39,7 +68,7 @@ export function removalDiagnosis(plan,actual){
    const lost=from[part].filter(n=>actual[part].includes(n)&&!to[part].includes(n));
    const ordered=rank.map(r=>r[0]).filter(n=>from[part].includes(n));
    const fixed=main&&i>=2?plan.gold:[];
-   const scoreOnly=[...fixed,...ordered.filter(n=>!fixed.includes(n))].slice(0,to[part].length);
+   const scoreOnly=rankedSelection(ordered,fixed,to[part].length);
    const reasons=lost.map(n=>{
     const place=ordered.indexOf(n)+1;
     const why=main?(scoreOnly.includes(n)?'同胆按分可入围，结构筛选后落选':'同样名额按分筛选也会落选'):'综合排序超出保留名额';
