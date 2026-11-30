@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#10182a">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self'">
-<title>双彩研究工作台 V18.30 · 选号过程与复盘</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=18.7">
+<title>双彩研究工作台 V18.31 · 选号过程与复盘</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=18.7">
 </head>
 <body>
 <header class="mast container">
- <div class="brand"><span class="brand-mark">◉</span><div><div class="eyebrow">LOTTERY RESEARCH LAB</div><h1>双彩研究工作台 <span>V18.30</span></h1></div></div>
+ <div class="brand"><span class="brand-mark">◉</span><div><div class="eyebrow">LOTTERY RESEARCH LAB</div><h1>双彩研究工作台 <span>V18.31</span></h1></div></div>
  <div class="head-actions"><span id="storeLabel" class="tag muted-tag">存储检测中</span><button id="syncTop" class="mini-accent" type="button">↻ 同步</button></div>
 </header>
 <div class="container"><div class="info-banner" role="note">V18 新增“下一期选号决策中心”：每组号码显示目标期、近30／120／300期统计与遗漏，正式复式为双色球8+2（112元）、大乐透7+3（126元）。历史热冷不等于下一期概率优势。</div>
@@ -103,7 +103,7 @@
 </section>
 <section id="kill" class="page">
  <div class="page-head"><div><h2>正式杀号与回测</h2><p class="sub">本期联合票和三位研究员先用同一份排除清单，再生成大底、复式和单式。</p></div></div>
- <article class="panel" data-joint-panel></article><p><a href="./kill-audit.html">两彩种逐期误杀与穿透检查</a></p><details><summary>自定义规则试算</summary><article class="panel"><div class="control-row"><label>实验规则 <select id="killMode"><option value="cold">近期低频排除</option><option value="hot">近期高频排除</option><option value="miss">当前遗漏最长排除</option></select></label><label>统计窗口 <select id="killWindow"><option value="30">30期</option><option value="60" selected>60期</option><option value="100">100期</option></select></label><label>主区排除个数 <input id="killMain" type="number" min="0" max="15" value="5" inputmode="numeric"></label><label>后区排除个数 <input id="killExtra" type="number" min="0" max="8" value="2" inputmode="numeric"></label></div><div class="inline-actions"><button id="calculateKill" class="accent">计算并解释杀号</button><button id="killBacktest">验证误杀率</button></div><p class="footnote">自定义规则仅用于比较历史表现。本期正式排除号码见上方公开记录。</p></article><div id="killResults" class="stack"></div><div id="killEval" class="stack"></div></details>
+ <article class="panel" data-joint-panel></article><p><a href="./cooling-trial.html">大乐透降温试验逐期报告</a> · <a href="./kill-audit.html">两彩种逐期误杀与穿透检查</a></p><details><summary>自定义规则试算</summary><article class="panel"><div class="control-row"><label>实验规则 <select id="killMode"><option value="cold">近期低频排除</option><option value="hot">近期高频排除</option><option value="miss">当前遗漏最长排除</option></select></label><label>统计窗口 <select id="killWindow"><option value="30">30期</option><option value="60" selected>60期</option><option value="100">100期</option></select></label><label>主区排除个数 <input id="killMain" type="number" min="0" max="15" value="5" inputmode="numeric"></label><label>后区排除个数 <input id="killExtra" type="number" min="0" max="8" value="2" inputmode="numeric"></label></div><div class="inline-actions"><button id="calculateKill" class="accent">计算并解释杀号</button><button id="killBacktest">验证误杀率</button></div><p class="footnote">自定义规则仅用于比较历史表现。本期正式排除号码见上方公开记录。</p></article><div id="killResults" class="stack"></div><div id="killEval" class="stack"></div></details>
 </section>
 <section id="research" class="page">
  <div class="page-head"><div><div class="eyebrow">RESEARCH & EVIDENCE</div><h2>研究员与战绩中心</h2><p class="sub">真实提前锁定记录 ≠ 历史回放；两者分别呈现</p></div></div>
@@ -127,14 +127,14 @@
  <article class="panel"><h3>本地 CSV 导入</h3><p class="sub">格式：<code>game,issue,date,main,extra</code>。号码用空格分隔；game 为 ssq 或 dlt；支持五位、七位期号自动统一。</p><input type="file" id="csvInput" accept=".csv,text/csv"><textarea id="csvText" placeholder="game,issue,date,main,extra&#10;ssq,2026123,2026-10-27,04 05 20 21 26 30,12"></textarea><button id="importCSV">从文本导入并核验</button><p id="csvImportResult" class="footnote"></p></article>
  <article class="panel"><h3>完整备份与恢复</h3><p class="sub">一次备份包含历史数据、单式/复式守号、三路研究锁定记录、参数及来源状态。恢复会覆盖当前 V17 数据（兼容 V12 存储），请先备份。</p><div class="inline-actions"><button id="backupAll" class="accent">下载完整 JSON 备份</button><button id="backupCSV">导出历史 CSV</button></div><label class="file-choice">导入 V12 完整备份 <input type="file" id="restoreJSON" accept=".json,application/json"></label><p id="storageNotice" class="footnote"></p></article>
  <article class="panel"><h3>仓库后台自动化状态</h3><div id="healthData" class="stack"></div><p class="sub" id="publicDataStatus">读取公开研究记录中……</p><p class="footnote">后台定时更新要求在仓库的 .github/workflows 目录安装 GitHub Actions 工作流，并赋予 Actions 读取和写入仓库的权限。若未安装，当前只是浏览器手动同步。单源记录不可冒充双源独立核验。</p></article>
- <article class="panel"><h3>版本与研究边界</h3><ul class="plain"><li>源码模块化：core.js / engine.js / app.js，可独立自动测试。</li><li>本机使用 IndexedDB，若不可用则回退 localStorage；离线能力依赖首次成功加载。</li><li>随包提供 GitHub Actions 自动同步工作流，启用后可将公开来源数据写入本站 history.json。</li><li>历史走势、经验规则、杀号的效果都必须与随机基准比较；不鼓励过度投注。</li></ul><p class="footnote" id="versionInfo">版本 V18.30 · 分层缩号与漏号复盘</p></article>
+ <article class="panel"><h3>版本与研究边界</h3><ul class="plain"><li>源码模块化：core.js / engine.js / app.js，可独立自动测试。</li><li>本机使用 IndexedDB，若不可用则回退 localStorage；离线能力依赖首次成功加载。</li><li>随包提供 GitHub Actions 自动同步工作流，启用后可将公开来源数据写入本站 history.json。</li><li>历史走势、经验规则、杀号的效果都必须与随机基准比较；不鼓励过度投注。</li></ul><p class="footnote" id="versionInfo">版本 V18.31 · 分层缩号与漏号复盘</p></article>
 </section>
 </main><footer class="footer">双彩研究工作台 V18.5 · 实盘核验 · 下一期数据决策 · 单组同预算复式 · 形态复盘 · 仅供统计研究与娱乐，量力而行</footer></div>
 <script src="startup-recovery.js?v=18.0" defer></script>
-<script type="module" src="app.js?v=18.30"></script>
+<script type="module" src="app.js?v=18.31"></script>
 <script type="module" src="coverage.js?v=18.0"></script>
-<script type="module" src="multiwindow-ui.js?v=18.30"></script>
-<script type="module" src="shape-ui.js?v=18.30"></script>
+<script type="module" src="multiwindow-ui.js?v=18.31"></script>
+<script type="module" src="shape-ui.js?v=18.31"></script>
 <script type="module" src="review-ui.js?v=18.0"></script>
 <script type="module" src="decision-ui.js?v=18.0"></script>
 </body></html>

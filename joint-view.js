@@ -11,6 +11,13 @@ export function jointText(rec){
  return (rec.game==='ssq'?'双色球':'大乐透')+'　'+rec.targetDate+'　'+(rec.actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate))+'期\n'+
  '基准 '+rec.baseIssue+'　方案 '+rec.id+(j.exclusions?'\n正式排除　'+nums(j.exclusions.main.map(x=>x.number))+' ＋ '+nums(j.exclusions.extra.map(x=>x.number)):'')+'\n'+labels.map((n,i)=>n+'　'+ticket(j.stages[i])).join('\n')+'\n金胆　'+nums(j.gold);
 }
+function drawWindows(j){
+ if(!j.gapDepth || ![j.evidence,j.rearEvidence].every(rows=>rows?.length && rows.every(r=>r.length>=8)))return '';
+ return '<details><summary>大乐透逐号频次 · 近10／20／30期</summary><p>按号码排序，次数均截至本方案的基准期。</p>'+
+ [j.evidence,j.rearEvidence].map((rows,i)=>'<h4>'+['前区','后区'][i]+'</h4><table><thead><tr><th>号码</th><th>10期</th><th>20期</th><th>30期</th><th>遗漏</th></tr></thead><tbody>'+
+ [...rows].sort((a,b)=>a[0]-b[0]).map(([n,thirty,change,,,,ten,miss])=>'<tr>'+[nums([n]),ten,2*ten-change,thirty,(miss===j.gapDepth?'≥':'')+miss].map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>').join('')+
+ '<p><a href="./cooling-trial.html">短期降温逐期试验</a></p></details>';
+}
 export function jointCard(rec){
  if(!rec?.joint)return '<p>当前期次尚无公开联合记录。</p>';
  const j=rec.joint,stages=j.stages,ssq=rec.game==='ssq',actual=rec.actual;
@@ -23,7 +30,7 @@ export function jointCard(rec){
  ['main','extra'].map((k,i)=>'<p>'+['主区','副区'][i]+'　'+bans[k].map(x=>esc(nums([x.number]))+'（出现 '+esc(x.frequency)+' 次，遗漏 '+(x.lowerBound?'至少':'')+esc(x.miss)+' 期）'+(actual?(actual[k].includes(x.number)?' · 误杀':' · 未开出'):'')).join('、')+'</p>').join('')+'</section>':'';
  return '<article class="item">'+header+kill+line(3)+line(2)+'<p>金胆 '+esc(nums(j.gold))+'　'+(ssq?'8＋2 · 56注／112元':'7＋3 · 63注／126元')+'</p>'+
  (actual?'<p>实际开奖　'+esc(ticket(actual))+'</p>':recordStage(rec)==='overdue'?'<p>目标时间已过，待开奖数据核对。</p>':'')+
- compoundComparison(j,actual)+outerAudit(j,actual)+rearRationale(j)+(actual?traceHTML(stages,actual)+removalDiagnosis(j,actual):'')+
+ (ssq?'':drawWindows(j))+compoundComparison(j,actual)+outerAudit(j,actual)+rearRationale(j)+(actual?traceHTML(stages,actual)+removalDiagnosis(j,actual):'')+
  '<details><summary>查看 23 → 15 → 复式 → 单式的取舍</summary>'+line(0)+line(1)+
  '<p>A 提供'+(j.gapDepth?'近30期':'近30／120期')+'频次顺位，C 提供近10期相对前10期的趋势顺位。主区按55／45合分。B 用近30期三区、奇偶分布缩至15码。下列两组同区竞争方案由长短两个窗口分别提出，并按两窗口的平均得分选取。</p>'+
  j.proposals.map((a,i)=>'<p>'+['30期','10期'][i]+'结构　'+esc(nums(a))+' · 得分 '+Number(j.merits[i]).toFixed(3)+(i===j.selected?' · 采用':'')+'</p>').join('')+
