@@ -1,6 +1,6 @@
 {
   "schema": "lottery-static-v12",
-  "generatedAt": "2026-12-01T00:32:56.691701+00:00",
+  "generatedAt": "2026-12-01T04:51:39.135235+00:00",
   "ssq": [
     {
       "issue": "2026137",
@@ -67202,7 +67202,7 @@
       ],
       "verification": "single-source",
       "sources": [
-        "江苏体彩 https://api.js-lottery.com/cms/post-148337.html"
+        "yangxb919/lottery-data (来源声明500.com)"
       ]
     },
     {
@@ -123335,20 +123335,15 @@
   ],
   "provenance": {
     "ssq": {
-      "status": "备用官方核验与镜像一致30期；官方单源补入0期；冲突0期",
+      "status": "尚无交叉核验；官方单源补入0期；其余单源",
       "officialRows": 0,
       "checked": 0,
       "conflicts": 0,
       "mirrorSource": "yangxb919/lottery-data",
       "mirrorError": "",
-      "officialError": "",
+      "officialError": "HTTP Error 403: Forbidden",
       "latestIssue": "2026137",
-      "rows": 3534,
-      "officialSupplementSource": "上海市福利彩票发行中心(www.swlc.net.cn)",
-      "officialSupplementChecked": 30,
-      "officialSupplementInserted": 0,
-      "officialSupplementConflicts": 0,
-      "primaryOfficialError": "HTTP Error 403: Forbidden"
+      "rows": 3534
     },
     "dlt": {
       "status": "尚无交叉核验；官方单源补入0期；其余单源",

@@ -1,6 +1,6 @@
 {
   "schema": "lottery-public-research-v1",
-  "generatedAt": "2026-12-01T00:32:56.754Z",
+  "generatedAt": "2026-12-01T04:54:09.478Z",
   "records": [
     {
       "id": "d9fc9018",
@@ -66561,6 +66561,45 @@
         },
         "method": "先按30期低频各区排除1码，再取23码，再按分区和奇偶缩至15码，定胆后取复式再取单式。两区共用正式排除记录，主区缩水参考分区与奇偶，双区独立研究；不代表预测概率",
         "policy": "research-v18.30-exclusions"
+      },
+      "v187Compound": {
+        "createdAt": "2026-12-01T04:54:09.478Z",
+        "targetIssue": "2026138",
+        "targetDate": "2026-12-02",
+        "baseIssue": "2026137",
+        "mode": "multi",
+        "policy": "V18.7-lock-multiwindow-soft-kill-penalty",
+        "main": [
+          10,
+          12,
+          24,
+          25,
+          26
+        ],
+        "extra": [
+          1,
+          4,
+          6,
+          7,
+          8,
+          9,
+          12
+        ],
+        "softKills": {
+          "main": [
+            23,
+            30,
+            31,
+            21
+          ],
+          "extra": [
+            11
+          ]
+        },
+        "bets": 21,
+        "cost": 42,
+        "source": "GitHub Actions before-draw public record",
+        "explain": "只使用已开奖的10/30/60/120期频率，软杀号减分而非禁止；分数不是开奖概率。"
       }
     }
   ],
