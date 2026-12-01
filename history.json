@@ -1,6 +1,6 @@
 {
   "schema": "lottery-static-v12",
-  "generatedAt": "2026-11-30T11:31:29.024506+00:00",
+  "generatedAt": "2026-12-01T00:32:56.691701+00:00",
   "ssq": [
     {
       "issue": "2026137",
@@ -67187,6 +67187,25 @@
   ],
   "dlt": [
     {
+      "issue": "2026137",
+      "date": "2026-11-30",
+      "main": [
+        1,
+        6,
+        10,
+        17,
+        26
+      ],
+      "extra": [
+        2,
+        5
+      ],
+      "verification": "single-source",
+      "sources": [
+        "江苏体彩 https://api.js-lottery.com/cms/post-148337.html"
+      ]
+    },
+    {
       "issue": "2026136",
       "date": "2026-11-28",
       "main": [
@@ -123339,8 +123358,8 @@
       "mirrorSource": "yangxb919/lottery-data",
       "mirrorError": "",
       "officialError": "HTTP Error 567: Unknown Status",
-      "latestIssue": "2026136",
-      "rows": 2954
+      "latestIssue": "2026137",
+      "rows": 2955
     }
   },
   "quarantine": []

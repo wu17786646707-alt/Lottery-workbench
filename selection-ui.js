@@ -152,7 +152,7 @@ function makeFilters(){
 }
 function work(r){
  if(!r)return note('该彩种还没有公开选号记录。');
- if(r.joint)return jointCard(r);
+ if(r.joint)return jointCard(r,db.history?.[r.game]||[]);
  const {game,mode}=state,actual=settled(r);
  const columnSource=r.columnSourceByMode?.[mode]??r.columnSource;
  const official=r.stagesByMode;
