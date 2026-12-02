@@ -32,16 +32,21 @@ function rankedSelection(ordered,fixed,size){
  return [...fixed,...ordered.filter(n=>!fixed.includes(n))].slice(0,size);
 }
 
-export function compoundComparison(plan,actual){
- const [long,short]=plan.proposals;
- const onlyLong=long.filter(n=>!short.includes(n));
- const onlyShort=short.filter(n=>!long.includes(n));
+export function compoundSelection(plan){
  const chosen=plan.stages[2].main;
  const pool=plan.stages[1].main;
  const order=plan.evidence.map(row=>row[0]).filter(n=>pool.includes(n));
  const reference=rankedSelection(order,plan.gold,chosen.length);
  const removed=reference.filter(n=>!chosen.includes(n));
  const added=chosen.filter(n=>!reference.includes(n));
+ return {chosen,order,reference,removed,added};
+}
+
+export function compoundComparison(plan,actual){
+ const [long,short]=plan.proposals;
+ const onlyLong=long.filter(n=>!short.includes(n));
+ const onlyShort=short.filter(n=>!long.includes(n));
+ const {chosen,order,removed,added}=compoundSelection(plan);
  const byRank=balls=>balls.map(n=>format([n])+'（池内第'+(order.indexOf(n)+1)+'）').join('、');
  const windows=onlyLong.length
   ? '共同 '+(long.length-onlyLong.length)+' 个，各有 '+onlyLong.length+' 个不同。仅30期有 '+format(onlyLong)+'，仅10期有 '+format(onlyShort)+'。采用'+(plan.selected===0?'30':'10')+'期方案。'

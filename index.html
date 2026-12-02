@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#10182a">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self'">
-<title>双彩研究工作台 V18.32 · 选号过程与复盘</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=18.7">
+<title>双彩研究工作台 V18.33 · 选号过程与复盘</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=18.7">
 </head>
 <body>
 <header class="mast container">
- <div class="brand"><span class="brand-mark">◉</span><div><div class="eyebrow">LOTTERY RESEARCH LAB</div><h1>双彩研究工作台 <span>V18.32</span></h1></div></div>
+ <div class="brand"><span class="brand-mark">◉</span><div><div class="eyebrow">LOTTERY RESEARCH LAB</div><h1>双彩研究工作台 <span>V18.33</span></h1></div></div>
  <div class="head-actions"><span id="storeLabel" class="tag muted-tag">存储检测中</span><button id="syncTop" class="mini-accent" type="button">↻ 同步</button></div>
 </header>
 <div class="container"><div class="info-banner" role="note">V18 新增“下一期选号决策中心”：每组号码显示目标期、近30／120／300期统计与遗漏，正式复式为双色球8+2（112元）、大乐透7+3（126元）。历史热冷不等于下一期概率优势。</div>
@@ -39,7 +39,7 @@
 </details></section>
 <section id="trend" class="page">
  <div class="page-head"><div><div class="eyebrow">TREND EXPLORER</div><h2>走势研究室</h2><p class="sub">观察号码出现、连续遗漏、形态波动；走势图不表示开奖存在可预测的方向性</p></div><button data-action="trend-generate" class="accent">根据走势图生成一注 ↗</button></div>
- <article class="panel" id="wideTrendPanel"><h3>全局走势</h3><div class="control-row"><label>观察窗口<select id="wideWindow"><option value="10">近10期</option><option value="20">近20期</option><option value="30" selected>近30期</option></select></label><label>区域<select id="widePart"><option value="main">主区</option><option value="extra">副区</option></select></label><label><input type="checkbox" id="wideZoom"> 放大号码间距</label></div><p class="footnote">每行一期，越靠下越新。圆点是实际落点，橙线是当期及之前共5期的平均球号。</p><div id="widePlot"></div><p><a href="./ssq-shrink-study.html">双色球15缩8逐期试验</a></p></article>
+ <article class="panel" id="wideTrendPanel"><h3>全局走势</h3><div class="control-row"><label>观察窗口<select id="wideWindow"><option value="10">近10期</option><option value="20">近20期</option><option value="30" selected>近30期</option></select></label><label>区域<select id="widePart"><option value="main">主区</option><option value="extra">副区</option></select></label><label><input type="checkbox" id="wideZoom"> 放大号码间距</label></div><p class="footnote">每行一期，越靠下越新。圆点是实际落点，橙线是当期及之前共5期的平均球号。</p><div id="widePlot"></div><p><a href="./blue-retention.html">蓝球缩水逐期验证</a> · <a href="./ssq-shrink-study.html">双色球15缩8逐期试验</a></p></article>
  <article class="panel"><div class="control-row"><label>查看期数 <select id="trendWindow"><option value="20">最近20期</option><option value="30" selected>最近30期</option><option value="60">最近60期</option><option value="100">最近100期</option></select></label><label>走势图区域 <select id="trendPart"><option value="main">主区号码</option><option value="extra">后区号码</option></select></label></div><h3>历史号码走势图</h3><div class="scroll-plot"><canvas id="trendCanvas" height="430" aria-label="历史号码走势点阵图"></canvas></div><p class="footnote" id="trendDesc">横轴为开奖期次、纵轴为号码；实心点代表当期开出，连线只连接排序位置以帮助观察，不代表号码具有物理运动趋势。</p></article>
  <article class="panel"><h3>遗漏矩阵</h3><p class="sub">每个格子显示该号码截至当期的连续未出现期数；● 表示当期开出。支持左右滑动。</p><div class="matrix-wrap" id="omissionMatrix"></div></article>
  <article class="panel"><div class="panel-head"><h3>八张研究图表</h3><span class="tag">统一数据快照</span></div><div class="chart-grid" id="charts"></div></article>
@@ -128,11 +128,11 @@
  <article class="panel"><h3>本地 CSV 导入</h3><p class="sub">格式：<code>game,issue,date,main,extra</code>。号码用空格分隔；game 为 ssq 或 dlt；支持五位、七位期号自动统一。</p><input type="file" id="csvInput" accept=".csv,text/csv"><textarea id="csvText" placeholder="game,issue,date,main,extra&#10;ssq,2026123,2026-10-27,04 05 20 21 26 30,12"></textarea><button id="importCSV">从文本导入并核验</button><p id="csvImportResult" class="footnote"></p></article>
  <article class="panel"><h3>完整备份与恢复</h3><p class="sub">一次备份包含历史数据、单式/复式守号、三路研究锁定记录、参数及来源状态。恢复会覆盖当前 V17 数据（兼容 V12 存储），请先备份。</p><div class="inline-actions"><button id="backupAll" class="accent">下载完整 JSON 备份</button><button id="backupCSV">导出历史 CSV</button></div><label class="file-choice">导入 V12 完整备份 <input type="file" id="restoreJSON" accept=".json,application/json"></label><p id="storageNotice" class="footnote"></p></article>
  <article class="panel"><h3>仓库后台自动化状态</h3><div id="healthData" class="stack"></div><p class="sub" id="publicDataStatus">读取公开研究记录中……</p><p class="footnote">后台定时更新要求在仓库的 .github/workflows 目录安装 GitHub Actions 工作流，并赋予 Actions 读取和写入仓库的权限。若未安装，当前只是浏览器手动同步。单源记录不可冒充双源独立核验。</p></article>
- <article class="panel"><h3>版本与研究边界</h3><ul class="plain"><li>源码模块化：core.js / engine.js / app.js，可独立自动测试。</li><li>本机使用 IndexedDB，若不可用则回退 localStorage；离线能力依赖首次成功加载。</li><li>随包提供 GitHub Actions 自动同步工作流，启用后可将公开来源数据写入本站 history.json。</li><li>历史走势、经验规则、杀号的效果都必须与随机基准比较；不鼓励过度投注。</li></ul><p class="footnote" id="versionInfo">版本 V18.32 · 分层缩号与漏号复盘</p></article>
+ <article class="panel"><h3>版本与研究边界</h3><ul class="plain"><li>源码模块化：core.js / engine.js / app.js，可独立自动测试。</li><li>本机使用 IndexedDB，若不可用则回退 localStorage；离线能力依赖首次成功加载。</li><li>随包提供 GitHub Actions 自动同步工作流，启用后可将公开来源数据写入本站 history.json。</li><li>历史走势、经验规则、杀号的效果都必须与随机基准比较；不鼓励过度投注。</li></ul><p class="footnote" id="versionInfo">版本 V18.33 · 分层缩号与漏号复盘</p></article>
 </section>
 </main><footer class="footer">双彩研究工作台 V18.5 · 实盘核验 · 下一期数据决策 · 单组同预算复式 · 形态复盘 · 仅供统计研究与娱乐，量力而行</footer></div>
 <script src="startup-recovery.js?v=18.0" defer></script>
-<script type="module" src="app.js?v=18.32"></script>
+<script type="module" src="app.js?v=18.33"></script>
 <script type="module" src="coverage.js?v=18.0"></script>
 <script type="module" src="multiwindow-ui.js?v=18.31"></script>
 <script type="module" src="shape-ui.js?v=18.31"></script>

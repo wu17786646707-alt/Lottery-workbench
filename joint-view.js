@@ -1,3 +1,4 @@
+import {choiceSummary} from './choice-summary.js';
 import {poolReview} from './pool-review.js';
 import {outerAudit} from './outer-audit.js';
 import {traceHTML,rearRationale,removalDiagnosis,compoundComparison} from './shrink-audit.js';
@@ -29,9 +30,9 @@ export function jointCard(rec,rows=[]){
  const bans=j.exclusions;
  const kill=bans?'<section><b>第一步 · 正式杀号</b><p>近30期各区排除出现次数最少的1个号，同频取小号。</p>'+
  ['main','extra'].map((k,i)=>'<p>'+['主区','副区'][i]+'　'+bans[k].map(x=>esc(nums([x.number]))+'（出现 '+esc(x.frequency)+' 次，遗漏 '+(x.lowerBound?'至少':'')+esc(x.miss)+' 期）'+(actual?(actual[k].includes(x.number)?' · 误杀':' · 未开出'):'')).join('、')+'</p>').join('')+'</section>':'';
- return '<article class="item">'+header+kill+line(3)+line(2)+'<p>金胆 '+esc(nums(j.gold))+'　'+(ssq?'8＋2 · 56注／112元':'7＋3 · 63注／126元')+'</p>'+
+ return '<article class="item">'+header+line(3)+line(2)+'<p>金胆 '+esc(nums(j.gold))+'　'+(ssq?'8＋2 · 56注／112元':'7＋3 · 63注／126元')+'</p>'+
  (actual?'<p>实际开奖　'+esc(ticket(actual))+'</p>':recordStage(rec)==='overdue'?'<p>目标时间已过，待开奖数据核对。</p>':'')+
- (ssq?'':drawWindows(j))+compoundComparison(j,actual)+poolReview(rec,rows)+outerAudit(j,actual)+rearRationale(j)+(actual?traceHTML(stages,actual)+removalDiagnosis(j,actual):'')+
+ choiceSummary(rec)+kill+(ssq?'':drawWindows(j))+'<details><summary>比较长短窗口与逐球排名</summary>'+compoundComparison(j,actual)+'</details>'+poolReview(rec,rows)+outerAudit(j,actual)+rearRationale(j)+(actual?traceHTML(stages,actual)+removalDiagnosis(j,actual):'')+
  '<details><summary>查看 23 → 15 → 复式 → 单式的取舍</summary>'+line(0)+line(1)+
  '<p>A 提供'+(j.gapDepth?'近30期':'近30／120期')+'频次顺位，C 提供近10期相对前10期的趋势顺位。主区按55／45合分。B 用近30期三区、奇偶分布缩至15码。下列两组同区竞争方案由长短两个窗口分别提出，并按两窗口的平均得分选取。</p>'+
  j.proposals.map((a,i)=>'<p>'+['30期','10期'][i]+'结构　'+esc(nums(a))+' · 得分 '+Number(j.merits[i]).toFixed(3)+(i===j.selected?' · 采用':'')+'</p>').join('')+
