@@ -1,42 +1,41 @@
 {
   "schema": "lottery-health-v1",
-  "generatedAt": "2026-12-02T12:37:41.640Z",
+  "generatedAt": "2026-12-03T00:25:56.976Z",
   "games": {
     "ssq": {
       "latestIssue": "2026138",
       "latestDate": "2026-12-01",
       "expectedBySchedule": "2026-12-01",
       "sourceRows": 3535,
-      "independentlyVerified": 36,
-      "sourceVerification": "single-source",
-      "lastCheckAt": "2026-12-02T12:37:41.640Z",
+      "independentlyVerified": 37,
+      "sourceVerification": "cross-checked",
+      "lastCheckAt": "2026-12-03T00:25:56.976Z",
       "firstObservedAt": "2026-12-01T19:12:48.431Z",
       "statusCode": "on-schedule",
       "delayDays": 0,
       "freshness": "最新开奖覆盖常规日程",
       "settlement": "已核对13条，暂无逾期待核对记录",
-      "officialError": "HTTP Error 403: Forbidden",
+      "officialError": "",
       "mirrorError": ""
     },
     "dlt": {
-      "latestIssue": "2026137",
-      "latestDate": "2026-11-30",
-      "expectedBySchedule": "2026-11-30",
-      "sourceRows": 2955,
+      "latestIssue": "2026138",
+      "latestDate": "2026-12-02",
+      "expectedBySchedule": "2026-12-02",
+      "sourceRows": 2956,
       "independentlyVerified": 1,
-      "sourceVerification": "single-source",
-      "lastCheckAt": "2026-12-02T12:37:41.640Z",
-      "firstObservedAt": "2026-12-01T00:32:56.754Z",
+      "sourceVerification": "official-only",
+      "lastCheckAt": "2026-12-03T00:25:56.976Z",
+      "firstObservedAt": "2026-12-03T00:25:56.976Z",
       "statusCode": "on-schedule",
       "delayDays": 0,
       "freshness": "最新开奖覆盖常规日程",
-      "settlement": "已核对14条，暂无逾期待核对记录",
+      "settlement": "已核对15条，暂无逾期待核对记录",
       "officialError": "HTTP Error 567: Unknown Status",
       "mirrorError": ""
     }
   },
   "alerts": [
-    "双色球 官方独立核验失败：HTTP Error 403: Forbidden",
     "超级大乐透 官方独立核验失败：HTTP Error 567: Unknown Status"
   ],
   "note": "绿色任务仅说明代码执行成功。数据时效、独立核验和研究核对需要分别检查；常规开奖日可能遇到假期调整。"
