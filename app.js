@@ -1,3 +1,4 @@
+import {mountPatterns} from './pattern-ui.js';
 import {wideTrend} from './wide-trend.js';
 import {jointCard} from './joint-view.js';
 import {researcherPlan} from './selection-engine.js?v=18.31';
@@ -246,7 +247,7 @@ function paintWideTrend(){
  const svg=root.querySelector('svg');
  if(svg && el('wideZoom').checked)svg.style.minWidth='760px';
 }
-function renderTrend(){paintWideTrend();const rows=getRows(),n=Number(el('trendWindow').value),kind=el('trendPart').value;const recent=rows.slice(0,n).reverse(),max=kind==='main'?gameRule().mainMax:gameRule().extraMax;paintTrend(el('trendCanvas'),recent,max,kind);paintMatrix(rows,recent,kind,max);renderCharts(rows.slice(0,100));renderSensitivity(rows);renderPatternStats();}
+function renderTrend(){el('rearStudyLink').href='./pattern-study.html?game='+ui.game+'&part=extra&sample=all';mountPatterns(el('patternHost'),getRows(),ui.game,ui.publicLog);paintWideTrend();const rows=getRows(),n=Number(el('trendWindow').value),kind=el('trendPart').value;const recent=rows.slice(0,n).reverse(),max=kind==='main'?gameRule().mainMax:gameRule().extraMax;paintTrend(el('trendCanvas'),recent,max,kind);paintMatrix(rows,recent,kind,max);renderCharts(rows.slice(0,100));renderSensitivity(rows);renderPatternStats();}
 function paintTrend(canvas,rows,max,kind){const w=Math.max(620,rows.length*25+65),h=430;canvas.style.width=w+'px';canvas.style.height=h+'px';const dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=w*dpr;canvas.height=h*dpr;const c=canvas.getContext('2d');c.scale(dpr,dpr);c.fillStyle='#101d31';c.fillRect(0,0,w,h);if(!rows.length){c.fillStyle='#9eafc9';c.font='15px sans-serif';c.fillText('尚无真实历史数据',25,55);return}const l=44,t=22,b=32,right=15,cw=w-l-right,ch=h-t-b;const yy=n=>t+(max-n)*ch/Math.max(1,max-1);const xx=i=>l+i*cw/Math.max(1,rows.length-1);c.font='10px sans-serif';for(let n=1;n<=max;n++){const y=yy(n);c.strokeStyle='#263c55';c.beginPath();c.moveTo(l,y);c.lineTo(w-right,y);c.stroke();if(n===1||n===max||n%5===0){c.fillStyle='#89a4be';c.fillText(pad(n),7,y+3)}}
  for(let i=0;i<rows.length;i++){if(i%Math.max(1,Math.round(rows.length/12))===0){const x=xx(i);c.fillStyle='#90a8c4';c.save();c.translate(x,h-11);c.rotate(-.45);c.fillText(rows[i].issue.slice(-3),0,0);c.restore()}}
  const count=rows[0][kind].length;for(let rank=0;rank<count;rank++){c.beginPath();rows.forEach((row,i)=>{const x=xx(i),y=yy([...row[kind]].sort((a,b)=>a-b)[rank]);i?c.lineTo(x,y):c.moveTo(x,y)});c.strokeStyle=kind==='extra'?'rgba(87,163,255,.32)':'rgba(238,92,106,.25)';c.lineWidth=1;c.stroke()}
