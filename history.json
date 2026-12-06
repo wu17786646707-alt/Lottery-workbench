@@ -1,7 +1,27 @@
 {
   "schema": "lottery-static-v12",
-  "generatedAt": "2026-12-06T10:19:28.769931+00:00",
+  "generatedAt": "2026-12-06T21:59:52.391024+00:00",
   "ssq": [
+    {
+      "issue": "2026140",
+      "date": "2026-12-06",
+      "main": [
+        1,
+        6,
+        7,
+        10,
+        12,
+        18
+      ],
+      "extra": [
+        2
+      ],
+      "verification": "cross-checked",
+      "sources": [
+        "yangxb919/lottery-data (来源声明500.com)",
+        "上海市福利彩票发行中心(www.swlc.net.cn)"
+      ]
+    },
     {
       "issue": "2026139",
       "date": "2026-12-03",
@@ -123420,8 +123440,8 @@
       "mirrorSource": "yangxb919/lottery-data",
       "mirrorError": "",
       "officialError": "",
-      "latestIssue": "2026139",
-      "rows": 3536,
+      "latestIssue": "2026140",
+      "rows": 3537,
       "officialSupplementSource": "上海市福利彩票发行中心(www.swlc.net.cn)",
       "officialSupplementChecked": 30,
       "officialSupplementInserted": 0,
