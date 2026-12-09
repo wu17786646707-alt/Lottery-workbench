@@ -1,3 +1,4 @@
+import {shapeNames} from './global-shapes.js';
 import {integrated,RULE} from './unified-rule.js';
 import {exactCoverage} from './evidence.js';
 import {GAMES, hash} from './core.js?v=18.0';
@@ -68,13 +69,13 @@ export function stagedResearch(history,game,mode){
   compound.exclusions=plan.exclusions;single.exclusions=plan.exclusions;compound.extra=[...budget.extra];compound.singleExtra=single.extra;
   Object.assign(compound,exactCoverage(game,budget.main.length,budget.extra.length));
   compound.additionalCost=game==='dlt'?3*compound.bets:null;
-  const summary='频次与走势合评，三区和奇偶参与逐层取舍。主区金胆：'+(plan.gold.join('、')||'无')+'。';
+  const summary='分别统计近30期频次和两段10期升降。图形落点参与逐球排序，主区再按三区和奇偶逐层取舍。主区金胆：'+(plan.gold.join('、')||'无')+'。';
   for(const p of [single,compound]){
     p.snapshot.policy=RULE;p.summ.text=summary;
     p.explain=['main','extra'].flatMap(k=>p[k].map(n=>{
       const f=(k==='main'?plan.ranked:plan.rear).find(x=>x.n===n);
       return {kind:k,number:n,observed:f.thirty,expected:Math.min(rows.length,30)*cfg[k+'Count']/cfg[k+'Max'],miss:f.miss,score:f.score,
-        reason:'近10期 '+f.ten+' 次，近30期 '+f.thirty+' 次；连续遗漏 '+(f.miss===rows.length?'至少':'')+f.miss+' 期。频次顺位 '+f.frequencyRank+'，趋势顺位 '+f.trendRank+'，综合分 '+f.score.toFixed(3)+'。'};
+        reason:'近10期 '+f.ten+' 次，近30期 '+f.thirty+' 次；连续遗漏 '+(f.miss===rows.length?'至少':'')+f.miss+' 期。频次顺位 '+f.frequencyRank+'，趋势顺位 '+f.trendRank+'，图形折合 '+f.shapeUnits+' 个顺位（'+(f.shapeKinds.map(k=>shapeNames[k]).join('、')||'无窄范围落点')+'），综合分 '+f.score.toFixed(3)+'。'};
     }));
   }
   return {source,stages:[mid,budget,final],gold:plan.gold,single,compound};

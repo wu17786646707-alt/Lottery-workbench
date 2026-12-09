@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>频次与走势分开看 · 双彩研究工作台 V18.40</title><link rel="stylesheet" href="./pattern.css"><link rel="stylesheet" href="./signals.css">
+<script type="module" src="./signals-ui.js"></script></head>
+<body><main><a class="back" href="./index.html">← 双彩工作台</a><h1>频次与走势分开看</h1>
+<div class="settings"><label>彩种<select id="game"><option value="ssq">双色球</option><option value="dlt">大乐透</option></select></label><label>号码区<select id="part"></select></label><label>分析目标期<select id="target"></select></label><label>频次窗口<select id="window"><option value="30">近 30 期</option><option value="10">近 10 期</option></select></label></div>
+<p id="status" role="status">正在读取历史开奖…</p>
+<div id="panel" hidden>
+<div class="views" role="group" aria-label="观察角度"><button type="button" data-view="compare" aria-pressed="true">同号对照</button><button type="button" data-view="frequency" aria-pressed="false">只看频次</button><button type="button" data-view="trend" aria-pressed="false">短期升降</button><button type="button" data-view="shape" aria-pressed="false">图形走势</button><button type="button" data-view="polygon" aria-pressed="false">全局四边形</button></div>
+<section><h2 id="rankTitle"></h2><p id="meaning"></p><div class="settings" id="shapeControls" hidden><label>图形<select id="kind"><option value="line">等步斜连</option><option value="v">V 型合拢</option><option value="inverted">倒 V 型展开</option><option value="turn">三期折返</option></select></label><label>步长<select id="step"><option value="1">1 格</option><option value="2" selected>2 格</option></select></label><label>期距<select id="gap"><option value="1">逐期</option><option value="2">隔一期</option></select></label></div><div class="settings" id="polygonControls" hidden><label>四边形类别<select id="polygonKind"><option value="trapezoid">梯形</option><option value="parallel">其他平行四边形</option><option value="diamond">菱形</option><option value="rectangle">长方形</option><option value="square">正方形</option></select></label><label>跨度（期）<select id="polygonSpan"><option>2</option><option>3</option><option>4</option><option>6</option><option>8</option><option>10</option><option>15</option><option>20</option><option>24</option><option>30</option></select></label></div><div id="groups"></div><div class="scroll" id="ranking"></div></section>
+<section><h2>单号走势与正式去向</h2><label>选择号码<select id="ball"></select></label><div id="detail"></div></section>
+<section><h2>频次与升降 · 近 30 期逐期对照</h2><p id="replayNote"></p><details id="replayDetails"><summary>展开逐期号码与命中</summary><div class="scroll" id="replay"></div></details></section>
+</div></main></body></html>

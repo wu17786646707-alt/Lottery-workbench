@@ -1,11 +1,11 @@
 import {rearTrack} from './rear-track.js';
-import {rankFacts,eligible} from './unified-rule.js';
+import {formalFacts,eligible} from './unified-rule.js';
 import {officialExclusions} from './engine.js';
 
 const ascending=(a,b)=>a-b;
-export function officialRear(rows,game,exclusions=officialExclusions(rows,game)){
+export function officialRear(rows,game,exclusions=officialExclusions(rows,game),shapes){
   const ssq=game==='ssq';
-  const all=rankFacts(rows,ssq?16:12,'extra',ssq?[.55,.45]:[.35,.65]);
+  const all=formalFacts(rows,ssq?16:12,'extra',ssq?[.55,.45]:[.35,.65],shapes);
   const ranked=eligible(all,exclusions.extra);
   return {all, stages:[6,4,ssq?2:3,ssq?1:2].map(k=>ranked.slice(0,k).map(f=>f.n).sort(ascending))};
 }

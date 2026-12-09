@@ -1,7 +1,8 @@
 import {officialRear} from './rear-methods.js';
 import {officialExclusions} from './engine.js';
-import {rankFacts,shaped,eligible} from './unified-rule.js';
-export const JOINT='research-v18.30-joint';
+import {globalShapes} from './global-shapes.js';
+import {formalFacts,shaped,eligible} from './unified-rule.js';
+export const JOINT='research-v18.40-global';
 export const factors=['head','tail','size','sum','span'];
 const asc=(a,b)=>a-b;
 const nums=f=>f.map(x=>x.n).sort(asc);
@@ -28,9 +29,10 @@ export function jointPlan(history,game,{factor=null,useGold=true,outer=true}={})
   if(rows.length<30)throw Error('联合方案至少需要30期历史');
   const recent=rows.slice(0,30),last10=recent.slice(0,10),zone=n=>Math.min(2,Math.floor((n-1)/(ssq?11:12)));
   const exclusions=officialExclusions(rows,game);
-  const allFacts=rankFacts(rows,max,'main',[.55,.45]);
+  const mainShapes=globalShapes(rows,'main',max),extraShapes=globalShapes(rows,'extra',ssq?16:12);
+  const allFacts=formalFacts(rows,max,'main',[.55,.45],mainShapes);
   const facts=eligible(allFacts,exclusions.main);
-  const {all:allRear,stages:rearStages}=officialRear(rows,game,exclusions);
+  const {all:allRear,stages:rearStages}=officialRear(rows,game,exclusions,extraShapes);
   const shape=sample=>{
     const all=sample.flatMap(d=>d.main);
     return {zone,shares:[0,1,2].map(z=>all.filter(n=>zone(n)===z).length/all.length),odd:all.filter(n=>n%2).length/all.length};
@@ -60,7 +62,9 @@ export function jointPlan(history,game,{factor=null,useGold=true,outer=true}={})
     const score=utility(subset,broad)-(factor? .08*Math.abs(observe(nums(subset),factor,max)-center)/scale:0);
     if(score>high){best=subset;high=score;}
   }
-  return {exclusions,gapDepth:rows.length,rule:JOINT,factor,gold,stages:[big,mid,budget,best].map((p,i)=>({main:nums(p),extra:rearStages[i]})),
+  const makeProof=(shapes,numbers)=>Object.fromEntries(numbers.map(n=>[n,shapes.byNumber[n].examples]));
+  const geometry={periods:recent.map(d=>d.issue),main:makeProof(mainShapes,nums(budget)),extra:makeProof(extraShapes,rearStages[2])};
+  return {geometry,exclusions,gapDepth:rows.length,rule:JOINT,factor,gold,stages:[big,mid,budget,best].map((p,i)=>({main:nums(p),extra:rearStages[i]})),
     selected,proposals:proposals.map(nums),merits,zoneShares:[broad.shares,short.shares],
     evidence:allFacts.map(f=>[f.n,f.thirty,f.change,f.frequencyRank,f.trendRank,+f.score.toFixed(4),f.ten,f.miss]),
     rearEvidence:allRear.map(f=>[f.n,f.thirty,f.change,f.frequencyRank,f.trendRank,+f.score.toFixed(4),f.ten,f.miss])};

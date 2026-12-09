@@ -1,3 +1,4 @@
+import {ticketSignals} from './ticket-signals.js';
 import {choiceSummary} from './choice-summary.js';
 import {poolReview} from './pool-review.js';
 import {outerAudit} from './outer-audit.js';
@@ -30,13 +31,13 @@ export function jointCard(rec,rows=[]){
  const bans=j.exclusions;
  const kill=bans?'<section><b>第一步 · 正式杀号</b><p>近30期各区排除出现次数最少的1个号，同频取小号。</p>'+
  ['main','extra'].map((k,i)=>'<p>'+['主区','副区'][i]+'　'+bans[k].map(x=>esc(nums([x.number]))+'（出现 '+esc(x.frequency)+' 次，遗漏 '+(x.lowerBound?'至少':'')+esc(x.miss)+' 期）'+(actual?(actual[k].includes(x.number)?' · 误杀':' · 未开出'):'')).join('、')+'</p>').join('')+'</section>':'';
- return '<article class="item">'+header+line(3)+line(2)+'<p>金胆 '+esc(nums(j.gold))+'　'+(ssq?'8＋2 · 56注／112元':'7＋3 · 63注／126元')+'</p>'+
+ return '<article class="item">'+header+line(3)+line(2)+ticketSignals(j)+'<p>金胆 '+esc(nums(j.gold))+'　'+(ssq?'8＋2 · 56注／112元':'7＋3 · 63注／126元')+'</p>'+
  (actual?'<p>实际开奖　'+esc(ticket(actual))+'</p>':recordStage(rec)==='overdue'?'<p>目标时间已过，待开奖数据核对。</p>':'')+
- '<p><a href="./pattern-study.html?game='+(ssq?'ssq':'dlt')+'&amp;issue='+esc(rec.actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate)||'next')+'">看本期走势形状</a> · <a href="./pattern-study.html?game='+(ssq?'ssq':'dlt')+'&amp;part=extra&amp;sample=all&amp;issue='+esc(rec.actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate)||'next')+'">看本期后区走势与缩水对照</a></p>'+choiceSummary(rec)+kill+(ssq?'':drawWindows(j))+'<details><summary>比较长短窗口与逐球排名</summary>'+compoundComparison(j,actual)+'</details>'+poolReview(rec,rows)+outerAudit(j,actual)+rearRationale(j)+(actual?traceHTML(stages,actual)+removalDiagnosis(j,actual):'')+
+ '<p><a href="./signals.html?game='+rec.game+'&amp;issue='+esc(rec.actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate)||'next')+'">频次与走势分开看</a> · <a href="./pattern-study.html?game='+(ssq?'ssq':'dlt')+'&amp;issue='+esc(rec.actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate)||'next')+'">看本期走势形状</a> · <a href="./pattern-study.html?game='+(ssq?'ssq':'dlt')+'&amp;part=extra&amp;sample=all&amp;issue='+esc(rec.actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate)||'next')+'">看本期后区走势与缩水对照</a></p>'+choiceSummary(rec)+kill+(ssq?'':drawWindows(j))+'<details><summary>比较长短窗口与逐球排名</summary>'+compoundComparison(j,actual)+'</details>'+poolReview(rec,rows)+outerAudit(j,actual)+rearRationale(j)+(actual?traceHTML(stages,actual)+removalDiagnosis(j,actual):'')+
  '<details><summary>查看 23 → 15 → 复式 → 单式的取舍</summary>'+line(0)+line(1)+
- '<p>A 提供'+(j.gapDepth?'近30期':'近30／120期')+'频次顺位，C 提供近10期相对前10期的趋势顺位。主区按55／45合分。B 用近30期三区、奇偶分布缩至15码。下列两组同区竞争方案由长短两个窗口分别提出，并按两窗口的平均得分选取。</p>'+
+ '<p>A 提供'+(j.gapDepth?'近30期':'近30／120期')+'频次顺位，C 提供近10期相对前10期的趋势顺位。主区按55／45合分。'+(j.geometry?'再按独立图形类别微调排序，每类半个名次，最多两个名次。':'')+'B 用近30期三区、奇偶分布缩至15码。下列两组同区竞争方案由长短两个窗口分别提出，并按两窗口的平均得分选取。</p>'+
  j.proposals.map((a,i)=>'<p>'+['30期','10期'][i]+'结构　'+esc(nums(a))+' · 得分 '+Number(j.merits[i]).toFixed(3)+(i===j.selected?' · 采用':'')+'</p>').join('')+
- '<p>最终在该复式内比较包含金胆的全部主区组合，按逐球合分和近30期三区、奇偶偏差取最高分。副区按频次／走势排序，双色球55／45，大乐透35／65。</p>'+
+ '<p>最终在该复式内比较包含金胆的全部主区组合，按逐球合分和近30期三区、奇偶偏差取最高分。副区按频次／走势排序，双色球55／45，大乐透35／65。'+(j.geometry?'副区同样使用图形调整后的顺位。':'')+'</p>'+
  '<details><summary>主区和副区逐球入围顺位</summary>'+[j.evidence,j.rearEvidence].map((rows,k)=>'<h4>'+['主区','副区'][k]+'</h4><p>每行依次为排名、号码、近30期次数、短期次数变化、频次名次、趋势名次、综合分。'+(j.gapDepth?'末两列为近10期次数与连续遗漏期数。':'')+'</p>'+rows.map((r,i)=>esc([i+1,...r.map((v,k)=>k===7&&v===j.gapDepth?'≥'+v:v)].join('　'))).join('<br>')).join('')+'</details></details>'+
  '<details><summary>复制或导出本版联合记录</summary><p><button type="button" data-joint-copy>复制号码</button> <button type="button" data-joint-export>导出文本</button></p><pre data-joint-text style="white-space:pre-wrap">'+esc(copy)+'</pre><small role="status"></small></details></article>';
 }
