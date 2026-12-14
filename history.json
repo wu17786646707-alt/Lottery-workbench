@@ -1,6 +1,6 @@
 {
   "schema": "lottery-static-v12",
-  "generatedAt": "2026-12-14T05:12:28.689703+00:00",
+  "generatedAt": "2026-12-14T17:21:52.842713+00:00",
   "ssq": [
     {
       "issue": "2026143",
@@ -16,9 +16,10 @@
       "extra": [
         14
       ],
-      "verification": "single-source",
+      "verification": "cross-checked",
       "sources": [
-        "yangxb919/lottery-data (来源声明500.com)"
+        "yangxb919/lottery-data (来源声明500.com)",
+        "上海市福利彩票发行中心(www.swlc.net.cn)"
       ]
     },
     {
@@ -67306,6 +67307,25 @@
   ],
   "dlt": [
     {
+      "issue": "2026143",
+      "date": "2026-12-14",
+      "main": [
+        1,
+        4,
+        21,
+        25,
+        28
+      ],
+      "extra": [
+        6,
+        10
+      ],
+      "verification": "official-only",
+      "sources": [
+        "https://www.gstc.org.cn/wanfa/dlt"
+      ]
+    },
+    {
       "issue": "2026142",
       "date": "2026-12-12",
       "main": [
@@ -123549,15 +123569,21 @@
   ],
   "provenance": {
     "ssq": {
-      "status": "尚无交叉核验；官方单源补入0期；其余单源",
+      "status": "备用官方核验与镜像一致30期；官方单源补入0期；冲突0期",
       "officialRows": 0,
       "checked": 0,
       "conflicts": 0,
       "mirrorSource": "yangxb919/lottery-data",
       "mirrorError": "",
-      "officialError": "HTTP Error 403: Forbidden",
+      "officialError": "",
       "latestIssue": "2026143",
-      "rows": 3540
+      "rows": 3540,
+      "officialSupplementSource": "上海市福利彩票发行中心(www.swlc.net.cn)",
+      "officialSupplementChecked": 30,
+      "officialSupplementInserted": 0,
+      "officialSupplementConflicts": 0,
+      "primaryOfficialError": "HTTP Error 403: Forbidden",
+      "snapshotRecovery": "官方公告一次性核对快照；不等同于持续独立双源验证"
     },
     "dlt": {
       "status": "尚无交叉核验；官方单源补入0期；其余单源",
@@ -123567,8 +123593,9 @@
       "mirrorSource": "yangxb919/lottery-data",
       "mirrorError": "",
       "officialError": "HTTP Error 567: Unknown Status",
-      "latestIssue": "2026142",
-      "rows": 2960
+      "latestIssue": "2026143",
+      "rows": 2961,
+      "snapshotRecovery": "官方公告一次性核对快照；不等同于持续独立双源验证"
     }
   },
   "quarantine": []
