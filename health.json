@@ -1,6 +1,6 @@
 {
   "schema": "lottery-health-v1",
-  "generatedAt": "2026-12-14T17:21:53.428Z",
+  "generatedAt": "2026-12-15T11:35:56.404Z",
   "games": {
     "ssq": {
       "latestIssue": "2026143",
@@ -9,7 +9,7 @@
       "sourceRows": 3540,
       "independentlyVerified": 42,
       "sourceVerification": "cross-checked",
-      "lastCheckAt": "2026-12-14T17:21:53.428Z",
+      "lastCheckAt": "2026-12-15T11:35:56.404Z",
       "firstObservedAt": "2026-12-13T15:56:56.442Z",
       "statusCode": "on-schedule",
       "delayDays": 0,
@@ -24,8 +24,8 @@
       "expectedBySchedule": "2026-12-14",
       "sourceRows": 2961,
       "independentlyVerified": 1,
-      "sourceVerification": "official-only",
-      "lastCheckAt": "2026-12-14T17:21:53.428Z",
+      "sourceVerification": "single-source",
+      "lastCheckAt": "2026-12-15T11:35:56.404Z",
       "firstObservedAt": "2026-12-14T17:21:53.428Z",
       "statusCode": "on-schedule",
       "delayDays": 0,
