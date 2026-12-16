@@ -21,6 +21,35 @@ function drawWindows(j){
  [...rows].sort((a,b)=>a[0]-b[0]).map(([n,thirty,change,,,,ten,miss])=>'<tr>'+[nums([n]),ten,2*ten-change,thirty,(miss===j.gapDepth?'≥':'')+miss].map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>').join('')+
  '<p><a href="./cooling-trial.html">短期降温逐期试验</a></p></details>';
 }
+function panelReview(plan,actual){
+ const {review,stages}=plan;
+ if(!review)return '';
+ const comparison=review.comparison;
+ const names=['A 数据派','B 经验派','C 走势派'];
+ const hit=s=>actual?' · 命中 '+['main','extra'].map(k=>s[k].filter(n=>actual[k].includes(n)).length).join('＋'):'';
+ const repeat=s=>s.main.filter(n=>review.previous.includes(n));
+ const researcher=review.panel.map((chain,i)=>'<details><summary>'+names[i]+' · 单式 '+esc(ticket(chain[3]))+hit(chain[3])+'</summary>'+
+   chain.map((s,j)=>'<p>'+labels[j]+'　'+esc(ticket(s))+hit(s)+'</p>').join('')+'</details>').join('');
+ const cuts=stages.slice(1).map((stage,i)=>{
+   const lost=stages[i].main.filter(n=>!stage.main.includes(n));
+   const rear=stages[i].extra.filter(n=>!stage.extra.includes(n));
+   const support=stages[i].main.map(n=>{
+     const voters=review.panel.map((chain,j)=>chain[i+1].main.includes(n)?'ABC'[j]:'').join('');
+     return esc(nums([n]))+' '+(voters||'—')+(lost.includes(n)?' 出局':' 保留')+(actual?.main.includes(n)?' ✓':'');
+   });
+   return '<details><summary>'+labels[i+1]+' · 重号 '+esc(nums(repeat(stage)))+'</summary>'+
+    '<p>主区淘汰 '+esc(nums(lost))+' · 副区淘汰 '+esc(nums(rear))+'</p><p>'+support.join('　')+'</p></details>';
+ }).join('');
+ const union=[...new Set(review.panel.flatMap(c=>c[3].main))];
+ const quiet=plan.evidence.filter(x=>x[6]===0 && x[1]>0).map(x=>x[0]);
+ const demo=comparison?'<details><summary>等权对照试算 · 不计入正式战绩</summary>'+
+   comparison.map((s,i)=>'<p>'+labels[i]+'　'+esc(ticket(s))+hit(s)+'</p>').join('')+'</details>':'';
+ return '<section><b>联合取舍 · '+(review.live?'三人等权':'三人对照')+'</b><p>复式重号 '+esc(nums(repeat(stages[2])))+' · 单式重号 '+esc(nums(repeat(stages[3])))+'</p>'+
+ '<p>'+(review.live?'正式方案':'正式方案沿用原有综合评分，以下投票只用于对照试算。对照方案')+'主区每票加半个名次，只计当前层。超过两个重号后，构造复式时新增重号减一个名次，组合比较再按超出个数扣分。金胆优先保留。副区单独排序。</p>'+
+ demo+researcher+'<p>三人单式主区共覆盖 '+union.length+' 个不同号码。</p>'+cuts+
+ '<details><summary>观察名单 · 全区扫描</summary><p>近10期未出、近30期出现过　'+esc(nums(quiet))+'</p>'+
+ '<p>间隔8期的斜连、折返和V形　'+esc(nums(review.interval))+'</p><p>观察名单包含大底外号码，仅用于复核。每类图形加半个名次，累计最多两个名次。</p></details></section>';
+}
 export function jointCard(rec,rows=[]){
  if(!rec?.joint)return '<p>当前期次尚无公开联合记录。</p>';
  const j=rec.joint,stages=j.stages,ssq=rec.game==='ssq',actual=rec.actual;
@@ -31,11 +60,11 @@ export function jointCard(rec,rows=[]){
  const bans=j.exclusions;
  const kill=bans?'<section><b>第一步 · 正式杀号</b><p>近30期各区排除出现次数最少的1个号，同频取小号。</p>'+
  ['main','extra'].map((k,i)=>'<p>'+['主区','副区'][i]+'　'+bans[k].map(x=>esc(nums([x.number]))+'（出现 '+esc(x.frequency)+' 次，遗漏 '+(x.lowerBound?'至少':'')+esc(x.miss)+' 期）'+(actual?(actual[k].includes(x.number)?' · 误杀':' · 未开出'):'')).join('、')+'</p>').join('')+'</section>':'';
- return '<article class="item">'+header+line(3)+line(2)+ticketSignals(j)+'<p>金胆 '+esc(nums(j.gold))+'　'+(ssq?'8＋2 · 56注／112元':'7＋3 · 63注／126元')+'</p>'+
+ return '<article class="item">'+header+line(3)+line(2)+panelReview(j,actual)+ticketSignals(j)+'<p>金胆 '+esc(nums(j.gold))+'　'+(ssq?'8＋2 · 56注／112元':'7＋3 · 63注／126元')+'</p>'+
  (actual?'<p>实际开奖　'+esc(ticket(actual))+'</p>':recordStage(rec)==='overdue'?'<p>目标时间已过，待开奖数据核对。</p>':'')+
  '<p><a href="./signals.html?game='+rec.game+'&amp;issue='+esc(rec.actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate)||'next')+'">频次与走势分开看</a> · <a href="./pattern-study.html?game='+(ssq?'ssq':'dlt')+'&amp;issue='+esc(rec.actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate)||'next')+'">看本期走势形状</a> · <a href="./pattern-study.html?game='+(ssq?'ssq':'dlt')+'&amp;part=extra&amp;sample=all&amp;issue='+esc(rec.actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate)||'next')+'">看本期后区走势与缩水对照</a></p>'+choiceSummary(rec)+kill+(ssq?'':drawWindows(j))+'<details><summary>比较长短窗口与逐球排名</summary>'+compoundComparison(j,actual)+'</details>'+poolReview(rec,rows)+outerAudit(j,actual)+rearRationale(j)+(actual?traceHTML(stages,actual)+removalDiagnosis(j,actual):'')+
  '<details><summary>查看 23 → 15 → 复式 → 单式的取舍</summary>'+line(0)+line(1)+
- '<p>A 提供'+(j.gapDepth?'近30期':'近30／120期')+'频次顺位，C 提供近10期相对前10期的趋势顺位。主区按55／45合分。'+(j.geometry?'再按独立图形类别微调排序，每类半个名次，最多两个名次。':'')+'B 用近30期三区、奇偶分布缩至15码。下列两组同区竞争方案由长短两个窗口分别提出，并按两窗口的平均得分选取。</p>'+
+ '<p>A 提供'+(j.gapDepth?'近30期':'近30／120期')+'频次顺位，C 提供近10期相对前10期的趋势顺位。主区按55／45合分。'+(j.geometry?'再按独立图形类别微调排序，每类半个名次，最多两个名次。':'')+''+(j.review?.live?'15码阶段结构权重从0.95降至0.475，再按本层支持票取舍。':'B 用近30期三区、奇偶分布缩至15码。')+'下列两组同区竞争方案由长短两个窗口分别提出，并按两窗口的平均得分选取。</p>'+
  j.proposals.map((a,i)=>'<p>'+['30期','10期'][i]+'结构　'+esc(nums(a))+' · 得分 '+Number(j.merits[i]).toFixed(3)+(i===j.selected?' · 采用':'')+'</p>').join('')+
  '<p>最终在该复式内比较包含金胆的全部主区组合，按逐球合分和近30期三区、奇偶偏差取最高分。副区按频次／走势排序，双色球55／45，大乐透35／65。'+(j.geometry?'副区同样使用图形调整后的顺位。':'')+'</p>'+
  '<details><summary>主区和副区逐球入围顺位</summary>'+[j.evidence,j.rearEvidence].map((rows,k)=>'<h4>'+['主区','副区'][k]+'</h4><p>每行依次为排名、号码、近30期次数、短期次数变化、频次名次、趋势名次、综合分。'+(j.gapDepth?'末两列为近10期次数与连续遗漏期数。':'')+'</p>'+rows.map((r,i)=>esc([i+1,...r.map((v,k)=>k===7&&v===j.gapDepth?'≥'+v:v)].join('　'))).join('<br>')).join('')+'</details></details>'+

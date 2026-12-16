@@ -1,7 +1,7 @@
 // Parameters are fixed for this release before comparison with prior draws.
 import {globalShapes,applyShapeEvidence} from './global-shapes.js';
 import {officialExclusions} from './engine.js';
-export const RULE='research-v18.40-signals';
+export const RULE='research-v18.42-signals';
 const params={analyst:[.55,.45,.65],veteran:[.5,.5,.95],trend:[.35,.65,.65]};
 const asc=(a,b)=>a-b;
 const nums=items=>items.map(f=>f.n).sort(asc);
@@ -24,15 +24,17 @@ export function rankFacts(rows,max,part,weights){
 export function formalFacts(rows,max,part,weights,shapes=globalShapes(rows,part,max)){
   return applyShapeEvidence(rankFacts(rows,max,part,weights),shapes);
 }
-export function shaped(pool,size,gold,shape,weight){
+export function shaped(pool,size,gold,shape,weight,previous=null){
   const chosen=pool.filter(f=>gold.includes(f.n)),left=pool.filter(f=>!gold.includes(f.n));
   while(chosen.length<size){
     const step=chosen.length+1,zoneCounts=[0,0,0],odd=chosen.filter(f=>f.n%2).length;
     chosen.forEach(f=>zoneCounts[shape.zone(f.n)]++);
+    const crowded=previous && chosen.filter(f=>previous.numbers.has(f.n)).length>=2;
     const merit=f=>{
       const z=shape.zone(f.n);
       const cost=Math.abs(zoneCounts[z]+1-step*shape.shares[z])-Math.abs(zoneCounts[z]-step*shape.shares[z]);
-      return f.score-weight*(cost+.5*Math.abs(odd+f.n%2-step*shape.odd));
+      const penalty=crowded && previous.numbers.has(f.n)?previous.unit:0;
+      return f.score-penalty-weight*(cost+.5*Math.abs(odd+f.n%2-step*shape.odd));
     };
     left.sort((a,b)=>merit(b)-merit(a)||a.n-b.n);
     chosen.push(left.shift());
@@ -43,11 +45,11 @@ export function eligible(rank,list){
  const excluded=new Set(list.map(x=>x.number));
  return rank.filter(f=>!excluded.has(f.n));
 }
-export function integrated(rows,game,mode,{useGold=true,outer=true}={}){
+export function integrated(rows,game,mode,{useGold=true,outer=true,mainShapes,extraShapes}={}){
   const ssq=game==='ssq',mainMax=ssq?33:35,k=ssq?6:5,weights=params[mode];
   const exclusions=officialExclusions(rows,game);
-  const ranked=eligible(formalFacts(rows,mainMax,'main',weights),exclusions.main);
-  const rear=eligible(formalFacts(rows,ssq?16:12,'extra',weights),exclusions.extra);
+  const ranked=eligible(formalFacts(rows,mainMax,'main',weights,mainShapes),exclusions.main);
+  const rear=eligible(formalFacts(rows,ssq?16:12,'extra',weights,extraShapes),exclusions.extra);
   const zone=n=>Math.min(2,Math.floor((n-1)/(ssq?11:12))),sample=rows.slice(0,30).flatMap(d=>d.main);
   const shape={zone,shares:[0,1,2].map(z=>sample.filter(n=>zone(n)===z).length/sample.length),odd:sample.filter(n=>n%2).length/sample.length};
   const big=ranked.slice(0,23),mid=shaped(outer?big:ranked,15,[],shape,weights[2]);
