@@ -121,9 +121,20 @@ export function run(now=new Date(),root='.'){
     const p=plans[mode].compound;
     return {mode,main:p.main,extra:p.extra,bets:p.bets,cost:p.cost,snapshot:p.snapshot,pattern:p.pattern,explanations:p.explain,summary:p.summ.text,shapePlan:briefShape(p.shapePlan),shapeActual:p.shapeActual,softKills:p.softKills};
   });
-  const rec={joint:jointPlan(rows,game,{factor:acceptedFactor[game]}),revisionKey,revision:(priorRecord?.revision??(priorRecord?1:0))+1,columnSourceByMode:Object.fromEntries(modes.map(m=>[m,plans[m].source])),goldByMode:Object.fromEntries(modes.map(m=>[m,plans[m].gold])),stagesByMode:Object.fromEntries(modes.map(m=>[m,plans[m].stages])),primaryCompoundMode:'veteran',compoundDecision:'联合观察票以 joint.stages 为准，A/B/C 独立票为历史比较基线。',id:hash(`${game}|${target}|${rows[0].issue}|${revisionKey}`),game,targetDate:target,baseIssue:rows[0].issue,
+  const rec={joint:jointPlan(rows,game,{factor:acceptedFactor[game]}),revisionKey,revision:(priorRecord?.revision??(priorRecord?1:0))+1,columnSourceByMode:Object.fromEntries(modes.map(m=>[m,plans[m].source])),goldByMode:Object.fromEntries(modes.map(m=>[m,plans[m].gold])),stagesByMode:Object.fromEntries(modes.map(m=>[m,plans[m].stages])),primaryCompoundMode:'analyst',compoundDecision:'A 提供主复式及单式，B、C 各提供一组单式。',id:hash(`${game}|${target}|${rows[0].issue}|${revisionKey}`),game,targetDate:target,baseIssue:rows[0].issue,
    createdAt:now.toISOString(),policy:processPolicy,window:Math.min(30,rows.length),
    origin:"GitHub Actions public automation; not the user's private device records",status:'pending',picks,compoundPicks,featureSnapshot:{previousIssue:rows[0].issue,patternHistory:historicPatterns(rows,game,60),method:'先按30期低频各区排除1码，再取23码，再按分区和奇偶缩至15码，定胆后取复式再取单式。两区共用正式排除记录，两区按频次、短期升降和最多30期的几何图形定顺位，主区缩水参考分区与奇偶；不代表预测概率',policy:processPolicy}};
+  for(const [i,mode] of modes.entries()){
+    const expected=rec.joint.review.panel[i];
+    const stored=[plans[mode].source,...plans[mode].stages];
+    if(JSON.stringify(stored)!==JSON.stringify(expected))throw Error('研究员各层号码与展示不一致');
+    for(const part of ['main','extra']){
+      const pick=picks.find(p=>p.mode===mode);
+      const compound=compoundPicks.find(p=>p.mode===mode);
+      if(String(pick[part])!==String(expected[3][part]) || String(compound[part])!==String(expected[2][part]))
+        throw Error('研究员存档与正式号码不一致');
+    }
+  }
   // Invalid official tickets must never be published, including independently shaped researcher tickets.
   const officialStages=[...rec.joint.stages,...rec.picks.filter(p=>p.mode!=='random'),...rec.compoundPicks,
    ...Object.values(rec.columnSourceByMode),...Object.values(rec.stagesByMode).flat()];

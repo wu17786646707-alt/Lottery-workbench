@@ -9,7 +9,60 @@ const esc=x=>escapeHTML(String(x));
 const nums=a=>a.map(n=>String(n).padStart(2,'0')).join(' ')||'—';
 const ticket=p=>nums(p.main)+' ＋ '+nums(p.extra);
 const labels=['23 码大底','15 码池','联合复式','联合单式'];
+const leadLabels=['A 数据派 · 主复式','A 数据派 · 单式','B 经验派 · 单式','C 走势派 · 单式'];
+function leadTickets(plan){
+  return [plan.stages[2],...plan.review.panel.map(chain=>chain[3])];
+}
+const plainTicket=s=>nums(s.main)+' + '+nums(s.extra);
+function leadText(rec){
+  const title=(rec.game==='ssq'?'双色球':'大乐透')+' '+(rec.actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate))+'期';
+  return [title,...leadTickets(rec.joint).map((t,i)=>leadLabels[i]+'　'+plainTicket(t))].join('\n');
+}
+function leadCard(rec,rows,header){
+  const {joint:j,actual}=rec;
+  const tickets=leadTickets(j);
+  const hit=t=>actual?' · 命中 '+['main','extra'].map(k=>t[k].filter(n=>actual[k].includes(n)).length).join('＋'):'';
+  const render=(t,i)=>{
+    const balls=['main','extra'].map(key=>'<span class="lead-zone '+key+'">'+t[key].map(n=>
+      '<span class="lead-ball'+(actual?.[key].includes(n)?' matched':'')+'">'+nums([n])+'</span>').join('')+'</span>');
+    return '<div class="lead-ticket"><b>'+leadLabels[i]+hit(t)+'</b><div class="lead-numbers">'+balls.join('<span>＋</span>')+'</div></div>';
+  };
+  const selection=j.review.panel.map((chain,i)=>{
+    const note=j.review.alternatives[i]?' · 同票顺延至第 '+(j.review.alternatives[i]+1)+' 组':'';
+    const changes=chain.slice(1).map((s,index)=>{
+      const dropped=['main','extra'].map(key=>chain[index][key].filter(n=>!s[key].includes(n)));
+      return '<p>'+['精选','缩小候选池','单式'][index]+'淘汰　'+dropped.map(nums).join(' ＋ ')+'</p>';
+    }).join('');
+    return '<details><summary>'+['A 数据派','B 经验派','C 走势派'][i]+' · 缩水过程'+note+'</summary>'+
+      '<p>23 码　'+ticket(chain[0])+hit(chain[0])+'</p><p>15 码　'+ticket(chain[1])+hit(chain[1])+'</p>'+
+      changes+(actual?traceHTML(chain,actual):'')+'</details>';
+  }).join('');
+  const covered=tickets.slice(1).map((t,i)=>
+    ['main','extra'].every(k=>t[k].every(n=>tickets[0][k].includes(n)))?'ABC'[i]:null
+  ).filter(Boolean);
+  const repeat=t=>nums(t.main.filter(n=>j.review.previous.includes(n)));
+  const quiet=j.evidence.filter(e=>e[6]===0&&e[1]>0).map(e=>e[0]);
+  const singles=tickets.slice(1).map(plainTicket).join('\n');
+  return '<article class="item lead-board">'+header+
+    (actual?'<p>实际开奖　'+ticket(actual)+'</p>':recordStage(rec)==='overdue'?'<p>等待开奖核对</p>':'')+
+    tickets.map(render).join('')+
+    '<div data-lead-tools><div class="inline-actions"><button data-lead-copy>复制三注单式</button><button data-joint-copy>复制全部</button><button data-joint-export>导出</button></div>'+
+    '<small role="status"></small><details><summary>展开复制文本</summary><pre style="white-space:pre-wrap" data-joint-text>'+esc(leadText(rec))+'</pre></details>'+
+    '<pre style="white-space:pre-wrap" data-singles hidden>'+esc(singles)+'</pre></div>'+
+    '<p>'+covered.join('、')+' 单式已包含在主复式内。主复式共 '+(rec.game==='ssq'?'56 注 · 112 元':'63 注 · 126 元')+'。</p>'+
+    '<details><summary>三人如何取舍 · 逐层淘汰记录</summary>'+
+    '<p>排除　'+nums(j.exclusions.main.map(x=>x.number))+' ＋ '+nums(j.exclusions.extra.map(x=>x.number))+
+    '　A 金胆 '+nums(j.gold)+'</p><p>A 复式重号 '+repeat(tickets[0])+'　A 单式重号 '+repeat(tickets[1])+'</p>'+
+    '<p>A 独立产生复式及单式。近30期频次和两段10期升降按55%与45%合分，再参考图形、三区和奇偶。B 在末轮比较龙头、凤尾、跨度、和值和012路与近30期的差异。C 优先考虑不同类别的图形交汇。若整注重复，按 A、B、C 顺序保留较早方案，后者从自己的候选组合顺延。</p>'+
+    selection+'<p>近10期未出、近30期出现过　'+nums(quiet)+'</p><p>间隔8期图形标记　'+nums(j.review.interval)+'</p>'+
+    '<p><a href="./signals.html?game='+rec.game+'&amp;issue='+esc(actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate))+'">频次与走势</a> · <a href="./stage-report.html">逐期回测</a> · '+
+    '<a href="./pattern-study.html?game='+rec.game+'&amp;issue='+esc(actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate))+'">主区图形</a> · '+
+    '<a href="./pattern-study.html?game='+rec.game+'&amp;part=extra&amp;sample=all&amp;issue='+esc(actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate))+'">副区图形</a></p>'+
+    '<h4>A 数据派 · 主方案复盘</h4>'+choiceSummary(rec)+ticketSignals(j)+poolReview(rec,rows)+outerAudit(j,actual)+rearRationale(j)+
+    (actual?removalDiagnosis(j,actual):'')+(rec.game==='dlt'?drawWindows(j):'')+'</details></article>';
+}
 export function jointText(rec){
+ if(rec.joint?.lead)return leadText(rec);
  const j=rec.joint;
  return (rec.game==='ssq'?'双色球':'大乐透')+'　'+rec.targetDate+'　'+(rec.actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate))+'期\n'+
  '基准 '+rec.baseIssue+'　方案 '+rec.id+(j.exclusions?'\n正式排除　'+nums(j.exclusions.main.map(x=>x.number))+' ＋ '+nums(j.exclusions.extra.map(x=>x.number)):'')+'\n'+labels.map((n,i)=>n+'　'+ticket(j.stages[i])).join('\n')+'\n金胆　'+nums(j.gold);
@@ -54,6 +107,7 @@ export function jointCard(rec,rows=[]){
  if(!rec?.joint)return '<p>当前期次尚无公开联合记录。</p>';
  const j=rec.joint,stages=j.stages,ssq=rec.game==='ssq',actual=rec.actual;
  const header='<p>'+esc(ssq?'双色球':'大乐透')+' · '+esc(rec.actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate))+' 期 · '+esc(rec.targetDate)+' · 基准 '+esc(rec.baseIssue)+' · 版本 '+esc(rec.revision||1)+'</p>';
+ if(j.lead)return leadCard(rec,rows,header);
  const hit=p=>actual?' · 命中 '+p.main.filter(n=>actual.main.includes(n)).length+'＋'+p.extra.filter(n=>actual.extra.includes(n)).length:'';
  const line=i=>'<p><b>'+labels[i]+'</b>　'+esc(ticket(stages[i]))+hit(stages[i])+'</p>';
  const copy=jointText(rec);
@@ -71,12 +125,15 @@ export function jointCard(rec,rows=[]){
  '<details><summary>复制或导出本版联合记录</summary><p><button type="button" data-joint-copy>复制号码</button> <button type="button" data-joint-export>导出文本</button></p><pre data-joint-text style="white-space:pre-wrap">'+esc(copy)+'</pre><small role="status"></small></details></article>';
 }
 if(typeof document!=='undefined')document.addEventListener('click',async e=>{
- const btn=e.target.closest('[data-joint-copy],[data-joint-export]');if(!btn)return;
- const panel=btn.closest('details'),text=panel.querySelector('[data-joint-text]').textContent,status=panel.querySelector('[role="status"]');
- if(btn.hasAttribute('data-joint-copy')){
-   try{await navigator.clipboard.writeText(text);status.textContent='已复制本版联合记录。';}catch{status.textContent='请长按下方原文复制。';}
+ const btn=e.target.closest('[data-joint-copy],[data-joint-export],[data-lead-copy]');if(!btn)return;
+ const panel=btn.closest('[data-lead-tools],details');
+ const singles=btn.hasAttribute('data-lead-copy');
+ const source=panel.querySelector(singles?'[data-singles]':'[data-joint-text]');
+ const text=source.textContent,status=panel.querySelector('[role="status"]');
+ if(singles||btn.hasAttribute('data-joint-copy')){
+   try{await navigator.clipboard.writeText(text);status.textContent=singles?'三注已复制':'已复制本期方案';}catch{source.hidden=false;const details=source.closest('details');if(details)details.open=true;status.textContent='请长按下方原文复制。';}
  }else{
    const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');
-   a.href=url;a.download='联合选号-'+text.split('\n')[0].replace(/\s+/g,'-')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+   a.href=url;a.download='工作台选号-'+text.split('\n')[0].replace(/\s+/g,'-')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
  }
 });

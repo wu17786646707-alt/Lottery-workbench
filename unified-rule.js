@@ -1,7 +1,7 @@
 // Parameters are fixed for this release before comparison with prior draws.
 import {globalShapes,applyShapeEvidence} from './global-shapes.js';
 import {officialExclusions} from './engine.js';
-export const RULE='research-v18.42-signals';
+export const RULE='research-v18.43-signals';
 const params={analyst:[.55,.45,.65],veteran:[.5,.5,.95],trend:[.35,.65,.65]};
 const asc=(a,b)=>a-b;
 const nums=items=>items.map(f=>f.n).sort(asc);
@@ -24,17 +24,17 @@ export function rankFacts(rows,max,part,weights){
 export function formalFacts(rows,max,part,weights,shapes=globalShapes(rows,part,max)){
   return applyShapeEvidence(rankFacts(rows,max,part,weights),shapes);
 }
-export function shaped(pool,size,gold,shape,weight,previous=null){
+export function shaped(pool,size,gold,shape,weight){
   const chosen=pool.filter(f=>gold.includes(f.n)),left=pool.filter(f=>!gold.includes(f.n));
   while(chosen.length<size){
     const step=chosen.length+1,zoneCounts=[0,0,0],odd=chosen.filter(f=>f.n%2).length;
     chosen.forEach(f=>zoneCounts[shape.zone(f.n)]++);
-    const crowded=previous && chosen.filter(f=>previous.numbers.has(f.n)).length>=2;
+
     const merit=f=>{
       const z=shape.zone(f.n);
       const cost=Math.abs(zoneCounts[z]+1-step*shape.shares[z])-Math.abs(zoneCounts[z]-step*shape.shares[z]);
-      const penalty=crowded && previous.numbers.has(f.n)?previous.unit:0;
-      return f.score-penalty-weight*(cost+.5*Math.abs(odd+f.n%2-step*shape.odd));
+
+      return f.score-weight*(cost+.5*Math.abs(odd+f.n%2-step*shape.odd));
     };
     left.sort((a,b)=>merit(b)-merit(a)||a.n-b.n);
     chosen.push(left.shift());
@@ -45,11 +45,63 @@ export function eligible(rank,list){
  const excluded=new Set(list.map(x=>x.number));
  return rank.filter(f=>!excluded.has(f.n));
 }
-export function integrated(rows,game,mode,{useGold=true,outer=true,mainShapes,extraShapes}={}){
+export const modes=['analyst','veteran','trend'];
+export function panelPlans(rows,game,options={}){
+  const ssq=game==='ssq';
+  const mainShapes=globalShapes(rows,'main',ssq?33:35);
+  const extraShapes=globalShapes(rows,'extra',ssq?16:12);
+  const taken=new Set();
+  const plans={};
+  for(const mode of modes){
+    plans[mode]=makePlan(rows,game,mode,options,mainShapes,extraShapes,taken);
+    const single=plans[mode].stages[3];
+    taken.add(single.main.join(',')+'|'+single.extra.join(','));
+  }
+  return {plans,mainShapes,extraShapes};
+}
+export function integrated(rows,game,mode,options={}){
+  return panelPlans(rows,game,options).plans[mode];
+}
+function profile(numbers){
+  const low=Math.min(...numbers),high=Math.max(...numbers);
+  const sum=numbers.reduce((a,b)=>a+b,0);
+  const roads=[0,1,2].map(r=>numbers.filter(n=>n%3===r).length);
+  return [low,high,high-low,sum,...roads];
+}
+function structureCost(rows){
+  const sample=rows.slice(0,30).map(d=>profile(d.main));
+  const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const references=sample[0].map((_,i)=>{
+    const values=sample.map(v=>v[i]),center=mean(values);
+    return {center,scale:Math.max(1,mean(values.map(v=>Math.abs(v-center))))};
+  });
+  return numbers=>mean(profile(numbers).map((v,i)=>Math.abs(v-references[i].center)/references[i].scale));
+}
+// Each internal pool has exactly two more numbers than the final single.
+function specialistSingle(rows,mode,budget,gold,extra,shapes,taken){
+  const cost=mode==='veteran'?structureCost(rows):null;
+  const candidates=[];
+  for(let i=0;i<budget.length;i++)for(let j=i+1;j<budget.length;j++){
+    if(gold.includes(budget[i].n)||gold.includes(budget[j].n))continue;
+    const group=budget.filter((_,index)=>index!==i&&index!==j);
+    const main=nums(group);
+    const base=group.reduce((sum,f)=>sum+f.score,0)/group.length;
+    const shapeCount=main.reduce((sum,n)=>sum+shapes.byNumber[n].kinds.length,0);
+    const merit=cost?base-.25*cost(main):base+.1*shapeCount/group.length;
+    candidates.push({main,merit});
+  }
+  candidates.sort((a,b)=>b.merit-a.merit);
+  const index=candidates.findIndex(p=>!taken.has(p.main.join(',')+'|'+extra.join(',')));
+  if(index<0)throw Error('没有符合约束的独立单式');
+  return {main:candidates[index].main,alternative:index};
+}
+function makePlan(rows,game,mode,{useGold=true,outer=true},mainShapes,extraShapes,taken){
   const ssq=game==='ssq',mainMax=ssq?33:35,k=ssq?6:5,weights=params[mode];
   const exclusions=officialExclusions(rows,game);
-  const ranked=eligible(formalFacts(rows,mainMax,'main',weights,mainShapes),exclusions.main);
-  const rear=eligible(formalFacts(rows,ssq?16:12,'extra',weights,extraShapes),exclusions.extra);
+  const allMain=formalFacts(rows,mainMax,'main',weights,mainShapes);
+  const ranked=eligible(allMain,exclusions.main);
+  const allRear=formalFacts(rows,ssq?16:12,'extra',weights,extraShapes);
+  const rear=eligible(allRear,exclusions.extra);
   const zone=n=>Math.min(2,Math.floor((n-1)/(ssq?11:12))),sample=rows.slice(0,30).flatMap(d=>d.main);
   const shape={zone,shares:[0,1,2].map(z=>sample.filter(n=>zone(n)===z).length/sample.length),odd:sample.filter(n=>n%2).length/sample.length};
   const big=ranked.slice(0,23),mid=shaped(outer?big:ranked,15,[],shape,weights[2]);
@@ -61,7 +113,11 @@ export function integrated(rows,game,mode,{useGold=true,outer=true,mainShapes,ex
   candidates.sort((a,b)=>b.score-a.score||a.n-b.n);
   const cap=candidates.length===3&&candidates.every(f=>f.frequencyRank<=6&&f.change>=2)?3:2;
   const gold=useGold?nums(candidates.slice(0,cap)):[];
-  const budget=shaped(mid,k+2,gold,shape,weights[2]),single=shaped(budget,k,gold,shape,weights[2]);
-  const stages=[big,mid,budget,single].map((p,i)=>({main:nums(p),extra:nums(rear.slice(0,[6,4,ssq?2:3,ssq?1:2][i]))}));
-  return {exclusions,gold,stages,ranked,rear,shares:shape.shares,odd:shape.odd};
+  const budget=shaped(mid,k+2,gold,shape,weights[2]);
+  const extras=[6,4,ssq?2:3,ssq?1:2].map(size=>nums(rear.slice(0,size)));
+  const single=mode==='analyst'
+    ? {main:nums(shaped(budget,k,gold,shape,weights[2])),alternative:0}
+    : specialistSingle(rows,mode,budget,gold,extras[3],mainShapes,taken);
+  const stages=[nums(big),nums(mid),nums(budget),single.main].map((main,i)=>({main,extra:extras[i]}));
+  return {exclusions,gold,stages,ranked,rear,allMain,allRear,alternative:single.alternative,shares:shape.shares,odd:shape.odd};
 }

@@ -1,10 +1,10 @@
 import {shapeNames} from './global-shapes.js';
-import {integrated,RULE} from './unified-rule.js';
+import {integrated,RULE,modes} from './unified-rule.js';
 import {exactCoverage} from './evidence.js';
 import {GAMES, hash} from './core.js?v=18.0';
 import {factTable, pickV15, extendCompound, makeCompoundV15, scoreFeature} from './multiwindow.js?v=18.0';
 
-export const modes = ['analyst', 'veteran', 'trend'];
+export {modes};
 const parts = ['main', 'extra'];
 const sorted = values => [...values].sort((a,b) => a-b);
 const ticket = pick => ({main: pick.main, extra: pick.extra});
@@ -69,7 +69,8 @@ export function stagedResearch(history,game,mode){
   compound.exclusions=plan.exclusions;single.exclusions=plan.exclusions;compound.extra=[...budget.extra];compound.singleExtra=single.extra;
   Object.assign(compound,exactCoverage(game,budget.main.length,budget.extra.length));
   compound.additionalCost=game==='dlt'?3*compound.bets:null;
-  const summary='分别统计近30期频次和两段10期升降。图形落点参与逐球排序，主区再按三区和奇偶逐层取舍。主区金胆：'+(plan.gold.join('、')||'无')+'。';
+  const focus={analyst:'A 主方案按数据顺位与分区奇偶逐层缩选。',veteran:'B 在末轮比较首尾、跨度、和值和012路。',trend:'C 在末轮额外比较有效图形类别数量。'};
+  const summary=focus[mode]+(plan.alternative?'与前序单式重复，顺延至第'+(plan.alternative+1)+'组。':'')+'分别统计近30期频次和两段10期升降。图形落点参与逐球排序，主区再按三区和奇偶逐层取舍。主区金胆：'+(plan.gold.join('、')||'无')+'。';
   for(const p of [single,compound]){
     p.snapshot.policy=RULE;p.summ.text=summary;
     p.explain=['main','extra'].flatMap(k=>p[k].map(n=>{

@@ -51,7 +51,7 @@ function selectPeriod() {
   const record=(log?.records||[]).filter(r=>r.game===game && r.baseIssue===past[0].issue && r.targetDate===date && r.joint && Date.parse(r.createdAt)<drawDeadline(game,date)).sort((a,b)=>(b.revision||1)-(a.revision||1)||Date.parse(b.createdAt)-Date.parse(a.createdAt))[0];
   if(!actual&&!ctx.canRecommend&&!record){el('status').textContent='开奖历史待同步，可切换到已开奖期查看。';return;}
   selection={game,part,window,title,date,actual,past,ranks,plan:record?.joint,replay:recentComparisons(rows,game,part,window,Math.max(0,index))};
-  el('status').textContent='目标 '+title+' 期 · 统计截至 '+past[0].issue+' 期'+(actual?' · 实际开奖 '+numbers(actual[part]):ctx.canRecommend?' · 待开奖':' · 已过开奖时间，结果待同步')+(record?' · 已匹配开奖前联合原单':' · 无匹配的开奖前联合原单');
+  el('status').textContent='目标 '+title+' 期 · 统计截至 '+past[0].issue+' 期'+(actual?' · 实际开奖 '+numbers(actual[part]):ctx.canRecommend?' · 待开奖':' · 已过开奖时间，结果待同步')+(record?' · 已匹配开奖前原单':' · 无匹配的开奖前原单');
   el('panel').hidden=false;renderRank();renderDetail();renderReplay();
 }
 function renderRank() {
@@ -111,7 +111,7 @@ function renderDetail() {
     const pts=p.points.map(([v,t])=>pad(v)+'（'+esc(t===0?title:past[-t-1].issue)+'）');
     return '<li>'+patternNames[p.kind]+' · '+pts.join(' → ')+'</li>';
   });
-  el('detail').innerHTML='<p><b>'+pad(n)+'</b>　近 '+window+' 期频次第 '+r.frequencyRank+'，短期变化第 '+r.trendRank+'。正式联合去向：'+destination(plan,part,n)+'。</p>'+
+  el('detail').innerHTML='<p><b>'+pad(n)+'</b>　近 '+window+' 期频次第 '+r.frequencyRank+'，短期变化第 '+r.trendRank+'。主方案去向：'+destination(plan,part,n)+'。</p>'+
     '<p>最近 10 期 '+r.ten+' 次，此前 10 期 '+r.previous+' 次，变化 '+signed(r.change)+'。近 30 期 '+r.thirty+' 次，连续遗漏 '+(r.missLower?'至少 ':'')+r.miss+' 期。</p>'+
     '<div class="track" aria-hidden="true">'+seen.map(d=>'<i class="'+(d[part].includes(n)?'hit':'')+'"></i>').join('')+'</div>'+
     '<small>从左到右为最近 30 期，着色表示开出。出现期号：'+(dates.map(esc).join('、')||'无')+'。</small>'+

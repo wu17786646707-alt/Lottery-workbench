@@ -116,3 +116,16 @@
 
 /* V18.7 compound choice nav */
 .nav a.v187-nav{display:inline-flex;align-items:center;padding:9px 12px;border:1px solid #338d7e;border-radius:8px;background:#18554c;color:#effff8;font-weight:700;text-decoration:none;font-size:12px}
+
+.lead-board{min-width:0;font-variant-numeric:tabular-nums}
+.lead-ticket{border-top:1px solid #dbe4ec;padding:12px 0}
+.lead-ticket b{font-size:14px;color:#1c3850}
+.lead-numbers,.lead-zone{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.lead-numbers{margin-top:6px;color:#557184}
+.lead-ball{display:inline-grid;place-items:center;border-radius:50%;width:clamp(24px,7vw,32px);aspect-ratio:1;font-size:13px;font-weight:700;background:#ffebec;color:#a7233a}
+.lead-zone.extra .lead-ball{background:#dfedff;color:#1755a6}
+.lead-ball.matched{outline:2px solid #00816c;outline-offset:-2px}
+.lead-board details{margin:10px 0}
+.lead-board pre{overflow-wrap:anywhere}
+.lead-board [data-lead-tools] button{padding:8px;font-size:13px}
+@media(max-width:440px){.lead-ticket:first-of-type .lead-zone.main{flex-basis:100%}.lead-numbers{gap:3px}.lead-zone{gap:3px}}

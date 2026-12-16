@@ -75,7 +75,7 @@ function paint(state){
       const used=ns.filter(n=>remains.delete(n));if(used.length)destinations.push([label,balls(used)]);
     }
     if(remains.size)destinations.push(['大底外',balls([...remains])]);
-    stage='<details><summary>看标记号码的缩水去向</summary><p>'+ (saved?'按工作台公开联合记录':'按当前联合规则重算')+' · '+stages.map(s=>s[part].length).join(' → ')+' 码</p>'+table(['最终去向','号码'],destinations)+'</details>';
+    stage='<details><summary>看标记号码的缩水去向</summary><p>'+ (saved?'按工作台公开记录':'按当前主方案规则重算')+' · '+stages.map(s=>s[part].length).join(' → ')+' 码</p>'+table(['最终去向','号码'],destinations)+'</details>';
   }
   const rearPanel=rear?'<details><summary>'+cfg.extraName+'民间取法与现行单式对照</summary><p>现行单式取自'+(saved?'该期公开记录':'当前规则重算')+'。民间方法在全号域按相同注数独立取号。</p>'+table(['取法','落点',...(actual?['命中个数']:[])],Object.entries(rear.picks).map(([k,p])=>{
     const ns=k==='official'&&plan?plan.stages[3].extra:p;

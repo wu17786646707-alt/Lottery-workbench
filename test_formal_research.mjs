@@ -41,6 +41,12 @@ test('revise pending tickets once, then settle the last public version',()=>{
   assert.equal(first.records.length,2);
   for(const r of first.records){
    assert.ok(jointCard(r).includes(jointText(r)));
+   assert.equal(r.primaryCompoundMode,'analyst');
+   assert.deepEqual(r.joint.stages,r.joint.review.panel[0]);
+   assert.equal(jointCard(r).split('class="lead-ticket"').length-1,4);
+   const singles=r.joint.review.panel.map(chain=>chain[3]);
+   assert.equal(new Set(singles.map(t=>JSON.stringify(t))).size,3);
+   assert.deepEqual(singles,modes.map(m=>r.stagesByMode[m][2]));
    for(const [i,t] of r.joint.stages.entries()){
     assert.equal(t.main.length,[23,15,r.game==='ssq'?8:7,r.game==='ssq'?6:5][i]);
     assert.equal(t.extra.length,[6,4,r.game==='ssq'?2:3,r.game==='ssq'?1:2][i]);

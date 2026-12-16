@@ -120,14 +120,14 @@ function renderPublicLog(){
 }
 function researchCardsHTML(){
  const c=currentIssue();
- return c.canRecommend&&(!ui.health?.games?.[ui.game]?.latestIssue||ui.health.games[ui.game].latestIssue<=c.baseIssue)?jointCard(c.record,getRows()):'<p>请同步最新开奖，核对目标期后显示联合记录。</p>';
+ return c.canRecommend&&(!ui.health?.games?.[ui.game]?.latestIssue||ui.health.games[ui.game].latestIssue<=c.baseIssue)?jointCard(c.record,getRows()):'<p>请同步最新开奖，核对目标期后显示本期记录。</p>';
 }
 function renderAll(){for(const id of ['signalsNav','signalsTrend'])el(id).href='./signals.html?game='+ui.game;ensureCandidates();for(const n of document.querySelectorAll('[data-joint-panel]'))n.innerHTML=researchCardsHTML();const rows=getRows(),r=gameRule(),meta=ui.state.meta.provenance?.[ui.game]||{},records=ui.state.records.filter(x=>x.game===ui.game);el('topCount').textContent=rows.length+' 期';el('latestIssue').textContent=rows[0]?`最近已开奖 ${rows[0].issue}`:'未同步开奖';el('metricCount').textContent=rows.length.toLocaleString('zh-CN');el('metricIssue').textContent=rows[0]?.issue||'—';el('metricDate').textContent=rows[0]?.date||'等待数据';el('metricQuality').textContent=rows.length?(rows[0].verification==='cross-checked'?'已交叉核验':'单源/待核验'):'暂无数据';el('metricQualityExplain').textContent=(rows.filter(x=>x.verification==='cross-checked').length)+'期标记双源核验';el('metricRecords').textContent=records.length;
  el('latestInfo').textContent=rows[0]?`${rows[0].issue} 期 · ${rows[0].date}`:'请进入数据中心同步';el('latestBalls').innerHTML=rows[0]?coloredBalls(rows[0].main,rows[0].extra):'<span class="sub">尚无号码，不展示模拟开奖</span>';el('latestVerify').textContent=rows[0]?.verification==='cross-checked'?'双源核验':rows[0]?'非独立双源':'未取得数据';
  renderIssueBanner();el('homeCandidateList').innerHTML=researchCardsHTML();el('freshnessStatus').textContent=rows.length&&meta.stale?'⚠ 最近记录可能滞后，请到数据中心核验官方开奖':rows.length?'依据已收录真实数据生成':'请先同步历史开奖记录';
  const done=records.map(rec=>({rec,draw:nextDraw(ui.state.draws[rec.game],rec.baseIssue)}));const matched=done.filter(x=>x.draw).length;el('homeResearch').innerHTML=`<p><strong>下一目标：${E(fmtTarget(currentIssue()))}</strong>。以下本机锁定与 GitHub 公开提前研究档案彼此独立。</p><p><strong>${records.length}</strong> 份本机研究快照，<strong>${matched}</strong> 份已可核对下一期开奖。</p><p class="sub">本机时间锁定不可作第三方防篡改证明；历史模拟战绩不会混进实盘成绩。</p>`;
  el('boardMainLabel').textContent=r.mainName+'（选'+r.mainCount+'个）';el('boardExtraLabel').textContent=r.extraName+'（选'+r.extraCount+'个）';el('storeLabel').textContent=storageName();el('storageNotice').textContent=`当前持久化方式：${storageName()}。请定期导出完整备份。更新网页前先备份；清除 Safari 网站数据可能丢失本机研究档案。`;
- renderPublicLog();el('syncSummary').textContent=ui.state.meta.status||'尚未同步';el('versionInfo').textContent=`界面 V18.42 / 选号核心 ${VERSION} / 策略 ${POLICY} / ${storageName()}；前端同步为打开网页后尝试。`;renderPage();}
+ renderPublicLog();el('syncSummary').textContent=ui.state.meta.status||'尚未同步';el('versionInfo').textContent=`界面 V18.43 / 选号核心 ${VERSION} / 策略 ${POLICY} / ${storageName()}；前端同步为打开网页后尝试。`;renderPage();}
 function renderPatternStats(){
  const rows=getRows();if(!el('patternStats'))return;
  if(rows.length<31){el('patternStats').textContent='至少需要31期才能比较重号和连号';return}
