@@ -35,7 +35,7 @@ function leadCard(rec,rows,header,flow){
       return '<p>'+['精选','缩小候选池','单式'][index]+'淘汰　'+dropped.map(nums).join(' ＋ ')+'</p>';
     }).join('');
     return '<details><summary>'+['A 数据派','B 经验派','C 走势派'][i]+' · 缩水过程'+note+'</summary>'+
-      '<p>23 码　'+ticket(chain[0])+hit(chain[0])+'</p><p>15 码　'+ticket(chain[1])+hit(chain[1])+'</p>'+
+      '<p>23 码　'+ticket(chain[0])+hit(chain[0],0)+'</p><p>15 码　'+ticket(chain[1])+hit(chain[1],0)+'</p>'+
       decisionAudit(j,actual,i)+changes+(actual?traceHTML(chain,actual):'')+'</details>';
   }).join('');
   const covered=tickets.slice(1).map((t,i)=>
@@ -84,10 +84,10 @@ function panelReview(plan,actual){
  if(!review)return '';
  const comparison=review.comparison;
  const names=['A 数据派','B 经验派','C 走势派'];
- const hit=s=>actual?' · 命中 '+['main','extra'].map(k=>s[k].filter(n=>actual[k].includes(n)).length).join('＋'):'';
+ const hit=(s,index=3)=>actual?(index===3?' · 命中 ':' · 覆盖 ')+['main','extra'].map(k=>s[k].filter(n=>actual[k].includes(n)).length).join('＋'):'';
  const repeat=s=>s.main.filter(n=>review.previous.includes(n));
  const researcher=review.panel.map((chain,i)=>'<details><summary>'+names[i]+' · 单式 '+esc(ticket(chain[3]))+hit(chain[3])+'</summary>'+
-   chain.map((s,j)=>'<p>'+labels[j]+'　'+esc(ticket(s))+hit(s)+'</p>').join('')+'</details>').join('');
+   chain.map((s,j)=>'<p>'+labels[j]+'　'+esc(ticket(s))+hit(s,j)+'</p>').join('')+'</details>').join('');
  const cuts=stages.slice(1).map((stage,i)=>{
    const lost=stages[i].main.filter(n=>!stage.main.includes(n));
    const rear=stages[i].extra.filter(n=>!stage.extra.includes(n));
@@ -101,7 +101,7 @@ function panelReview(plan,actual){
  const union=[...new Set(review.panel.flatMap(c=>c[3].main))];
  const quiet=plan.evidence.filter(x=>x[6]===0 && x[1]>0).map(x=>x[0]);
  const demo=comparison?'<details><summary>等权对照试算 · 不计入正式战绩</summary>'+
-   comparison.map((s,i)=>'<p>'+labels[i]+'　'+esc(ticket(s))+hit(s)+'</p>').join('')+'</details>':'';
+   comparison.map((s,i)=>'<p>'+labels[i]+'　'+esc(ticket(s))+hit(s,i)+'</p>').join('')+'</details>':'';
  return '<section><b>联合取舍 · '+(review.live?'三人等权':'三人对照')+'</b><p>复式重号 '+esc(nums(repeat(stages[2])))+' · 单式重号 '+esc(nums(repeat(stages[3])))+'</p>'+
  '<p>'+(review.live?'正式方案':'正式方案沿用原有综合评分，以下投票只用于对照试算。对照方案')+'主区每票加半个名次，只计当前层。超过两个重号后，构造复式时新增重号减一个名次，组合比较再按超出个数扣分。金胆优先保留。副区单独排序。</p>'+
  demo+researcher+'<p>三人单式主区共覆盖 '+union.length+' 个不同号码。</p>'+cuts+
@@ -117,8 +117,8 @@ export function jointCard(rec,rows=[],flow=''){
    const identity=String(rec.id).startsWith('历史模拟')?'历史模拟':'记录 '+esc(rec.id||'');
    return leadCard(rec,rows,header+'<small>'+tag+' · '+identity+'</small>',flow);
  }
- const hit=p=>actual?' · 命中 '+p.main.filter(n=>actual.main.includes(n)).length+'＋'+p.extra.filter(n=>actual.extra.includes(n)).length:'';
- const line=i=>'<p><b>'+labels[i]+'</b>　'+esc(ticket(stages[i]))+hit(stages[i])+'</p>';
+ const hit=(p,index)=>actual?(index===3?' · 命中 ':' · 覆盖 ')+p.main.filter(n=>actual.main.includes(n)).length+'＋'+p.extra.filter(n=>actual.extra.includes(n)).length:'';
+ const line=i=>'<p><b>'+labels[i]+'</b>　'+esc(ticket(stages[i]))+hit(stages[i],i)+'</p>';
  const copy=jointText(rec);
  const bans=j.exclusions;
  const kill=bans?'<section><b>第一步 · 正式杀号</b><p>近30期各区排除出现次数最少的1个号，同频取小号。</p>'+

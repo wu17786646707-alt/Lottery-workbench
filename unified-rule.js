@@ -3,7 +3,7 @@ import {globalShapes,applyShapeEvidence} from './global-shapes.js';
 import {coordinate,longSignals} from './coverage-choice.js';
 import {officialExclusions} from './engine.js';
 export const RULE='research-v18.44-signals';
-const params={analyst:[.55,.45,.65],veteran:[.5,.5,.95],trend:[.35,.65,.65]};
+export const params={analyst:[.55,.45,.65],veteran:[.5,.5,.95],trend:[.35,.65,.65]};
 const asc=(a,b)=>a-b;
 const nums=items=>items.map(f=>f.n).sort(asc);
 export function rankFacts(rows,max,part,weights){
@@ -14,6 +14,10 @@ export function rankFacts(rows,max,part,weights){
     const miss=rows.findIndex(d=>d[part].includes(n));
     return {n,ten,thirty,miss:miss<0?rows.length:miss,change:ten-lastTen,freq:thirty};
   });
+  return scoreFacts(facts,weights);
+}
+export function scoreFacts(facts,weights){
+  const max=facts.length;
   for(const f of facts){
     // Ties receive the same rank; numeric order only breaks the final tie.
     f.frequencyRank=1+facts.filter(x=>x.freq>f.freq).length;
@@ -25,19 +29,29 @@ export function rankFacts(rows,max,part,weights){
 export function formalFacts(rows,max,part,weights,shapes=globalShapes(rows,part,max)){
   return applyShapeEvidence(rankFacts(rows,max,part,weights),shapes);
 }
-export function shaped(pool,size,gold,shape,weight){
+export function shaped(pool,size,gold,shape,weight,trace){
   const chosen=pool.filter(f=>gold.includes(f.n)),left=pool.filter(f=>!gold.includes(f.n));
   while(chosen.length<size){
     const step=chosen.length+1,zoneCounts=[0,0,0],odd=chosen.filter(f=>f.n%2).length;
     chosen.forEach(f=>zoneCounts[shape.zone(f.n)]++);
 
-    const merit=f=>{
-      const z=shape.zone(f.n);
-      const cost=Math.abs(zoneCounts[z]+1-step*shape.shares[z])-Math.abs(zoneCounts[z]-step*shape.shares[z]);
-
-      return f.score-weight*(cost+.5*Math.abs(odd+f.n%2-step*shape.odd));
+    const merit=(f,details)=>{
+      const zone=shape.zone(f.n);
+      const target=step*shape.shares[zone];
+      const zoneCost=Math.abs(zoneCounts[zone]+1-target)-Math.abs(zoneCounts[zone]-target);
+      const oddCost=.5*Math.abs(odd+f.n%2-step*shape.odd);
+      if(details)Object.assign(details,{zone,zoneDelta:-weight*zoneCost,oddDelta:-weight*oddCost});
+      return f.score-weight*(zoneCost+oddCost);
     };
     left.sort((a,b)=>merit(b)-merit(a)||a.n-b.n);
+    if(trace){
+      const order=left.map(f=>{
+        const item={n:f.n,score:f.score};
+        item.merit=merit(f,item);
+        return item;
+      });
+      trace.push({step,order});
+    }
     chosen.push(left.shift());
   }
   return chosen;
@@ -82,7 +96,7 @@ function structureCost(rows){
   return numbers=>mean(profile(numbers).map((v,i)=>Math.abs(v-references[i].center)/references[i].scale));
 }
 // Each internal pool has exactly two more numbers than the final single.
-function specialistSingle(rows,mode,budget,gold,extra,shapes,taken){
+export function specialistSingle(rows,mode,budget,gold,extra,shapes,taken,trace){
   const cost=mode==='veteran'?structureCost(rows):null;
   const candidates=[];
   for(let i=0;i<budget.length;i++)for(let j=i+1;j<budget.length;j++){
@@ -97,6 +111,10 @@ function specialistSingle(rows,mode,budget,gold,extra,shapes,taken){
   candidates.sort((a,b)=>b.merit-a.merit);
   const index=candidates.findIndex(p=>!taken.has(p.main.join(',')+'|'+extra.join(',')));
   if(index<0)throw Error('没有符合约束的独立单式');
+  if(trace){
+    trace.candidates=candidates.filter(p=>!taken.has(p.main.join(',')+'|'+extra.join(',')));
+    trace.skipped=index;
+  }
   return {main:candidates[index].main,alternative:index};
 }
 function makePlan(rows,game,mode,{useGold=true,outer=true},mainShapes,extraShapes,taken){
@@ -109,14 +127,7 @@ function makePlan(rows,game,mode,{useGold=true,outer=true},mainShapes,extraShape
   const zone=n=>Math.min(2,Math.floor((n-1)/(ssq?11:12))),sample=rows.slice(0,30).flatMap(d=>d.main);
   const shape={zone,shares:[0,1,2].map(z=>sample.filter(n=>zone(n)===z).length/sample.length),odd:sample.filter(n=>n%2).length/sample.length};
   const big=ranked.slice(0,23),mid=shaped(outer?big:ranked,15,[],shape,weights[2]);
-  const candidates=[];
-  for(const z of [0,1,2]){
-    const [f,second]=mid.filter(x=>zone(x.n)===z).sort((a,b)=>b.score-a.score||a.n-b.n);
-    if(f&&second&&f.frequencyRank<=10&&f.change>0&&f.score-second.score>=.04)candidates.push(f);
-  }
-  candidates.sort((a,b)=>b.score-a.score||a.n-b.n);
-  const cap=candidates.length===3&&candidates.every(f=>f.frequencyRank<=6&&f.change>=2)?3:2;
-  const gold=useGold?nums(candidates.slice(0,cap)):[];
+  const gold=useGold?selectGold(mid,zone):[];
   const budget=shaped(mid,k+2,gold,shape,weights[2]/2);
   const extras=[6,4,ssq?2:3,ssq?1:2].map(size=>nums(rear.slice(0,size)));
   const single=mode==='analyst'
@@ -124,4 +135,15 @@ function makePlan(rows,game,mode,{useGold=true,outer=true},mainShapes,extraShape
     : specialistSingle(rows,mode,budget,gold,extras[3],mainShapes,taken);
   const stages=[nums(big),nums(mid),nums(budget),single.main].map((main,i)=>({main,extra:extras[i]}));
   return {exclusions,gold,stages,ranked,rear,allMain,allRear,alternative:single.alternative,shares:shape.shares,odd:shape.odd};
+}
+
+export function selectGold(mid,zone){
+  const candidates=[];
+  for(const z of [0,1,2]){
+    const [f,second]=mid.filter(x=>zone(x.n)===z).sort((a,b)=>b.score-a.score||a.n-b.n);
+    if(f&&second&&f.frequencyRank<=10&&f.change>0&&f.score-second.score>=.04)candidates.push(f);
+  }
+  candidates.sort((a,b)=>b.score-a.score||a.n-b.n);
+  const cap=candidates.length===3&&candidates.every(f=>f.frequencyRank<=6&&f.change>=2)?3:2;
+  return nums(candidates.slice(0,cap));
 }

@@ -1,6 +1,6 @@
 import {tentativeIssue} from './issue-context.js';
-import {stageFlow} from './stage-flow.js';
-import {jointCard} from './joint-view.js';
+import {stageFlow} from './stage-flow.js?v=18.46.1';
+import {jointCard} from './joint-view.js?v=18.46.1';
 import {stageAudit,heatTrial,author134} from './stage-audit.js';
 import {positionScore,aggregate} from './position-study.js';
 import {roadCounts,roadStats,summary} from './selection-engine.js';
@@ -37,7 +37,7 @@ function stage(game,title,pick,draw,meta='',previous=null){
    }
  }
  const hits=draw?['main','extra'].map(k=>pick[k].filter(n=>draw[k].includes(n)).length).join('+'):'';
- return '<article class="stage"><header><h3>'+esc(title)+'</h3><small>'+esc(meta)+'</small></header>'+balls(game,pick,draw)+(draw?'<strong>命中 '+hits+'</strong>':'')+(text?'<div class="muted">'+text+'</div>':'')+'</article>';
+ return '<article class="stage"><header><h3>'+esc(title)+'</h3><small>'+esc(meta)+'</small></header>'+balls(game,pick,draw)+(draw?'<strong>'+(pick.main.length===(game==='ssq'?6:5)&&pick.extra.length===(game==='ssq'?1:2)?'命中 ':'覆盖 ')+hits+'</strong>':'')+(text?'<div class="muted">'+text+'</div>':'')+'</article>';
 }
 function revealButton(){
  return '<button class="toggle" id="reveal" aria-pressed="'+state.show+'">'+(state.show?'隐藏开奖，单看选号':'显示开奖，核对每一步')+'</button>';
@@ -236,7 +236,7 @@ function render(){
  }
  if(state.view==='positions'){$('content').innerHTML=viewPosition();return;}
  const rec=makeFilters();
- $('content').innerHTML=state.view==='work'?((rec?stageFlow(rec,{archive:true}):'')+work(rec)):state.view==='compare'?comparisons():roads(rec);
+ $('content').innerHTML=state.view==='work'?((rec?stageFlow(rec,{archive:true,rows:db.history?.[rec.game],activeMode:rec.joint?null:state.mode}):'')+work(rec)):state.view==='compare'?comparisons():roads(rec);
 }
 document.addEventListener('click',e=>{
  const tab=e.target.closest('[data-view]');
