@@ -1,6 +1,6 @@
 {
   "schema": "lottery-public-research-v1",
-  "generatedAt": "2026-12-17T05:12:04.860Z",
+  "generatedAt": "2026-12-17T08:24:46.734Z",
   "records": [
     {
       "id": "d9fc9018",
@@ -114587,6 +114587,44 @@
         },
         "method": "先按30期低频各区排除1码，再取23码，再按分区和奇偶缩至15码，定胆后取复式再取单式。两区共用正式排除记录，频次和升降结合30期图形排序，15码到复式的结构权重减半。B、C 分散覆盖，C 按最长60期图形优先补位。三注副区组合错开。",
         "policy": "research-v18.44-signals"
+      },
+      "v187Compound": {
+        "createdAt": "2026-12-17T08:24:46.734Z",
+        "targetIssue": "2026145",
+        "targetDate": "2026-12-17",
+        "baseIssue": "2026144",
+        "mode": "multi",
+        "policy": "V18.7-lock-multiwindow-soft-kill-penalty",
+        "main": [
+          2,
+          4,
+          10,
+          14,
+          22,
+          27,
+          30
+        ],
+        "extra": [
+          2,
+          3,
+          8,
+          12
+        ],
+        "softKills": {
+          "main": [
+            8,
+            3,
+            19,
+            28
+          ],
+          "extra": [
+            7
+          ]
+        },
+        "bets": 28,
+        "cost": 56,
+        "source": "GitHub Actions before-draw public record",
+        "explain": "只使用已开奖的10/30/60/120期频率，软杀号减分而非禁止；分数不是开奖概率。"
       }
     },
     {
@@ -120340,6 +120378,45 @@
         },
         "method": "先按30期低频各区排除1码，再取23码，再按分区和奇偶缩至15码，定胆后取复式再取单式。两区共用正式排除记录，频次和升降结合30期图形排序，15码到复式的结构权重减半。B、C 分散覆盖，C 按最长60期图形优先补位。三注副区组合错开。",
         "policy": "research-v18.44-signals"
+      },
+      "v187Compound": {
+        "createdAt": "2026-12-17T08:24:46.734Z",
+        "targetIssue": "2026145",
+        "targetDate": "2026-12-19",
+        "baseIssue": "2026144",
+        "mode": "multi",
+        "policy": "V18.7-lock-multiwindow-soft-kill-penalty",
+        "main": [
+          1,
+          6,
+          12,
+          17,
+          24
+        ],
+        "extra": [
+          1,
+          4,
+          6,
+          7,
+          8,
+          9,
+          12
+        ],
+        "softKills": {
+          "main": [
+            30,
+            23,
+            16,
+            22
+          ],
+          "extra": [
+            11
+          ]
+        },
+        "bets": 21,
+        "cost": 42,
+        "source": "GitHub Actions before-draw public record",
+        "explain": "只使用已开奖的10/30/60/120期频率，软杀号减分而非禁止；分数不是开奖概率。"
       }
     }
   ],
