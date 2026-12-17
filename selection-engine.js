@@ -69,8 +69,8 @@ export function stagedResearch(history,game,mode){
   compound.exclusions=plan.exclusions;single.exclusions=plan.exclusions;compound.extra=[...budget.extra];compound.singleExtra=single.extra;
   Object.assign(compound,exactCoverage(game,budget.main.length,budget.extra.length));
   compound.additionalCost=game==='dlt'?3*compound.bets:null;
-  const focus={analyst:'A 主方案按数据顺位与分区奇偶逐层缩选。',veteran:'B 在末轮比较首尾、跨度、和值和012路。',trend:'C 在末轮额外比较有效图形类别数量。'};
-  const summary=focus[mode]+(plan.alternative?'与前序单式重复，顺延至第'+(plan.alternative+1)+'组。':'')+'分别统计近30期频次和两段10期升降。图形落点参与逐球排序，主区再按三区和奇偶逐层取舍。主区金胆：'+(plan.gold.join('、')||'无')+'。';
+  const focus={analyst:'A 主方案按数据顺位与分区奇偶逐层缩选。',veteran:'B 在末轮比较首尾、跨度、和值和012路。',trend:'C 可从个人15码池按8至60期图形类别补入一个未覆盖号。'};
+  const summary=focus[mode]+(plan.alternative?'与前序单式重复，顺延至第'+(plan.alternative+1)+'组。':'')+'分别统计近30期频次和两段10期升降。图形落点参与逐球排序，精选缩复式时三区和奇偶权重减半，B、C 可替换一个重复的非胆号，三注副区组合错开。主区金胆 '+(plan.gold.join('、')||'无')+'。';
   for(const p of [single,compound]){
     p.snapshot.policy=RULE;p.summ.text=summary;
     p.explain=['main','extra'].flatMap(k=>p[k].map(n=>{

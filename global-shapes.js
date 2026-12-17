@@ -16,8 +16,10 @@ export function fourthCorner(a,b,c,ratio) {
   return {kind,d};
 }
 
-export function globalShapes(past,part,max) {
+export function globalShapes(past,part,max,extended=false) {
   const groups=new Map();
+  const spans=extended ? [...depths,36,40,48,60] : depths;
+  const gaps=extended ? [1,2,3,5,8,10,15,18,20,24,30,36,40,48,60] : [1,2,3,5,8,10,15];
   function mark(kind,span,n,points) {
     if(n<1||n>max) return;
     const key=kind+'|'+span;
@@ -25,9 +27,10 @@ export function globalShapes(past,part,max) {
     const marks=groups.get(key).marks;
     if(!marks.has(n))marks.set(n,points);
   }
-  for(const kind of Object.keys(patternNames))for(const gap of [1,2,3,5,8,10,15])for(const step of (gap<=2?[1,2]:[1,2,3,4])){
+  for(const kind of Object.keys(patternNames))for(const gap of gaps)for(const step of (gap<=2?[1,2]:[1,2,3,4])){
     for(const p of pathsFor(past,part,max,kind,step,gap)){
       const span=Math.max(...p.points.map(([,t])=>-t));
+      if(span>60 || (gap>15 && span<=30) || (span>30 && !spans.includes(span)))continue;
       for(const n of p.ends)mark(kind,span,n,p.points);
     }
   }
@@ -35,7 +38,7 @@ export function globalShapes(past,part,max) {
     const points=[[n-step,-2],[n+step,-2],[n-2*step,-1],[n+2*step,-1]];
     if(points.every(([x,t])=>past[-t-1][part].includes(x)))mark('star',2,n,[...points,[n,0]]);
   }
-  for(const span of depths){
+  for(const span of spans){
     if(!consecutive(past,span))break;
     const oldest=past[span-1][part];
     const rises=[...new Set([span/4,span/3,span/2,2*span/3,3*span/4].filter(Number.isInteger))];
@@ -52,7 +55,8 @@ export function globalShapes(past,part,max) {
   }
   const cap=Math.floor(max/4), byNumber=Array.from({length:max+1},()=>({kinds:[],examples:[]}));
   for(const group of groups.values()){
-    if(group.marks.size>cap)continue;
+    // Long projections belong to the independent comparison, not the 30-draw bonus.
+    if(group.span>30 || group.marks.size>cap)continue;
     for(const [n,points] of group.marks){
       const row=byNumber[n],index=row.kinds.indexOf(group.kind);
       const proof={kind:group.kind,span:group.span,marked:group.marks.size,points};

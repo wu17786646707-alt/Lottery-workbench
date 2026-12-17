@@ -1,3 +1,4 @@
+import {coverageSummary,decisionAudit,longView} from './coverage-view.js';
 import {ticketSignals} from './ticket-signals.js';
 import {choiceSummary} from './choice-summary.js';
 import {poolReview} from './pool-review.js';
@@ -21,21 +22,21 @@ function leadText(rec){
 function leadCard(rec,rows,header){
   const {joint:j,actual}=rec;
   const tickets=leadTickets(j);
-  const hit=t=>actual?' · 命中 '+['main','extra'].map(k=>t[k].filter(n=>actual[k].includes(n)).length).join('＋'):'';
+  const hit=(t,i)=>actual?(i===0?' · 覆盖 ':' · 命中 ')+['main','extra'].map(k=>t[k].filter(n=>actual[k].includes(n)).length).join('＋'):'';
   const render=(t,i)=>{
     const balls=['main','extra'].map(key=>'<span class="lead-zone '+key+'">'+t[key].map(n=>
       '<span class="lead-ball'+(actual?.[key].includes(n)?' matched':'')+'">'+nums([n])+'</span>').join('')+'</span>');
-    return '<div class="lead-ticket"><b>'+leadLabels[i]+hit(t)+'</b><div class="lead-numbers">'+balls.join('<span>＋</span>')+'</div></div>';
+    return '<div class="lead-ticket"><b>'+leadLabels[i]+hit(t,i)+'</b><div class="lead-numbers">'+balls.join('<span>＋</span>')+'</div></div>';
   };
   const selection=j.review.panel.map((chain,i)=>{
-    const note=j.review.alternatives[i]?' · 同票顺延至第 '+(j.review.alternatives[i]+1)+' 组':'';
+    const note=!j.review.choices&&j.review.alternatives[i]?' · 同票顺延至第 '+(j.review.alternatives[i]+1)+' 组':'';
     const changes=chain.slice(1).map((s,index)=>{
       const dropped=['main','extra'].map(key=>chain[index][key].filter(n=>!s[key].includes(n)));
       return '<p>'+['精选','缩小候选池','单式'][index]+'淘汰　'+dropped.map(nums).join(' ＋ ')+'</p>';
     }).join('');
     return '<details><summary>'+['A 数据派','B 经验派','C 走势派'][i]+' · 缩水过程'+note+'</summary>'+
       '<p>23 码　'+ticket(chain[0])+hit(chain[0])+'</p><p>15 码　'+ticket(chain[1])+hit(chain[1])+'</p>'+
-      changes+(actual?traceHTML(chain,actual):'')+'</details>';
+      decisionAudit(j,actual,i)+changes+(actual?traceHTML(chain,actual):'')+'</details>';
   }).join('');
   const covered=tickets.slice(1).map((t,i)=>
     ['main','extra'].every(k=>t[k].every(n=>tickets[0][k].includes(n)))?'ABC'[i]:null
@@ -50,10 +51,14 @@ function leadCard(rec,rows,header){
     '<small role="status"></small><details><summary>展开复制文本</summary><pre style="white-space:pre-wrap" data-joint-text>'+esc(leadText(rec))+'</pre></details>'+
     '<pre style="white-space:pre-wrap" data-singles hidden>'+esc(singles)+'</pre></div>'+
     '<p>'+covered.join('、')+' 单式已包含在主复式内。主复式共 '+(rec.game==='ssq'?'56 注 · 112 元':'63 注 · 126 元')+'。</p>'+
+    coverageSummary(j,actual)+longView(rec)+
     '<details><summary>三人如何取舍 · 逐层淘汰记录</summary>'+
     '<p>排除　'+nums(j.exclusions.main.map(x=>x.number))+' ＋ '+nums(j.exclusions.extra.map(x=>x.number))+
     '　A 金胆 '+nums(j.gold)+'</p><p>A 复式重号 '+repeat(tickets[0])+'　A 单式重号 '+repeat(tickets[1])+'</p>'+
-    '<p>A 独立产生复式及单式。近30期频次和两段10期升降按55%与45%合分，再参考图形、三区和奇偶。B 在末轮比较龙头、凤尾、跨度、和值和012路与近30期的差异。C 优先考虑不同类别的图形交汇。若整注重复，按 A、B、C 顺序保留较早方案，后者从自己的候选组合顺延。</p>'+
+    (j.review.choices?
+      '<p>A、B、C 各自看近30期频次及两段10期变化，权重分别为55/45、50/50、35/65。30期内每类有效图形加半个名次，最多两个。精选到复式时，三区与奇偶系数 A、C 为0.325，B 为0.475。</p>'+
+      '<p>A 主导复式和第一注。B 先比较首尾、跨度、和值和012路，再从个人复式内补位。C 可从个人15码池补位，优先取长周期类别多的未覆盖号，同数看综合分。每人最多替换一个重复非胆号。副区组合重复时，从自己的前四名中依次选未用组合。</p>':
+      '<p>A 独立产生复式及单式。近30期频次和两段10期升降按55%与45%合分，再参考图形、三区和奇偶。B 在末轮比较龙头、凤尾、跨度、和值和012路与近30期的差异。C 优先考虑不同类别的图形交汇。若整注重复，按 A、B、C 顺序保留较早方案，后者从自己的候选组合顺延。</p>')+
     selection+'<p>近10期未出、近30期出现过　'+nums(quiet)+'</p><p>间隔8期图形标记　'+nums(j.review.interval)+'</p>'+
     '<p><a href="./signals.html?game='+rec.game+'&amp;issue='+esc(actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate))+'">频次与走势</a> · <a href="./stage-report.html">逐期回测</a> · '+
     '<a href="./pattern-study.html?game='+rec.game+'&amp;issue='+esc(actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate))+'">主区图形</a> · '+
@@ -107,7 +112,11 @@ export function jointCard(rec,rows=[]){
  if(!rec?.joint)return '<p>当前期次尚无公开联合记录。</p>';
  const j=rec.joint,stages=j.stages,ssq=rec.game==='ssq',actual=rec.actual;
  const header='<p>'+esc(ssq?'双色球':'大乐透')+' · '+esc(rec.actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate))+' 期 · '+esc(rec.targetDate)+' · 基准 '+esc(rec.baseIssue)+' · 版本 '+esc(rec.revision||1)+'</p>';
- if(j.lead)return leadCard(rec,rows,header);
+ if(j.lead){
+   const tag=j.review.choices?'V18.44':'V18.43';
+   const identity=String(rec.id).startsWith('历史模拟')?'历史模拟':'记录 '+esc(rec.id||'');
+   return leadCard(rec,rows,header+'<small>'+tag+' · '+identity+'</small>');
+ }
  const hit=p=>actual?' · 命中 '+p.main.filter(n=>actual.main.includes(n)).length+'＋'+p.extra.filter(n=>actual.extra.includes(n)).length:'';
  const line=i=>'<p><b>'+labels[i]+'</b>　'+esc(ticket(stages[i]))+hit(stages[i])+'</p>';
  const copy=jointText(rec);

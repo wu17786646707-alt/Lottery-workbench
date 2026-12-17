@@ -66,15 +66,19 @@ function renderRank() {
   el('polygonControls').hidden=!polygon;
   if(polygon){
     const {past,part,game,actual}=selection,max=GAMES[game][part+'Max'];
-    selection.global??=globalShapes(past,part,max);
+    selection.global??=globalShapes(past,part,max,true);
     el('rankTitle').textContent='全局四边形 · 用三个已知点推第四点';
-    el('meaning').textContent='按期距和号码各一格计算几何关系。可跨 2 至 30 期。梯形按一组对边平行、长度比 1∶2 或 2∶1 推算。橙点为目标行，顶点图按局部范围缩放。';
+    el('meaning').textContent='按期距和号码各一格计算几何关系。可跨 2 至 60 期。梯形按一组对边平行、长度比 1∶2 或 2∶1 推算。橙点为目标行，顶点图按局部范围缩放。';
     el('groups').innerHTML=polygonView(selection.global.groups,el('polygonKind').value,Number(el('polygonSpan').value),past.map(r=>r.issue),Number(el('ball').value),max,actual?.[part]);
     el('ranking').innerHTML='';return;
   }
   if(shape){
     const {past,title,game}=selection,kind=el('kind').value;
-    const result=patternPlot({past,actual,title,part,max:GAMES[game][part+'Max'],kind,step:Number(el('step').value),gap:Number(el('gap').value),windowSize:10,historyLines:true,zoom:true,focus:0});
+    const twoSteps=kind==='line'||kind==='turn';
+    for(const opt of el('gap').options)opt.disabled=twoSteps&&Number(opt.value)>30;
+    if(twoSteps&&Number(el('gap').value)>30)el('gap').value='30';
+    const gap=Number(el('gap').value);
+    const result=patternPlot({past,actual,title,part,max:GAMES[game][part+'Max'],kind,step:Number(el('step').value),gap,windowSize:Math.max(10, gap*(twoSteps?2:1)),historyLines:true,zoom:true,focus:0});
     el('rankTitle').textContent='从已开点看下一行落点';
     el('meaning').textContent='白点为开奖，绿色线为历史成形，虚线与空心圈为开奖前即可标出的目标。图形只按位置识别。';
     el('groups').innerHTML='<p><b>图形标记 '+result.marks.length+' 码</b>　'+numbers(result.marks)+'</p>'+

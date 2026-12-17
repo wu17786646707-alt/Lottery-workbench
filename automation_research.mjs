@@ -123,7 +123,7 @@ export function run(now=new Date(),root='.'){
   });
   const rec={joint:jointPlan(rows,game,{factor:acceptedFactor[game]}),revisionKey,revision:(priorRecord?.revision??(priorRecord?1:0))+1,columnSourceByMode:Object.fromEntries(modes.map(m=>[m,plans[m].source])),goldByMode:Object.fromEntries(modes.map(m=>[m,plans[m].gold])),stagesByMode:Object.fromEntries(modes.map(m=>[m,plans[m].stages])),primaryCompoundMode:'analyst',compoundDecision:'A 提供主复式及单式，B、C 各提供一组单式。',id:hash(`${game}|${target}|${rows[0].issue}|${revisionKey}`),game,targetDate:target,baseIssue:rows[0].issue,
    createdAt:now.toISOString(),policy:processPolicy,window:Math.min(30,rows.length),
-   origin:"GitHub Actions public automation; not the user's private device records",status:'pending',picks,compoundPicks,featureSnapshot:{previousIssue:rows[0].issue,patternHistory:historicPatterns(rows,game,60),method:'先按30期低频各区排除1码，再取23码，再按分区和奇偶缩至15码，定胆后取复式再取单式。两区共用正式排除记录，两区按频次、短期升降和最多30期的几何图形定顺位，主区缩水参考分区与奇偶；不代表预测概率',policy:processPolicy}};
+   origin:"GitHub Actions public automation; not the user's private device records",status:'pending',picks,compoundPicks,featureSnapshot:{previousIssue:rows[0].issue,patternHistory:historicPatterns(rows,game,60),method:'先按30期低频各区排除1码，再取23码，再按分区和奇偶缩至15码，定胆后取复式再取单式。两区共用正式排除记录，频次和升降结合30期图形排序，15码到复式的结构权重减半。B、C 分散覆盖，C 按最长60期图形优先补位。三注副区组合错开。',policy:processPolicy}};
   for(const [i,mode] of modes.entries()){
     const expected=rec.joint.review.panel[i];
     const stored=[plans[mode].source,...plans[mode].stages];
@@ -133,6 +133,16 @@ export function run(now=new Date(),root='.'){
       const compound=compoundPicks.find(p=>p.mode===mode);
       if(String(pick[part])!==String(expected[3][part]) || String(compound[part])!==String(expected[2][part]))
         throw Error('研究员存档与正式号码不一致');
+    }
+  }
+  const singles=rec.joint.review.panel.map(chain=>chain[3]);
+  if(new Set(singles.map(t=>t.extra.join(','))).size!==3)throw Error('三注副区组合重复');
+  for(const [i,chain] of rec.joint.review.panel.entries()){
+    if(!rec.joint.review.choices[i].gold.every(n=>chain[3].main.includes(n)))throw Error('金胆流失');
+    for(const [j,stage] of chain.entries())for(const part of ['main','extra']){
+      const values=stage[part];
+      if(new Set(values).size!==values.length || (j && values.some(n=>!chain[j-1][part].includes(n))))
+        throw Error('分层号码不一致');
     }
   }
   // Invalid official tickets must never be published, including independently shaped researcher tickets.

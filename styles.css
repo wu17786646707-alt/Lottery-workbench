@@ -129,3 +129,15 @@
 .lead-board pre{overflow-wrap:anywhere}
 .lead-board [data-lead-tools] button{padding:8px;font-size:13px}
 @media(max-width:440px){.lead-ticket:first-of-type .lead-zone.main{flex-basis:100%}.lead-numbers{gap:3px}.lead-zone{gap:3px}}
+
+.lead-board pre{white-space:pre-wrap;word-break:break-all;overflow-x:auto;max-width:100%;font-size:13px}
+.lead-board details{overflow-wrap:anywhere}
+.lead-board table{max-width:100%;table-layout:fixed;width:100%}
+.lead-board table :is(th,td){white-space:normal;padding:4px 2px;font-size:12px}
+.lead-board .coverage-audit{background:#f3f8f8;color:#173d43;border:1px solid #cce0e1;border-radius:12px;padding:12px 14px;overflow-wrap:anywhere}
+.lead-board .coverage-audit summary{color:#145e63;cursor:pointer;font-size:14px;font-weight:650}
+.lead-board .coverage-audit select{font-size:16px;max-width:100%;padding:6px;border:1px solid #b4cdd1;border-radius:8px;color:#173d43;background:white}
+.lead-board .coverage-audit figure{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 4px;border-top:1px solid #cce0e1;padding-top:8px}
+.lead-board .coverage-audit figcaption{font-size:13px;flex:1 1 168px}
+.lead-board .coverage-audit small{color:#365b60}
+.lead-board [data-ticket-signals] figure{margin:6px 0;overflow-wrap:anywhere}

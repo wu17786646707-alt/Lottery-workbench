@@ -2,7 +2,7 @@ import {shapeNames} from './global-shapes.js';
 import {escapeHTML} from './core.js';
 const pad=n=>String(n).padStart(2,'0');
 
-function figure(example,proof,n) {
+export function figure(example,proof,n) {
   const xs=example.points.map(p=>p[0]),min=Math.min(...xs),span=Math.max(1,Math.max(...xs)-min);
   const scale=Math.min(120/span,58/example.span);
   const xy=([x,t])=>[72+(x-min-span/2)*scale,37+(t+example.span/2)*scale];
@@ -35,6 +35,6 @@ export function polygonView(groups,kind,span,periods,ball,max,actual) {
   const eligible=numbers.length>0&&numbers.length<=Math.floor(max/4);
   const examples=numbers.map(n=>'<details'+(n===ball?' open':'')+'><summary>'+pad(n)+' · 查看顶点</summary>'+figure({kind,span,marked:numbers.length,points:group.marks.get(n)},{periods},n)+'</details>').join('');
   return '<p><b>目标行落点 '+numbers.length+' 码</b>　'+list(numbers)+'</p><p>'+
-    (eligible?'该组参与正式选号的图形调整。':numbers.length?'圈号超过四分之一，该组仅供观察。':'已知顶点没有推出这一组的落点。')+'</p>'+
+    (eligible?(span>30?'该组供长周期对照，C 可用主区图形补位。':'该组符合30期图形加分条件。'):numbers.length?'圈号超过四分之一，该组仅供观察。':'已知顶点没有推出这一组的落点。')+'</p>'+
     (actual?'<p>实际开出　'+list(numbers.filter(n=>actual.includes(n)))+'</p>':'')+examples;
 }

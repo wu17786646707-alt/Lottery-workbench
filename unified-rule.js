@@ -1,7 +1,8 @@
 // Parameters are fixed for this release before comparison with prior draws.
 import {globalShapes,applyShapeEvidence} from './global-shapes.js';
+import {coordinate,longSignals} from './coverage-choice.js';
 import {officialExclusions} from './engine.js';
-export const RULE='research-v18.43-signals';
+export const RULE='research-v18.44-signals';
 const params={analyst:[.55,.45,.65],veteran:[.5,.5,.95],trend:[.35,.65,.65]};
 const asc=(a,b)=>a-b;
 const nums=items=>items.map(f=>f.n).sort(asc);
@@ -48,16 +49,19 @@ export function eligible(rank,list){
 export const modes=['analyst','veteran','trend'];
 export function panelPlans(rows,game,options={}){
   const ssq=game==='ssq';
-  const mainShapes=globalShapes(rows,'main',ssq?33:35);
-  const extraShapes=globalShapes(rows,'extra',ssq?16:12);
+  const mainShapes=globalShapes(rows,'main',ssq?33:35,true);
+  const extraShapes=globalShapes(rows,'extra',ssq?16:12,true);
+  const signals=longSignals(mainShapes,ssq?33:35);
+  const seen=new Set(),usedRear=new Set();
   const taken=new Set();
   const plans={};
   for(const mode of modes){
     plans[mode]=makePlan(rows,game,mode,options,mainShapes,extraShapes,taken);
+    coordinate(plans[mode],mode,seen,usedRear,signals);
     const single=plans[mode].stages[3];
     taken.add(single.main.join(',')+'|'+single.extra.join(','));
   }
-  return {plans,mainShapes,extraShapes};
+  return {plans,mainShapes,extraShapes,signals};
 }
 export function integrated(rows,game,mode,options={}){
   return panelPlans(rows,game,options).plans[mode];
@@ -113,7 +117,7 @@ function makePlan(rows,game,mode,{useGold=true,outer=true},mainShapes,extraShape
   candidates.sort((a,b)=>b.score-a.score||a.n-b.n);
   const cap=candidates.length===3&&candidates.every(f=>f.frequencyRank<=6&&f.change>=2)?3:2;
   const gold=useGold?nums(candidates.slice(0,cap)):[];
-  const budget=shaped(mid,k+2,gold,shape,weights[2]);
+  const budget=shaped(mid,k+2,gold,shape,weights[2]/2);
   const extras=[6,4,ssq?2:3,ssq?1:2].map(size=>nums(rear.slice(0,size)));
   const single=mode==='analyst'
     ? {main:nums(shaped(budget,k,gold,shape,weights[2])),alternative:0}
