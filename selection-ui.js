@@ -1,3 +1,5 @@
+import {tentativeIssue} from './issue-context.js';
+import {stageFlow} from './stage-flow.js';
 import {jointCard} from './joint-view.js';
 import {stageAudit,heatTrial,author134} from './stage-audit.js';
 import {positionScore,aggregate} from './position-study.js';
@@ -8,13 +10,14 @@ const pad=n=>String(n).padStart(2,'0');
 const list=a=>a.length?a.map(pad).join('、'):'无';
 const partNames={ssq:['红球','蓝球'],dlt:['前区','后区']};
 const names={ssq:'双色球',dlt:'大乐透'},researchers={analyst:'A 数据研究员',veteran:'B 经验研究员',trend:'C 走势研究员'};
+const linkParams = new URLSearchParams(location.search);
 const author={
  game:'ssq',draw:{main:[7,10,11,14,21,26],extra:[13]},
  stages:[{main:[2,4,7,9,10,11,14,16,21,24,25,26,29,30,33],extra:[1,4,8,9,11]},
  {main:[7,9,11,16,21,24,25,33],extra:[4,9]},
  {main:[7,9,11,21,25,33],extra:[9]}]
 };
-const db={},state={view:'work',caseId:'dlt134',positionDate:'',game:'ssq',mode:'veteran',date:'',show:true,sample:'replay'};
+const db={},state={view:'work',caseId:'dlt134',positionDate:'',game:linkParams.get('game')==='dlt'?'dlt':'ssq',mode:'veteran',date:linkParams.get('date')||'',show:true,sample:'replay'};
 const card=(title,body)=>'<section class="card"><h2>'+esc(title)+'</h2>'+body+'</section>';
 const note=s=>'<p class="note">'+esc(s)+'</p>';
 const hero=(label,title,body)=>'<section class="hero"><small>'+esc(label)+'</small><h2>'+esc(title)+'</h2><p>'+esc(body)+'</p></section>';
@@ -142,9 +145,9 @@ function pendingLabel(r){
 function makeFilters(){
  const records=sortedRecords();
  if(!records.some(r=>r.targetDate===state.date))state.date=records[0]?.targetDate??'';
- const opts=Object.fromEntries(records.map(r=>[r.targetDate,r.targetDate+' · '+(settled(r)?.issue??pendingLabel(r))]));
+ const opts=Object.fromEntries(records.map(r=>[r.targetDate,(settled(r)?.issue||tentativeIssue(r.baseIssue,r.targetDate)||'待确认')+' 期 · '+r.targetDate+(settled(r)?'':' · '+pendingLabel(r))]));
  let s=select('game','彩种',names,state.game);
- if(state.view!=='compare')s+=select('date','目标开奖日',opts,state.date);
+ if(state.view!=='compare')s+=select('date','期号与开奖日',opts,state.date);
  if(state.view!=='roads'&&!(state.view==='work'&&records.find(r=>r.targetDate===state.date)?.joint))s+=select('mode','研究员',researchers,state.mode);
  if(state.view==='compare')s+=select('sample','证据类型',{replay:'最近 30 期历史回放',public:'开奖前公开锁定'},state.sample);
  $('filters').innerHTML='<div class="filters">'+s+'</div>';
@@ -233,14 +236,21 @@ function render(){
  }
  if(state.view==='positions'){$('content').innerHTML=viewPosition();return;}
  const rec=makeFilters();
- $('content').innerHTML=state.view==='work'?work(rec):state.view==='compare'?comparisons():roads(rec);
+ $('content').innerHTML=state.view==='work'?((rec?stageFlow(rec,{archive:true}):'')+work(rec)):state.view==='compare'?comparisons():roads(rec);
 }
 document.addEventListener('click',e=>{
  const tab=e.target.closest('[data-view]');
  if(tab){state.view=tab.dataset.view;render();}
  if(e.target.id==='reveal'){state.show=!state.show;render();}
 });
-$('filters').addEventListener('change',e=>{const k=e.target.id;if(['game','mode','date','sample','caseId','positionDate'].includes(k)){state[k]=e.target.value;if(k==='game')state.date='';render();}});
+$('filters').addEventListener('change',e=>{const k=e.target.id;if(['game','mode','date','sample','caseId','positionDate'].includes(k)){state[k]=e.target.value;if(k==='game')state.date='';
+  render();
+  if(state.view==='work' && (k==='game'||k==='date')){
+    const url=new URL(location.href);
+    url.searchParams.set('game',state.game);
+    url.searchParams.set('date',state.date);
+    history.replaceState(null,'',url);
+  }}});
 render();
 await Promise.all(Object.entries({research:'research.json',selection:'selection-data.json',history:'history.json'}).map(async ([k,url])=>{
  try{const res=await fetch(url,{cache:'no-cache'});if(!res.ok)throw Error();db[k]=await res.json();}catch{db.error=true;}render();

@@ -1,0 +1,62 @@
+.stage-flow {
+  background:#fff;
+  color:#18344a;
+  border:1px solid #d3e1e8;
+  border-radius:15px;
+  padding:clamp(10px,3vw,18px);
+  margin:16px 0;
+  min-width:0;
+  text-align:left;
+  font:14px/1.55 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+.stage-flow [hidden]{display:none}
+.flow-heading,.flow-title,.flow-switch,.flow-zone,.flow-zone>div{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+}
+.flow-heading b{font-size:17px;color:#173950}
+.flow-heading span,.flow-title span{font-size:12px;color:#526d82}
+.flow-heading a{margin-left:auto;font-weight:650;color:#056758;font-size:14px;text-decoration:none}
+.flow-switch{margin:12px 0 2px;background:#edf3f6;border-radius:11px;padding:4px;gap:3px}
+.flow-switch button{
+  border:none;
+  flex:1 0 64px;
+  padding:9px 0;
+  cursor:pointer;
+  border-radius:8px;
+  background:transparent;
+  color:#35546a;
+  font:600 13px/1.5 system-ui,sans-serif;
+}
+.flow-switch button[aria-pressed=true]{background:#096b63;color:white}
+.stage-flow p,.flow-missing{font-size:13px;line-height:1.7;color:#36556b}
+.flow-step{padding:12px 0}
+.flow-step+.flow-step{border-top:1px solid #e2eaf0}
+.flow-step:last-child{padding-bottom:2px}
+.flow-title{margin-bottom:9px}
+.flow-title b{color:#18344a;font-weight:700;font-size:15px}
+.flow-title strong{margin-left:auto;color:#07675f;font-size:13px}
+.flow-zone{align-items:flex-start;margin-top:6px;color:#52687a;font-size:12px}
+.flow-zone>span{line-height:26px}
+.flow-zone>div{flex:1 1 0;gap:4px}
+.flow-ball{
+  display:inline-grid;
+  place-items:center;
+  background:#fff0ed;
+  color:#ad372d;
+  width:clamp(24px,6.9vw,30px);
+  aspect-ratio:1;
+  border-radius:50%;
+  font-size:13px;
+  font-weight:650;
+}
+.flow-zone[data-zone=extra] .flow-ball{color:#195aae;background:#e5efff}
+.stage-flow .flow-zone .flow-hit{color:white;background:#077361}
+.flow-step small{display:block;color:#526578;font-size:12px;line-height:1.65;margin-top:8px;overflow-wrap:anywhere}
+@media(min-width:800px){
+  .stage-flow [data-flow-panel]:not([hidden]){display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
+  .flow-step:nth-child(2){border-top:none}
+}

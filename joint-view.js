@@ -19,7 +19,7 @@ function leadText(rec){
   const title=(rec.game==='ssq'?'双色球':'大乐透')+' '+(rec.actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate))+'期';
   return [title,...leadTickets(rec.joint).map((t,i)=>leadLabels[i]+'　'+plainTicket(t))].join('\n');
 }
-function leadCard(rec,rows,header){
+function leadCard(rec,rows,header,flow){
   const {joint:j,actual}=rec;
   const tickets=leadTickets(j);
   const hit=(t,i)=>actual?(i===0?' · 覆盖 ':' · 命中 ')+['main','extra'].map(k=>t[k].filter(n=>actual[k].includes(n)).length).join('＋'):'';
@@ -51,7 +51,7 @@ function leadCard(rec,rows,header){
     '<small role="status"></small><details><summary>展开复制文本</summary><pre style="white-space:pre-wrap" data-joint-text>'+esc(leadText(rec))+'</pre></details>'+
     '<pre style="white-space:pre-wrap" data-singles hidden>'+esc(singles)+'</pre></div>'+
     '<p>'+covered.join('、')+' 单式已包含在主复式内。主复式共 '+(rec.game==='ssq'?'56 注 · 112 元':'63 注 · 126 元')+'。</p>'+
-    coverageSummary(j,actual)+longView(rec)+
+    flow+coverageSummary(j,actual)+longView(rec)+
     '<details><summary>三人如何取舍 · 逐层淘汰记录</summary>'+
     '<p>排除　'+nums(j.exclusions.main.map(x=>x.number))+' ＋ '+nums(j.exclusions.extra.map(x=>x.number))+
     '　A 金胆 '+nums(j.gold)+'</p><p>A 复式重号 '+repeat(tickets[0])+'　A 单式重号 '+repeat(tickets[1])+'</p>'+
@@ -108,14 +108,14 @@ function panelReview(plan,actual){
  '<details><summary>观察名单 · 全区扫描</summary><p>近10期未出、近30期出现过　'+esc(nums(quiet))+'</p>'+
  '<p>间隔8期的斜连、折返和V形　'+esc(nums(review.interval))+'</p><p>观察名单包含大底外号码，仅用于复核。每类图形加半个名次，累计最多两个名次。</p></details></section>';
 }
-export function jointCard(rec,rows=[]){
+export function jointCard(rec,rows=[],flow=''){
  if(!rec?.joint)return '<p>当前期次尚无公开联合记录。</p>';
  const j=rec.joint,stages=j.stages,ssq=rec.game==='ssq',actual=rec.actual;
  const header='<p>'+esc(ssq?'双色球':'大乐透')+' · '+esc(rec.actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate))+' 期 · '+esc(rec.targetDate)+' · 基准 '+esc(rec.baseIssue)+' · 版本 '+esc(rec.revision||1)+'</p>';
  if(j.lead){
    const tag=j.review.choices?'V18.44':'V18.43';
    const identity=String(rec.id).startsWith('历史模拟')?'历史模拟':'记录 '+esc(rec.id||'');
-   return leadCard(rec,rows,header+'<small>'+tag+' · '+identity+'</small>');
+   return leadCard(rec,rows,header+'<small>'+tag+' · '+identity+'</small>',flow);
  }
  const hit=p=>actual?' · 命中 '+p.main.filter(n=>actual.main.includes(n)).length+'＋'+p.extra.filter(n=>actual.extra.includes(n)).length:'';
  const line=i=>'<p><b>'+labels[i]+'</b>　'+esc(ticket(stages[i]))+hit(stages[i])+'</p>';
@@ -123,7 +123,7 @@ export function jointCard(rec,rows=[]){
  const bans=j.exclusions;
  const kill=bans?'<section><b>第一步 · 正式杀号</b><p>近30期各区排除出现次数最少的1个号，同频取小号。</p>'+
  ['main','extra'].map((k,i)=>'<p>'+['主区','副区'][i]+'　'+bans[k].map(x=>esc(nums([x.number]))+'（出现 '+esc(x.frequency)+' 次，遗漏 '+(x.lowerBound?'至少':'')+esc(x.miss)+' 期）'+(actual?(actual[k].includes(x.number)?' · 误杀':' · 未开出'):'')).join('、')+'</p>').join('')+'</section>':'';
- return '<article class="item">'+header+line(3)+line(2)+panelReview(j,actual)+ticketSignals(j)+'<p>金胆 '+esc(nums(j.gold))+'　'+(ssq?'8＋2 · 56注／112元':'7＋3 · 63注／126元')+'</p>'+
+ return '<article class="item">'+header+line(3)+line(2)+flow+panelReview(j,actual)+ticketSignals(j)+'<p>金胆 '+esc(nums(j.gold))+'　'+(ssq?'8＋2 · 56注／112元':'7＋3 · 63注／126元')+'</p>'+
  (actual?'<p>实际开奖　'+esc(ticket(actual))+'</p>':recordStage(rec)==='overdue'?'<p>目标时间已过，待开奖数据核对。</p>':'')+
  '<p><a href="./signals.html?game='+rec.game+'&amp;issue='+esc(rec.actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate)||'next')+'">频次与走势分开看</a> · <a href="./pattern-study.html?game='+(ssq?'ssq':'dlt')+'&amp;issue='+esc(rec.actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate)||'next')+'">看本期走势形状</a> · <a href="./pattern-study.html?game='+(ssq?'ssq':'dlt')+'&amp;part=extra&amp;sample=all&amp;issue='+esc(rec.actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate)||'next')+'">看本期后区走势与缩水对照</a></p>'+choiceSummary(rec)+kill+(ssq?'':drawWindows(j))+'<details><summary>比较长短窗口与逐球排名</summary>'+compoundComparison(j,actual)+'</details>'+poolReview(rec,rows)+outerAudit(j,actual)+rearRationale(j)+(actual?traceHTML(stages,actual)+removalDiagnosis(j,actual):'')+
  '<details><summary>查看 23 → 15 → 复式 → 单式的取舍</summary>'+line(0)+line(1)+
