@@ -1,3 +1,4 @@
+import {compact47} from './combo47.js?v=18.47';
 import {coverageSummary,decisionAudit,longView} from './coverage-view.js';
 import {ticketSignals} from './ticket-signals.js';
 import {choiceSummary} from './choice-summary.js';
@@ -47,7 +48,8 @@ function leadCard(rec,rows,header,flow){
   return '<article class="item lead-board">'+header+
     (actual?'<p>实际开奖　'+ticket(actual)+'</p>':recordStage(rec)==='overdue'?'<p>等待开奖核对</p>':'')+
     tickets.map(render).join('')+
-    '<div data-lead-tools><div class="inline-actions"><button data-lead-copy>复制三注单式</button><button data-joint-copy>复制全部</button><button data-joint-export>导出</button></div>'+
+    compact47(rec,rows)+
+    '<div data-lead-tools><div class="inline-actions"><button data-lead-copy>复制原三注单式</button><button data-joint-copy>复制原档全部</button><button data-joint-export>导出</button></div>'+
     '<small role="status"></small><details><summary>展开复制文本</summary><pre style="white-space:pre-wrap" data-joint-text>'+esc(leadText(rec))+'</pre></details>'+
     '<pre style="white-space:pre-wrap" data-singles hidden>'+esc(singles)+'</pre></div>'+
     '<p>'+covered.join('、')+' 单式已包含在主复式内。主复式共 '+(rec.game==='ssq'?'56 注 · 112 元':'63 注 · 126 元')+'。</p>'+

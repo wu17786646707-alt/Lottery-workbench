@@ -5,6 +5,7 @@
  * No prediction is invented for past draws. Historical backtests remain separate.
  */
 import fs from 'node:fs';
+import {make47} from './combo47.js';
 import {jointPlan,stageHits,JOINT} from './joint-rule.js';
 import {acceptedFactor} from './joint-config.js';
 import {drawDeadline} from './issue-context.js';
@@ -151,6 +152,11 @@ export function run(now=new Date(),root='.'){
   for(const part of ['main','extra']){
    const banned=rec.joint.exclusions[part].map(x=>x.number);
    if(officialStages.some(t=>t[part].some(n=>banned.includes(n))))throw Error('正式排除号码出现在待发布候选中');
+  }
+  // Keep the official ticket and existing locks immutable. Save a separate pre-draw comparison only for new records.
+  if(rows.length>=60){
+   try{rec.combo47=make47(game,rows.slice(0,60).reverse(),rec.joint)}
+   catch(error){alerts.push(game+' 组合试验跳过：'+error.message)}
   }
   if(index<0)records.push(rec);else records[index]=rec;
   changed=true;diagnostics[game].readiness='新建公开候选，待工作流提交到 GitHub';

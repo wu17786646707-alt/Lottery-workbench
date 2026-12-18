@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#113143">
+<title>组合与覆盖 · 双彩研究工作台 V18.47</title>
+<link rel="stylesheet" href="combo47.css?v=18.47"></head>
+<body class="s47"><header><div><a href="./index.html?v=18.47" id="back47">‹ 双彩研究工作台</a><span>V18.47</span></div><h1>组合与覆盖</h1><p>先核对整注，再看信号能否改善原方案。</p>
+<div class="tabs"><button id="ssq">双色球</button><button id="dlt">大乐透</button></div></header>
+<main><section><div class="toolbar"><button id="older" aria-label="上一期">‹</button><select id="period" aria-label="目标期"></select><button id="later" aria-label="下一期">›</button><button id="latest">末期</button></div>
+<div id="date47" role="status">正在核对开奖数据…</div></section>
+<nav><a href="#picks">去重</a><a href="#rise">增强</a><a href="#shape">形态</a><a href="#loss">缩水</a><a href="#rolling">复盘</a><a href="#query47">查询</a></nav>
+<div id="display" aria-live="polite"></div><section id="rolling"></section><section id="query47" hidden><h2>查任意组合</h2><select id="relation" aria-label="关系类型"></select><div class="row" id="ask"></div><div id="answer"></div></section>
+<section><h2>怎样读这份对照</h2><p>每期只使用基准期和此前已知的开奖。原方案来自开奖前记录或使用 V18.44 规则的历史模拟。去重方案保留原复式，只调整重复单式。增强试验单独评估主复式，两种改法不叠加。</p>
+<details><summary>信号的计算与退出条件</summary><p>以 30 个目标期扫描全部主区两码、三码同开和上期一号或两号带本期一个号。至少有 5 次机会，命中至少 2 次。按组合概率算二项上尾，5% 以内进入偏强组。</p><p>最近 10 期至少命中 2 次，命中率高于上一个 10 期和前 20 期合计。最近两段各至少有两次机会。再固定单号出现次数，用超几何上尾检查重叠是否仍突出，三码取三种拆分中最保守的一项。复核门槛也为 5%。每期重算，不满足就退出。</p><p>两个门槛都用于探索。多次搜索及跨期样本重叠会增加误报，不代表通过后具有 95% 预测把握。按初筛、复核尾概率从小到大取首个可行关系。仅从原 23 码补一个号，避开排除号、重点号及搭档。必要时同步调整 15 码，副区不变。</p></details>
+<details><summary>形态与基准口径</summary><p>奇偶为奇数在前，大小为大号在前，双色球 17 起、大乐透 18 起为大号。三区从 12、23 或 13、25 开始第二、三区。和值以 92 或 80 为分界点每 20 一档，跨度每 5 一档。形态计数按主区组合，整注则包括副区。</p></details>
+<small>公平独立开奖下，固定注数时整注去重可以扩大不同结果的覆盖。信号和历史命中不能保证未来收益。数据异常或开奖待同步时，不生成新的待开奖方案。</small></section></main>
+<script type="module" src="combo47-page.js?v=18.47"></script></body></html>

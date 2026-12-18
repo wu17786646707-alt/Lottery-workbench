@@ -1,6 +1,6 @@
 import {tentativeIssue} from './issue-context.js';
 import {stageFlow} from './stage-flow.js?v=18.46.1';
-import {jointCard} from './joint-view.js?v=18.46.1';
+import {jointCard} from './joint-view.js?v=18.47';
 import {stageAudit,heatTrial,author134} from './stage-audit.js';
 import {positionScore,aggregate} from './position-study.js';
 import {roadCounts,roadStats,summary} from './selection-engine.js';
@@ -228,7 +228,7 @@ function roads(r){
  if(tickets.length)s+=card('当期预算复式的路比','<table><tr><th>研究员</th><th>'+partNames[state.game][0]+'</th><th>'+partNames[state.game][1]+'</th></tr>'+tickets.map(p=>'<tr><td>'+esc(researchers[p.mode])+'</td><td>'+roadCounts(p.main).join('∶')+'</td><td>'+roadCounts(p.extra).join('∶')+'</td></tr>').join('')+'</table>');
  return s;
 }
-function render(){
+function render(){const nav=document.getElementById('combo47Entry');if(nav)nav.href='./combo47.html?game='+state.game;
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===state.view)));
  if(state.view==='author'){$('content').innerHTML=viewAuthor();return;}
  if(!db.selection||!db.research||(state.view==='roads'&&!db.history)){
