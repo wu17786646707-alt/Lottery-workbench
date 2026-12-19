@@ -1,6 +1,6 @@
 {
   "schema": "lottery-static-v12",
-  "generatedAt": "2026-12-19T16:38:57.139667+00:00",
+  "generatedAt": "2026-12-19T18:40:03.974285+00:00",
   "ssq": [
     {
       "issue": "2026145",
@@ -67362,8 +67362,9 @@
       ],
       "verification": "cross-checked",
       "sources": [
-        "江苏体彩 https://api.js-lottery.com/cms/post-148434.html",
-        "上海体彩 第26145期开奖公告 https://www.shsportslottery.com/dlt/kjgg.html"
+        "yangxb919/lottery-data (来源声明500.com)",
+        "上海体彩 第26145期开奖公告 https://www.shsportslottery.com/dlt/kjgg.html",
+        "江苏体彩 https://api.js-lottery.com/cms/post-148434.html"
       ]
     },
     {
@@ -123648,15 +123649,20 @@
   ],
   "provenance": {
     "ssq": {
-      "status": "尚无交叉核验；官方单源补入0期；其余单源",
+      "status": "备用官方核验与镜像一致30期；官方单源补入0期；冲突0期",
       "officialRows": 0,
       "checked": 0,
       "conflicts": 0,
       "mirrorSource": "yangxb919/lottery-data",
       "mirrorError": "",
-      "officialError": "HTTP Error 403: Forbidden",
+      "officialError": "",
       "latestIssue": "2026145",
-      "rows": 3542
+      "rows": 3542,
+      "officialSupplementSource": "上海市福利彩票发行中心(www.swlc.net.cn)",
+      "officialSupplementChecked": 30,
+      "officialSupplementInserted": 0,
+      "officialSupplementConflicts": 0,
+      "primaryOfficialError": "HTTP Error 403: Forbidden"
     },
     "dlt": {
       "status": "尚无交叉核验；官方单源补入0期；其余单源",
@@ -123666,8 +123672,8 @@
       "mirrorSource": "yangxb919/lottery-data",
       "mirrorError": "",
       "officialError": "HTTP Error 567: Unknown Status",
-      "latestIssue": "2026144",
-      "rows": 2962
+      "latestIssue": "2026145",
+      "rows": 2963
     }
   },
   "quarantine": []
