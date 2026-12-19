@@ -1,4 +1,5 @@
-import {compact47} from './combo47.js?v=18.47';
+import {notice48} from './view48.js';
+import {compact47} from './combo47.js?v=18.48';
 import {coverageSummary,decisionAudit,longView} from './coverage-view.js';
 import {ticketSignals} from './ticket-signals.js';
 import {choiceSummary} from './choice-summary.js';
@@ -29,6 +30,16 @@ function leadCard(rec,rows,header,flow){
       '<span class="lead-ball'+(actual?.[key].includes(n)?' matched':'')+'">'+nums([n])+'</span>').join('')+'</span>');
     return '<div class="lead-ticket"><b>'+leadLabels[i]+hit(t,i)+'</b><div class="lead-numbers">'+balls.join('<span>＋</span>')+'</div></div>';
   };
+  if(j.five){
+    const draw=actual?'<p>实际开奖　'+ticket(actual)+'</p>':'';
+    const singles=tickets.slice(1).map(plainTicket).join('\n');
+    const copy='<div data-lead-tools><div class="inline-actions"><button data-lead-copy>复制三注单式</button><button data-joint-copy>复制整套</button><button data-joint-export>导出</button></div>'+
+      '<small role="status"></small><details><summary>展开复制文本</summary><pre style="white-space:pre-wrap" data-joint-text>'+esc(leadText(rec))+'</pre></details>'+
+      '<pre style="white-space:pre-wrap" data-singles hidden>'+esc(singles)+'</pre></div>';
+    const steps=j.review.panel.map((c,i)=>'<details><summary>'+'ABC'[i]+' 逐层核对</summary>'+c.map((u,k)=>'<p>'+['大底','精选',i?'个人小池':'主复式','独立单式'][k]+'　'+ticket(u)+hit(u,k===3?1:0)+'</p>').join('')+'</details>').join('');
+    return '<article class="item lead-board">'+header+draw+tickets.map(render).join('')+notice48(rec)+copy+(flow||steps)+
+     '<p>主复式 '+(rec.game==='ssq'?'56':'63')+' 注，三注另计。整注去重扩大不同结果的覆盖，历史形态无法保证中奖。</p></article>';
+  }
   const selection=j.review.panel.map((chain,i)=>{
     const note=!j.review.choices&&j.review.alternatives[i]?' · 同票顺延至第 '+(j.review.alternatives[i]+1)+' 组':'';
     const changes=chain.slice(1).map((s,index)=>{
@@ -48,7 +59,7 @@ function leadCard(rec,rows,header,flow){
   return '<article class="item lead-board">'+header+
     (actual?'<p>实际开奖　'+ticket(actual)+'</p>':recordStage(rec)==='overdue'?'<p>等待开奖核对</p>':'')+
     tickets.map(render).join('')+
-    compact47(rec,rows)+
+    notice48(rec)+compact47(rec,rows)+
     '<div data-lead-tools><div class="inline-actions"><button data-lead-copy>复制原三注单式</button><button data-joint-copy>复制原档全部</button><button data-joint-export>导出</button></div>'+
     '<small role="status"></small><details><summary>展开复制文本</summary><pre style="white-space:pre-wrap" data-joint-text>'+esc(leadText(rec))+'</pre></details>'+
     '<pre style="white-space:pre-wrap" data-singles hidden>'+esc(singles)+'</pre></div>'+
@@ -115,7 +126,7 @@ export function jointCard(rec,rows=[],flow=''){
  const j=rec.joint,stages=j.stages,ssq=rec.game==='ssq',actual=rec.actual;
  const header='<p>'+esc(ssq?'双色球':'大乐透')+' · '+esc(rec.actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate))+' 期 · '+esc(rec.targetDate)+' · 基准 '+esc(rec.baseIssue)+' · 版本 '+esc(rec.revision||1)+'</p>';
  if(j.lead){
-   const tag=j.review.choices?'V18.44':'V18.43';
+   const tag=j.five?'V18.48':j.review.choices?'V18.44':'V18.43';
    const identity=String(rec.id).startsWith('历史模拟')?'历史模拟':'记录 '+esc(rec.id||'');
    return leadCard(rec,rows,header+'<small>'+tag+' · '+identity+'</small>',flow);
  }

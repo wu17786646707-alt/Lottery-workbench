@@ -3,7 +3,7 @@ import {panelPlans,modes} from './unified-rule.js';
 export const JOINT='research-v18.44-lead';
 export function jointPlan(rows,game,options={}){
   if(rows.length<30)throw Error('主方案至少需要30期历史');
-  const {plans,mainShapes,extraShapes,signals}=panelPlans(rows,game,options);
+  const {plans,mainShapes,extraShapes,signals}=options.prepared??panelPlans(rows,game,options);
   const a=plans.analyst;
   const proof=(shapes,numbers)=>Object.fromEntries(numbers.map(n=>[n,shapes.byNumber[n].examples]));
   const compound=a.stages[2];

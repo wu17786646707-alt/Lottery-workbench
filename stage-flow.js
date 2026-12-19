@@ -1,3 +1,4 @@
+import {verify48,reason48} from './view48.js';
 import {verifyTrace} from './selection-trace.js?v=18.46.1';
 import {reasonBody} from './number-reasons.js?v=18.46.1';
 import {escapeHTML} from './core.js';
@@ -43,7 +44,7 @@ function numberButton(part,n,label,matched,dropped){
 function stageView(ticket,index,entry,actual,zoneNames,maxima) {
   const {chain,primary} = entry;
   const label = [ticket.main.length+' 码大底',ticket.main.length+' 码精选',
-    primary ? '主复式' : '个人复式池','最终单式'][index];
+    primary ? '主复式' : '个人复式池',entry.branch?'精选分支 · 独立单式':'最终单式'][index];
   const size = ticket.main.length+'＋'+ticket.extra.length;
   const hits = actual ? parts.map(k=>ticket[k].filter(n=>actual[k].includes(n)).length) : null;
   const summary = hits ? (index===3?'命中 ':'覆盖 ')+hits.join('＋') : '';
@@ -52,7 +53,7 @@ function stageView(ticket,index,entry,actual,zoneNames,maxima) {
     return '<div class="flow-zone" data-zone="'+k+'"><span>'+zoneNames[j]+'</span><div>'+balls.join('')+'</div></div>';
   });
   const dropped=parts.map((k,j)=>{
-    const prior=index?chain[index-1][k]:Array.from({length:maxima[j]},(_,i)=>i+1);
+    const prior=index?chain[entry.branch&&index===3?1:index-1][k]:Array.from({length:maxima[j]},(_,i)=>i+1);
     const lost=prior.filter(n=>!ticket[k].includes(n));
     if(!lost.length)return '';
     const buttons=lost.map(n=>numberButton(k,n,zoneNames[j],actual?.[k].includes(n),true));
@@ -69,6 +70,7 @@ export function stageFlow(record,{archive=false,rows=[],activeMode=null}={}) {
   if (!lists.length) return archive ?
     '<p class="flow-missing">该期没有完整的四层原始记录，下方展示当时已保存的内容。</p>' : '';
   const {actual,game} = record;
+  if(record.joint?.five)for(const entry of lists)entry.branch=true;
   const issue = actual?.issue || tentativeIssue(record.baseIssue,record.targetDate);
   const zoneNames = game==='ssq' ? ['红球','蓝球'] : ['前区','后区'];
   const key=game+(archive?'-archive':'-current');
@@ -97,7 +99,7 @@ function openReason(button){
   const j=parts.indexOf(part);
   let number=Number(button.dataset.number);
   if(source.plans===undefined){
-    try{source.plans=verifyTrace(record,lists,rows);}
+    try{source.plans=record.joint?.five?verify48(record,rows):verifyTrace(record,lists,rows);}
     catch{source.plans=null;}
   }
   const plan=source.plans?.[entry.mode];
@@ -115,7 +117,7 @@ function openReason(button){
     const result=record.actual?.[part].includes(n)?' · 已开出':'';
     dialog.querySelector('h3').textContent=zoneNames[j]+' '+pad(n)+' 的取舍依据'+result;
     const note=plan?'按 V18.'+plan.version+' 规则复核，数据截至 '+record.baseIssue+' 期，四层号码与归档一致。分值仅用于排序。':'';
-    body.innerHTML=reasonBody(entry,plan,part,n)+'<small>'+escapeHTML(note)+'</small>';
+    body.innerHTML=record.joint?.five?reason48(record.joint,lists.indexOf(entry),part,n,source.plans):reasonBody(entry,plan,part,n)+'<small>'+escapeHTML(note)+'</small>';
     body.scrollTop=0;
     prev.disabled=n===1;
     next.disabled=n===maxima[j];

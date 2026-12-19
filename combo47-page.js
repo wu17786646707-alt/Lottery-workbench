@@ -1,6 +1,6 @@
 import {jointPlan} from './joint-rule.js'
 import {issueContext,tentativeIssue} from './issue-context.js'
-import {inspect47,expand47,types47,packText47,pad47,nums47,ticket47,score47,esc47,label47,flow47,reason47,consecutive47} from './combo47.js?v=18.47'
+import {inspect47,expand47,types47,packText47,pad47,nums47,ticket47,score47,esc47,label47,flow47,reason47,consecutive47} from './combo47.js?v=18.48'
 const $=id=>document.getElementById(id),title={ssq:'双色球',dlt:'大乐透'},note=(s,w=false)=>'<div class="note'+(w?' warn':'')+'">'+s+'</div>',fold=(s,x)=>'<details><summary>'+s+'</summary>'+x+'</details>'
 const table=(header,rows)=>'<div class="tbl"><table><thead><tr>'+header.split(' ').map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(v=>'<tr>'+v.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 const metrics=rows=>'<div class="metrics">'+rows.map(([n,s])=>'<div><strong>'+n+'</strong>'+s+'</div>').join('')+'</div>'
@@ -72,7 +72,7 @@ function shape(x){
 function losses({j,d}){
  return '<section id="loss"><h2>原方案 · 逐层缩水</h2><small>仅 A 的第三层是主复式。B、C 的第三层供个人选单式。'+(d?'绿色为开出的号码。':'开奖前只显示每步移除的号码。')+'</small>'+j.review.panel.map((c,i)=>{
  let html=c.map((t,k)=>{
-  const diff=['main','extra'].map(key=>(d?d[key]:c[k-1]?.[key]||[]).filter(v=>!t[key].includes(v)&&(!k||c[k-1][key].includes(v))))
+  const diff=['main','extra'].map(key=>(d?d[key]:c[j.five&&k===3?1:k-1]?.[key]||[]).filter(v=>!t[key].includes(v)&&(!k||c[j.five&&k===3?1:k-1][key].includes(v))))
   return entry(['大底','精选',i?'个人小池':'主复式','原单式'][k],t,d)+((d||k)?'<small>'+(d?(k?'本步丢失开奖号':'未进大底的开奖号'):'本步移除')+'　'+diff.map(nums47).join(' ＋ ')+'</small>':'')
  }).join('')
  return fold('ABC'[i]+' 研究员'+(d?'　'+c.map(q=>score47(q,d).join('+')).join(' → '):''),html)
@@ -170,6 +170,7 @@ async function rolling(){
 }
 function selectGame(g,base){
  game=g
+ const link48=document.querySelector('a[href*="five.html"]');if(link48)link48.href='./five.html?game='+game
  for(const k of ['ssq','dlt'])$(k).setAttribute('aria-pressed',String(k===g))
  seq=H[g].slice().sort((a,b)=>a.issue.localeCompare(b.issue))
  if(seq.length<61)throw Error('开奖记录不足，请先同步数据。')

@@ -7,7 +7,7 @@ function tail(n,p,h){
 }
 function overlaps(n,a,b,h){let z=0;for(let i=h;i<=Math.min(a,b);i++)z+=choose(a,i)*choose(n-a,b-i)/choose(n,b);return Math.min(1,z)}
 function sum(x){return x[0]+x[1]+x[2]}
-function scan(history,game){
+export function scan(history,game){
  const [n,m]=game==='ssq'?[33,6]:[35,5],obs=history.slice(-31).map(x=>x.main)
  if(obs.length!==31)throw Error('需连续 31 期')
  const freq=Array.from({length:36},()=>[0,0,0]),combo=new Map(),lag=[],last=obs[30]

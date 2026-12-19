@@ -1,5 +1,6 @@
 import {shapeNames} from './global-shapes.js';
-import {integrated,RULE,modes} from './unified-rule.js';
+import {modes} from './unified-rule.js';
+import {decide48,RULE48,prior48} from './five48.js';
 import {exactCoverage} from './evidence.js';
 import {GAMES, hash} from './core.js?v=18.0';
 import {factTable, pickV15, extendCompound, makeCompoundV15, scoreFeature} from './multiwindow.js?v=18.0';
@@ -57,22 +58,30 @@ function rankedPoolPlan(rows,game,mode){
   return {single,compound,stages:[pool,ticket(compound),ticket(single)]};
 }
 
-export const processPolicy=RULE;
+export const processPolicy=RULE48;
 export const legacyPlan=rankedPoolPlan;
-export function stagedResearch(history,game,mode){
+export function stagedResearch(history,game,mode,decision){
   const rows=history,cfg=GAMES[game];
-  const plan=integrated(rows,game,mode);
+  const plan=(decision??decide48(rows,game)).plans[mode];
   const [source,mid,budget,final]=plan.stages;
   const excluded=(max,allowed)=>Array.from({length:max},(_,i)=>i+1).filter(n=>!allowed.includes(n));
   const single=pickV15(rows,game,mode,{bans:{main:excluded(cfg.mainMax,final.main),extra:excluded(cfg.extraMax,final.extra)},search:1});
-  const compound=extendCompound(rows,game,mode,{bans:{main:excluded(cfg.mainMax,budget.main)}},single);
+  // Single tickets can branch at 15. Carry a contained seed only while constructing the main budget.
+  const seed={...single,main:budget.main.slice(0,cfg.mainCount)};
+  const compound=extendCompound(rows,game,mode,{bans:{main:excluded(cfg.mainMax,budget.main)}},seed);
+  compound.single=single.main;
+  compound.independentSingle=true;
   compound.exclusions=plan.exclusions;single.exclusions=plan.exclusions;compound.extra=[...budget.extra];compound.singleExtra=single.extra;
   Object.assign(compound,exactCoverage(game,budget.main.length,budget.extra.length));
   compound.additionalCost=game==='dlt'?3*compound.bets:null;
-  const focus={analyst:'A 主方案按数据顺位与分区奇偶逐层缩选。',veteran:'B 在末轮比较首尾、跨度、和值和012路。',trend:'C 可从个人15码池按8至60期图形类别补入一个未覆盖号。'};
-  const summary=focus[mode]+(plan.alternative?'与前序单式重复，顺延至第'+(plan.alternative+1)+'组。':'')+'分别统计近30期频次和两段10期升降。图形落点参与逐球排序，精选缩复式时三区和奇偶权重减半，B、C 可替换一个重复的非胆号，三注副区组合错开。主区金胆 '+(plan.gold.join('、')||'无')+'。';
+  const focus={analyst:'A 先比较五项形态分布与主区覆盖，再从精选池单独选一注。',veteran:'B 保留个人形态池，单式更重视五项形态。',trend:'C 在个人候选内更重视长周期图形。'};
+  const summary=focus[mode]+'先排除，再用30期频次、两段10期变化及图形选23码。三注单式从各自15码分支，最多补一个小池外号码，与主复式整注去重。主区保护号 '+(plan.gold.join('、')||'无')+'。';
   for(const p of [single,compound]){
-    p.snapshot.policy=RULE;p.summ.text=summary;
+    p.snapshot.policy=RULE48;
+    p.snapshot.window=rows.length;p.snapshot.hash=hash(JSON.stringify(rows.map(x=>[x.issue,x.date,x.main,x.extra])));
+    p.snapshot.seed=RULE48+'|'+mode+'|'+rows[0].issue;
+    p.snapshot.extraCount=p.extra.length;
+    p.shapePlan=null;p.shapeActual=null;p.softKills=null;p.summ.text=summary;
     p.explain=['main','extra'].flatMap(k=>p[k].map(n=>{
       const f=(k==='main'?plan.ranked:plan.rear).find(x=>x.n===n);
       return {kind:k,number:n,observed:f.thirty,expected:Math.min(rows.length,30)*cfg[k+'Count']/cfg[k+'Max'],miss:f.miss,score:f.score,
@@ -83,15 +92,15 @@ export function stagedResearch(history,game,mode){
 }
 
 // Published tickets take priority, including tickets locked before the upgrade.
-export function researcherPlan(rows, game, mode, record) {
+export function researcherPlan(rows, game, mode, record, records=[]) {
   const saved = record?.picks?.find(p => p.mode === mode);
   const budget = record?.compoundPicks?.find(p => p.mode === mode);
-  if (!saved) return stagedResearch(rows, game, mode);
+  if (!saved) return stagedResearch(rows, game, mode,decide48(rows,game,{previous:prior48(records,game,rows[0])}));
   function restore(p) {
     return {...p, game, mode, exclusions:record.joint?.exclusions, explain:p.explanations || [],
       summ:{text:p.summary || '开奖前留档'}, published:true};
   }
-  return {single:restore(saved), compound:budget ? {...restore(budget),single:saved.main,singleExtra:saved.extra} : null,
+  return {single:restore(saved), compound:budget ? {...restore(budget),independentSingle:record.policy===RULE48,single:saved.main,singleExtra:saved.extra} : null,
     source:record.columnSourceByMode?.[mode],gold:record.goldByMode?.[mode],stages:record.stagesByMode?.[mode]};
 }
 

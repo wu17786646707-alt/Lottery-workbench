@@ -38,7 +38,9 @@ function chooseAdditional(rows,game,count,already){
 export function alternativeCompound(rows,game,primary){
  if(!GAMES[game]||primary?.game!==game||!enough(rows))throw Error('复式输入不合法');
  const type=COMPOUND_TYPES[game][2], [m,e]=type.split('+').map(Number),g=GAMES[game];
- const single=Array.isArray(primary.single)?primary.single:[...primary.main].slice(0,g.mainCount);
+ const detached=primary.independentSingle&&primary.single?.some(n=>!primary.main.includes(n));
+ const single=detached?[...primary.single.filter(n=>primary.main.includes(n)),...primary.main.filter(n=>!primary.single.includes(n))].slice(0,g.mainCount)
+  :Array.isArray(primary.single)?primary.single:[...primary.main].slice(0,g.mainCount);
  if(single.length!==g.mainCount||!single.every(n=>primary.main.includes(n)))throw Error('旧复式没有包含对应单式，不能生成备选结构');
  const main=[...single];if(main.length<m)main.push(...primary.main.filter(n=>!main.includes(n)).slice(0,m-main.length));main.sort((a,b)=>a-b);
  const existing=new Set(primary.extra),added=chooseAdditional(rows,game,e-primary.extra.length,new Set([...existing,...(primary.exclusions?.extra||[]).map(x=>x.number)]));
@@ -47,7 +49,7 @@ export function alternativeCompound(rows,game,primary){
  const newEx=added.map(f=>({kind:'extra',number:f.n,observed:f.counts[120],expected:Number(f.expected[120].toFixed(2)),miss:f.miss,reason:`同预算增加后区覆盖：近30期${f.counts[30]}次，近120期${f.counts[120]}次，遗漏${f.miss}期。按高/低/中频交替选入，不意味着更可能开出。`}));
  const explanation=(primary.explain||[]).filter(x=>(x.kind==='main'&&main.includes(x.number))||(x.kind==='extra'&&extra.includes(x.number)));
  const x=exactCoverage(game,m,e);
- return {...primary,...x,main:main.sort((a,b)=>a-b),extra,type,origin:'同预算后区覆盖实验：保留同一研究员单式，新增号码采用高／低／中频交替观察策略。',explain:[...explanation,...newEx],single:[...single],shapeActual:actual,extraShape:extraShape(extra,game),pattern:{repeat:main.filter(n=>rows[0].main.includes(n)).length,adjacent:main.filter((n,i,a)=>i&&n===a[i-1]+1).length},snapshot:{...primary.snapshot,compound:true,mainCount:m,extraCount:e,seed:primary.snapshot.seed+'|alt-'+type}};
+ return {...primary,...x,main:main.sort((a,b)=>a-b),extra,type,origin:detached?'同预算对照只使用复式内部号码，独立单式不并入。':'同预算对照保留原单式，增加副区覆盖。',explain:[...explanation,...newEx],single:[...single],shapeActual:actual,extraShape:extraShape(extra,game),pattern:{repeat:main.filter(n=>rows[0].main.includes(n)).length,adjacent:main.filter((n,i,a)=>i&&n===a[i-1]+1).length},snapshot:{...primary.snapshot,compound:true,mainCount:m,extraCount:e,seed:primary.snapshot.seed+'|alt-'+type}};
 }
 export function selectCompound(rows,game,primary,type){
  if(!validTemplate(game,type))throw Error('当前彩种不支持此复式结构');

@@ -1,6 +1,6 @@
 import {tentativeIssue} from './issue-context.js';
-import {stageFlow} from './stage-flow.js?v=18.46.1';
-import {jointCard} from './joint-view.js?v=18.47';
+import {stageFlow} from './stage-flow.js?v=18.48';
+import {jointCard} from './joint-view.js?v=18.48';
 import {stageAudit,heatTrial,author134} from './stage-audit.js';
 import {positionScore,aggregate} from './position-study.js';
 import {roadCounts,roadStats,summary} from './selection-engine.js';
@@ -236,6 +236,7 @@ function render(){const nav=document.getElementById('combo47Entry');if(nav)nav.h
  }
  if(state.view==='positions'){$('content').innerHTML=viewPosition();return;}
  const rec=makeFilters();
+ const a48=$('fromSelection');if(a48)a48.href='./five.html?game='+state.game+(rec?'&base='+encodeURIComponent(rec.baseIssue):'');
  $('content').innerHTML=state.view==='work'?((rec?stageFlow(rec,{archive:true,rows:db.history?.[rec.game],activeMode:rec.joint?null:state.mode}):'')+work(rec)):state.view==='compare'?comparisons():roads(rec);
 }
 document.addEventListener('click',e=>{

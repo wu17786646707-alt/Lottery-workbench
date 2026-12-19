@@ -1,0 +1,97 @@
+import {issueContext,tentativeIssue} from './issue-context.js'
+import {decide48,prior48,RULE48} from './five48.js'
+import {ticketBlock48,analysis48,verify48,game48,moves48} from './view48.js'
+import {score47,esc47,ticket47,nums47,consecutive47} from './combo47.js?v=18.48'
+const $=id=>document.getElementById(id)
+const args=new URLSearchParams(location.search)
+const snapshot=typeof PACK48!=='undefined'
+let g=args.get('game')==='dlt'?'dlt':'ssq',history,log,health,rows,ctx,idx,version=0
+const cache=new Map()
+function refresh(){
+ ctx=issueContext(g,rows,log)
+ if(!ctx.canRecommend||health?.games?.[g]?.latestIssue>rows[0].issue||ctx.baseIssue!==rows[0].issue)throw Error('已到开奖核对时间或基准滞后，暂停下期方案。请更新数据，仍可查看历史。')
+}
+function compute(i){
+ if(i===0)refresh()
+ const key=g+'-'+i
+ if(cache.has(key))return cache.get(key)
+ const past=rows.slice(i),base=past[0],d=rows[i-1],id=d?.issue||ctx.targetIssue
+ const lock=log.records.find(r=>r.game===g&&r.baseIssue===base.issue&&r.targetDate===(d?.date||ctx.targetDate)&&r.joint)
+ if(!consecutive47(rows.slice(Math.max(0,i-1),i+60).reverse(),g))throw Error('期次不连续，停止复算。')
+ if(lock&&d&&lock.actual&&ticket47(lock.actual)!==ticket47(d))throw Error('锁定记录与开奖不符。')
+ const official=lock?.joint?.rule===RULE48
+ let run
+ if(official)run=verify48(lock,past)
+ else run=decide48(past,g,{previous:prior48(log.records,g,base)})
+ if(!run)throw Error('形态依据与原始存档未能核对，已停止重算。')
+ const j=official?lock.joint:run.joint
+ const entry={j,id,d,lock,official,base}
+ if(cache.size>=70)cache.clear()
+ cache.set(key,entry)
+ return entry
+}
+function render(i){
+ if(!Number.isInteger(i)||i<0||i>rows.length-60)return
+ idx=i;$('period48').value=String(i)
+ $('prev48').disabled=i===rows.length-60;$('next48').disabled=!i
+ const result=$('result48')
+ result.innerHTML=''
+ try{
+  const {j,id,d,lock,official,base}=compute(i),f=j.five
+  const label=official?'V18.48 公开锁定':d?'历史模拟 · 不计入战绩':'新版试算 · 尚未按本版锁定'
+  const title=game48(g)+' · '+(d?'':'预计 ')+esc47(id||'期次待核')+' 期'
+  $('status48').textContent='依据 '+base.issue+' 期　目标 '+(d?.date||ctx.targetDate)+(snapshot?'　离线快照':'')
+  const locked=lock&&!official?'<aside class="f48note">保留升级前公开记录<br><b>'+ticket47(lock.joint.stages[2])+'</b><br>重算变化　'+moves48(lock.joint.stages[2].main,j.stages[2].main)+'。两版单独比较。</aside>':''
+  const actual=d?'<p>实际　'+ticket47(d)+'</p><small>绿色为命中。主复式旧算法 '+score47(f.old[2],d).join('+')+'，本版 '+score47(j.stages[2],d).join('+')+'。</small>':''
+  const stamp=official?'<small>记录 '+esc47(lock.id)+' · '+esc47(lock.createdAt?.slice(0,16))+' UTC</small>':''
+  result.innerHTML='<section data-ready48><span class="f48badge'+(official?'':' f48warn')+'">'+label+'</span><h2>'+title+'</h2>'+stamp+actual+locked+
+   ticketBlock48(j,d,g)+'<small>主复式 '+(g==='ssq'?'56':'63')+' 注，另有 3 注独立单式。蓝球或后区沿用原排序，五项分布用于主区。</small></section>'+analysis48(j,g,d)
+ }catch(e){$('status48').textContent=e.message}
+}
+async function rolling(v){
+ let count=0,win=0,loss=0,locks=0,html='',a=0,b=0
+ $('roll48').textContent='正在逐期核对近 30 期…'
+ for(let i=1;i<=Math.min(30,rows.length-60);i++){
+  if(v!==version)return
+  try{
+   const {id,j,d,official}=compute(i),c=j.stages,old=j.five.old
+   const h=q=>score47(q,d).join('+'),x=score47(old[2],d)[0],y=score47(c[2],d)[0]
+   const cells=[h(c[0]),h(c[1]),h(old[2]),h(c[2]),...j.review.panel.map(t=>h(t[3]))]
+   count++;locks+=+official;a+=x;b+=y;win+=+(y>x);loss+=+(y<x)
+   html+='<tr><td><button data-draw48="'+i+'">'+esc47(id)+(official?' ●':'')+'</button></td>'+cells.map((val,k)=>'<td'+(k===3?' class="f48actual"':'')+'>'+val+'</td>').join('')+'</tr>'
+  }catch(e){html+='<tr><td>'+esc47(rows[i-1].issue)+'</td><td colspan="7">'+esc47(e.message)+'</td></tr>'}
+  if(i%2===0)await new Promise(r=>setTimeout(r,0))
+ }
+ if(v!==version)return
+ $('roll48').innerHTML='<h2>近 30 期 · 逐期核对</h2><p>有效 '+count+' 期，主复式主号命中合计 '+a+' → '+b+'。改善 '+win+' 期，下降 '+loss+' 期，持平 '+(count-win-loss)+' 期。</p><small>● 为本版公开锁定，共 '+locks+' 期。其余均为模拟，跨期比较仅采用当时已有的上期公开方案。点期号查看该期五层取舍。左右滑动看三注单式。</small><div class="f48scroll"><table><thead><tr><th>目标期</th><th>大底</th><th>精选</th><th>旧复式</th><th>新复式</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody>'+html+'</tbody></table></div>'
+}
+function select(gm,base){
+ g=gm;version++;rows=history[g].slice().sort((a,b)=>b.issue.localeCompare(a.issue))
+ if(rows.length<61)throw Error('缺少连续历史。')
+ for(const t of ['ssq','dlt'])$(t).setAttribute('aria-pressed',String(t===g))
+ $('period48').innerHTML='<option value="0">下期观察</option>'+rows.slice(0,-60).map((r,i)=>'<option value="'+(i+1)+'">'+esc47(r.issue)+' 期</option>').join('')
+ const jump=base?rows.findIndex(r=>r.issue===base):0
+ if(jump<0||jump>rows.length-60){idx=null;$('status48').textContent='所选基准不在可复算范围内。';$('result48').innerHTML=''}
+ else render(jump)
+ const s=g==='ssq'
+ $('full48').innerHTML='<h2>发布前全历史回测</h2><p>从第 61 期起逐期重算，比较同一目标期的原算法和 V18.48。跨期参考上次模拟的结果，不使用未来开奖。</p><div class="f48scroll"><table><thead><tr><th>指标</th><th>原版</th><th>本版</th></tr></thead><tbody>'+
+ (s?[['主区整组重复',165,52],['主区平均命中','1.4787','1.4813'],['主区命中至少 4 个',84,78],['整套头奖命中',0,0]]:[['主区整组重复',164,42],['主区平均命中','1.0127','1.0152'],['主区命中至少 4 个',12,9],['整套头奖命中',0,0]]).map(z=>'<tr><td>'+z.join('</td><td>')+'</td></tr>').join('')+'</tbody></table></div><p>截至 '+(s?'2026145 期，共 3,482':'2026144 期，共 2,902')+' 期。整组重复从第二次模拟起算。两版均未显示稳定的头奖预测优势。</p><small>复用历史进行设计和评估，结果为探索性回测。去重覆盖比较以同一期、同一注数为准。</small>'
+ rolling(version)
+}
+async function start(){
+ if(snapshot){
+  ;({history,log,health}=PACK48)
+  $('home48').href='#';$('home48').textContent='双彩研究工作台 · 离线核对'
+ }else{
+  const load=async name=>{const r=await fetch('./'+name+'.json',{cache:'no-store'});if(!r.ok)throw Error('数据读取失败，请刷新。');return r.json()}
+  ;[history,log,health]=await Promise.all(['history','research','health'].map(load))
+ }
+ $('ssq').onclick=()=>select('ssq');$('dlt').onclick=()=>select('dlt')
+ $('prev48').onclick=()=>render(idx+1);$('next48').onclick=()=>render(idx-1);$('latest48').onclick=()=>render(0)
+ $('period48').onchange=e=>render(+e.target.value)
+ $('roll48').onclick=e=>{const b=e.target.closest('[data-draw48]');if(b){render(+b.dataset.draw48);$('status48').scrollIntoView({block:'center'})}}
+ select(g,args.get('base'))
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&idx===0)render(0)})
+setInterval(()=>{if(idx===0)try{refresh()}catch(e){$('result48').innerHTML='';$('status48').textContent=e.message}},15000)
+start().catch(e=>{$('status48').textContent=e.message})

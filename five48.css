@@ -1,0 +1,48 @@
+.f48note{display:block;box-sizing:border-box;max-width:100%;padding:14px 15px;border:1px solid #a6d3c5;border-radius:13px;background:#edf8f4;color:#204d43;margin:12px 0;line-height:1.55;font-size:14px;overflow-wrap:anywhere}
+.f48note a,.lead-board .f48note a{color:#006653;text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.f48note p,.lead-board .f48note p{color:#204d43;margin:6px 0}
+body.lab48{margin:0;background:#eff3f0;font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#183a35;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
+.lab48 *{box-sizing:border-box}
+.lab48 header{color:#fff;background:#123731;padding:calc(17px + env(safe-area-inset-top)) max(18px,calc(50% - 368px)) 22px}
+.lab48 header>div,.lab48 .f48line{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lab48 header a,.lab48 header span{color:#c9eadd;text-decoration:none;font-size:14px}
+.lab48 h1{font-size:26px;font-weight:700;letter-spacing:.03em;margin:10px 0 14px}
+.lab48 button,.lab48 select{cursor:pointer;min-width:0;max-width:100%;font:inherit;font-size:16px;font-weight:600;color:#12654e;min-height:42px;border:1px solid #c1d8d0;border-radius:10px;background:white;padding:5px 12px;touch-action:manipulation}
+.lab48 button:disabled{opacity:.5}
+.lab48 .g48{border-radius:14px;background:#0a2925;padding:4px;gap:4px}
+.lab48 .g48 button{flex:1;border:0;color:#bbd3ce;background:none}
+.lab48 .g48 button[aria-pressed=true]{background:#d4f39e;color:#1a3a31}
+.lab48 main{max-width:770px;margin:0 auto;padding:0 12px 55px;overflow-wrap:anywhere}
+.lab48 .control48{display:grid;grid-template-columns:40px minmax(0,1fr) 40px auto;gap:6px;padding:14px 0 8px}
+.lab48 select{text-align:center;padding:5px}
+.lab48 #status48,.lab48 footer{color:#516a63;padding:6px 4px;font-size:13px}
+.lab48 section{background:#fff;padding:17px 16px;margin:12px 0;border-radius:18px;box-shadow:0 1px 3px #183a3510}
+.lab48 section:empty{display:none}
+.lab48 h2{font-size:18px;font-weight:700;line-height:1.4;color:#0b493e;margin:0 0 12px}
+.lab48 p{margin:8px 0}
+.lab48 small{font-size:13px;color:#516a63}
+.lab48 .f48line{margin:6px 0;flex-wrap:wrap}
+.lab48 .f48line>b{text-align:right}
+.lab48 .f48ticket{padding:8px 0 11px;border-top:1px solid #e4ede8}
+.lab48 .f48nums,.lab48 .f48zone{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.lab48 .f48ball{display:inline-grid;place-items:center;border-radius:50%;height:clamp(28px,7.6vw,34px);aspect-ratio:1;font-size:14px;font-weight:700;background:#fdebe7;color:#a43629}
+.lab48 .f48ball.extra{background:#e5effc;color:#1b519a}
+.lab48 .f48ball.hit{box-shadow:0 0 0 2px #048860 inset;color:#005742;background:#dcf7e9}
+.lab48 .f48bar{display:grid;grid-template-columns:3.4em 1fr auto;align-items:center;gap:8px;font-size:13px;margin:14px 0}
+.lab48 .f48bar>div{background:#f3f6f4;border-radius:3px}
+.lab48 .f48bar i{display:block;background:#a2b0ad;height:6px;border-radius:3px}
+.lab48 .f48bar i+i{margin-top:3px;background:#138469}
+.lab48 details{border-top:1px solid #e4ede8;margin:8px 0 0}
+.lab48 summary{color:#09654f;font-weight:650;padding:11px 0;cursor:pointer}
+.lab48 .f48scroll{overflow:auto;max-height:60vh;margin:0 -5px}
+.lab48 table{width:100%;white-space:nowrap;text-align:left;border-collapse:collapse;font-size:13px}
+.lab48 th,.lab48 td{padding:8px 5px;border-bottom:1px solid #e4ede8}
+.lab48 thead{position:sticky;top:0;background:#f0f5f3;z-index:2}
+.lab48 .f48actual{background:#dff4dd}
+.lab48 .f48scroll button{font-size:14px;padding:2px 4px;min-height:34px}
+.lab48 .f48badge{font-size:13px;background:#e0f0e7;color:#135b48;border-radius:7px;padding:4px 7px;margin-bottom:6px;display:inline-block}
+.lab48 .f48warn{background:#fef1d7;color:#784a13}
+.lab48 .f48scroll td:first-child{position:sticky;left:0;background:white}
+.lab48 a{color:#0d7058}
+.lab48 header a{color:#c9eadd}
+@media(max-width:355px){.lab48 section{padding:13px 10px}.lab48 .f48ball{height:26px;font-size:13px}.lab48 select{font-size:14px}.lab48 .control48 button{padding:3px 8px}}

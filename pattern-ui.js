@@ -1,7 +1,7 @@
 import {trackPanel,forPlan} from './rear-track-view.js';
 import {GAMES,pad,escapeHTML} from './core.js';
 import {issueContext} from './issue-context.js';
-import {jointPlan} from './joint-rule.js';
+import {decide48,prior48} from './five48.js';
 import {acceptedFactor} from './joint-config.js';
 import {rearStudy,rearNames} from './rear-methods.js';
 import {consecutive,isComplete,oneArm,patternNames} from './chart-patterns.js';
@@ -56,7 +56,7 @@ function paint(state){
   if(!state.cached||state.cached.target!==title){
     const rec=log?.records?.filter(r=>r.game===game&&r.baseIssue===past[0].issue&&r.targetDate===date&&r.joint).sort((a,b)=>(b.revision??0)-(a.revision??0))[0];
     const ready=consecutive(past,30,actual);
-    state.cached={target:title,rows,log,plan:rec?.joint??(ready?jointPlan(past,game,{factor:acceptedFactor[game]}):null),saved:Boolean(rec),rear:ready?rearStudy(past,game):null};
+    state.cached={target:title,rows,log,plan:rec?.joint??(ready?decide48(past,game,{previous:prior48(log?.records,game,past[0])}).joint:null),saved:Boolean(rec),rear:ready?rearStudy(past,game):null};
   }
   const {plan,saved,rear}=state.cached;
   const trial=part==='extra'&&plan?(saved?forPlan(game,past,plan):rear?.trial):null;
