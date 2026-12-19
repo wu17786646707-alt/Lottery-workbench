@@ -1,13 +1,13 @@
 import {mountPatterns} from './pattern-ui.js';
 import {wideTrend} from './wide-trend.js';
-import {stageFlow} from './stage-flow.js?v=18.48';
-import {jointCard} from './joint-view.js?v=18.48';
-import {researcherPlan} from './selection-engine.js?v=18.48';
+import {stageFlow} from './stage-flow.js?v=18.49';
+import {jointCard} from './joint-view.js?v=18.49';
+import {researcherPlan} from './selection-engine.js?v=18.49';
 import {VERSION,POLICY,GAMES,pad,numsText,escapeHTML as E,hash,loadState,saveState,storageName,mergeDraws,auditIssues,parseCSV,parseBackup,fullBackup,downloadFile,syncData,syncLocalHistoryFirst,safeTicket,safeRecord,safeCompound,normalizeDraw} from './core.js?v=18.0';
 import {pick,stats,shape,classifyKill,rollingBacktest,evaluateKills,sensitivity,scoreLabel,hit,nextDraw,summarizePred,makeCompound,compoundHit,rollingCompoundBacktest,historicPatterns,repeatAndAdjacent} from './engine.js?v=18.0';
 import {pickV15,makeCompoundV15,backtestV15,rollingCompoundBacktestV15} from './multiwindow.js?v=18.0';
 import {issueContext,fmtTarget,fmtBase,statusText,tentativeIssue,recordStage} from './issue-context.js?v=18.0';
-import {selectCompound,validateCompound,COMPOUND_TYPES} from './decision-engine.js?v=18.48';
+import {selectCompound,validateCompound,COMPOUND_TYPES} from './decision-engine.js?v=18.49';
 import {exactCoverage} from './evidence.js?v=18.0';
 const el=id=>document.getElementById(id);const gameNames=Object.keys(GAMES);
 const ui={compound:null,health:null,healthStatus:"后台状态读取中",autoPreview:false,researchCandidates:[],researchSignature:"",game:'ssq',page:'home',state:null,generated:[],kill:null,lastBacktest:null,lastKill:null,filter:'',historyShown:30,board:{ssq:{main:new Set(),extra:new Set(),banMain:new Set(),banExtra:new Set()},dlt:{main:new Set(),extra:new Set(),banMain:new Set(),banExtra:new Set()}},busy:false,publicLog:null,publicStatus:"公开记录读取中"};
@@ -123,7 +123,7 @@ function researchCardsHTML(){
  const c=currentIssue();
  const path='./selection.html?game='+ui.game;
  el('flowHistory').href=path;
- if(!c.record&&c.canRecommend&&getRows().length>=60&&(!ui.health?.games?.[ui.game]?.latestIssue||ui.health.games[ui.game].latestIssue<=c.baseIssue))return '<p>等待本期公开锁定。<a href="./five.html?game='+ui.game+'">查看五层试算与形态依据 ›</a></p>';
+ if(!c.record&&c.canRecommend&&getRows().length>=60&&(!ui.health?.games?.[ui.game]?.latestIssue||ui.health.games[ui.game].latestIssue<=c.baseIssue))return '<p>等待本期公开锁定。<a href="./five.html?game='+ui.game+'">查看五层试算、分散检查和逐期回测 ›</a></p>';
  return c.canRecommend&&(!ui.health?.games?.[ui.game]?.latestIssue||ui.health.games[ui.game].latestIssue<=c.baseIssue)?jointCard(c.record,getRows(),c.record?stageFlow(c.record,{rows:getRows()}):''):'<p>请同步最新开奖，核对目标期后显示本期记录。</p><a href="'+path+'">查看往期选号过程</a>';
 }
 function renderAll(){const nav48=el('nav48');if(nav48)nav48.href='./five.html?game='+ui.game;const nav47=el('combo47Nav');if(nav47)nav47.href='./combo47.html?game='+ui.game;for(const id of ['signalsNav','signalsTrend'])el(id).href='./signals.html?game='+ui.game;ensureCandidates();for(const n of document.querySelectorAll('[data-joint-panel]'))n.innerHTML=researchCardsHTML();const rows=getRows(),r=gameRule(),meta=ui.state.meta.provenance?.[ui.game]||{},records=ui.state.records.filter(x=>x.game===ui.game);el('topCount').textContent=rows.length+' 期';el('latestIssue').textContent=rows[0]?`最近已开奖 ${rows[0].issue}`:'未同步开奖';el('metricCount').textContent=rows.length.toLocaleString('zh-CN');el('metricIssue').textContent=rows[0]?.issue||'—';el('metricDate').textContent=rows[0]?.date||'等待数据';el('metricQuality').textContent=rows.length?(rows[0].verification==='cross-checked'?'已交叉核验':'单源/待核验'):'暂无数据';el('metricQualityExplain').textContent=(rows.filter(x=>x.verification==='cross-checked').length)+'期标记双源核验';el('metricRecords').textContent=records.length;
@@ -131,7 +131,7 @@ function renderAll(){const nav48=el('nav48');if(nav48)nav48.href='./five.html?ga
  renderIssueBanner();el('homeCandidateList').innerHTML=researchCardsHTML();el('freshnessStatus').textContent=rows.length&&meta.stale?'⚠ 最近记录可能滞后，请到数据中心核验官方开奖':rows.length?'依据已收录真实数据生成':'请先同步历史开奖记录';
  const done=records.map(rec=>({rec,draw:nextDraw(ui.state.draws[rec.game],rec.baseIssue)}));const matched=done.filter(x=>x.draw).length;el('homeResearch').innerHTML=`<p><strong>下一目标：${E(fmtTarget(currentIssue()))}</strong>。以下本机锁定与 GitHub 公开提前研究档案彼此独立。</p><p><strong>${records.length}</strong> 份本机研究快照，<strong>${matched}</strong> 份已可核对下一期开奖。</p><p class="sub">本机时间锁定不可作第三方防篡改证明；历史模拟战绩不会混进实盘成绩。</p>`;
  el('boardMainLabel').textContent=r.mainName+'（选'+r.mainCount+'个）';el('boardExtraLabel').textContent=r.extraName+'（选'+r.extraCount+'个）';el('storeLabel').textContent=storageName();el('storageNotice').textContent=`当前持久化方式：${storageName()}。请定期导出完整备份。更新网页前先备份；清除 Safari 网站数据可能丢失本机研究档案。`;
- renderPublicLog();el('syncSummary').textContent=ui.state.meta.status||'尚未同步';el('versionInfo').textContent=`界面 V18.48 / 新锁定策略 V18.48 / 基础数据模块 ${VERSION} / ${storageName()}；前端同步为打开网页后尝试。`;renderPage();}
+ renderPublicLog();el('syncSummary').textContent=ui.state.meta.status||'尚未同步';el('versionInfo').textContent=`界面 V18.49 / 新锁定策略 V18.49 / 基础数据模块 ${VERSION} / ${storageName()}；前端同步为打开网页后尝试。`;renderPage();}
 function renderPatternStats(){
  const rows=getRows();if(!el('patternStats'))return;
  if(rows.length<31){el('patternStats').textContent='至少需要31期才能比较重号和连号';return}
@@ -309,6 +309,6 @@ async function init(){
   try{renderAll()}catch(renderError){console.error('启动备用界面也失败',renderError)}
   notify('页面初始化异常，请尝试“同步”；原有 GitHub 开奖文件未删除。'+e.message,true);
  }
- if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js?v=18.0').catch(()=>{});
+ if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js?v=18.49').catch(()=>{});
 }
 init();

@@ -126,7 +126,7 @@ export function jointCard(rec,rows=[],flow=''){
  const j=rec.joint,stages=j.stages,ssq=rec.game==='ssq',actual=rec.actual;
  const header='<p>'+esc(ssq?'双色球':'大乐透')+' · '+esc(rec.actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate))+' 期 · '+esc(rec.targetDate)+' · 基准 '+esc(rec.baseIssue)+' · 版本 '+esc(rec.revision||1)+'</p>';
  if(j.lead){
-   const tag=j.five?'V18.48':j.review.choices?'V18.44':'V18.43';
+   const tag=j.five?'V'+esc(j.five.v):j.review.choices?'V18.44':'V18.43';
    const identity=String(rec.id).startsWith('历史模拟')?'历史模拟':'记录 '+esc(rec.id||'');
    return leadCard(rec,rows,header+'<small>'+tag+' · '+identity+'</small>',flow);
  }

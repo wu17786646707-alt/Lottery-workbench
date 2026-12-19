@@ -1,5 +1,8 @@
+import {summary49,panels49,report49} from './view49.js'
+import {metrics49} from './metrics49.js'
+import {RULE49,profile49} from './spread49.js'
 import {issueContext,tentativeIssue} from './issue-context.js'
-import {decide48,prior48,RULE48} from './five48.js'
+import {decide49,prior48} from './five48.js'
 import {ticketBlock48,analysis48,verify48,game48,moves48} from './view48.js'
 import {score47,esc47,ticket47,nums47,consecutive47} from './combo47.js?v=18.48'
 const $=id=>document.getElementById(id)
@@ -19,10 +22,10 @@ function compute(i){
  const lock=log.records.find(r=>r.game===g&&r.baseIssue===base.issue&&r.targetDate===(d?.date||ctx.targetDate)&&r.joint)
  if(!consecutive47(rows.slice(Math.max(0,i-1),i+60).reverse(),g))throw Error('期次不连续，停止复算。')
  if(lock&&d&&lock.actual&&ticket47(lock.actual)!==ticket47(d))throw Error('锁定记录与开奖不符。')
- const official=lock?.joint?.rule===RULE48
+ const official=lock?.joint?.rule===RULE49
  let run
  if(official)run=verify48(lock,past)
- else run=decide48(past,g,{previous:prior48(log.records,g,base)})
+ else run=decide49(past,g,{previous:prior48(log.records,g,base)})
  if(!run)throw Error('形态依据与原始存档未能核对，已停止重算。')
  const j=official?lock.joint:run.joint
  const entry={j,id,d,lock,official,base}
@@ -38,14 +41,16 @@ function render(i){
  result.innerHTML=''
  try{
   const {j,id,d,lock,official,base}=compute(i),f=j.five
-  const label=official?'V18.48 公开锁定':d?'历史模拟 · 不计入战绩':'新版试算 · 尚未按本版锁定'
+  const label=official?'V18.49 公开锁定':d?'历史模拟 · 不计入战绩':'新版试算 · 尚未按本版锁定'
   const title=game48(g)+' · '+(d?'':'预计 ')+esc47(id||'期次待核')+' 期'
   $('status48').textContent='依据 '+base.issue+' 期　目标 '+(d?.date||ctx.targetDate)+(snapshot?'　离线快照':'')
-  const locked=lock&&!official?'<aside class="f48note">保留升级前公开记录<br><b>'+ticket47(lock.joint.stages[2])+'</b><br>重算变化　'+moves48(lock.joint.stages[2].main,j.stages[2].main)+'。两版单独比较。</aside>':''
-  const actual=d?'<p>实际　'+ticket47(d)+'</p><small>绿色为命中。主复式旧算法 '+score47(f.old[2],d).join('+')+'，本版 '+score47(j.stages[2],d).join('+')+'。</small>':''
+  const locked=lock&&!official?'<aside class="f48note">保留升级前公开记录 · 主复式<br><b>'+ticket47(lock.joint.stages[2])+'</b><br>重算变化　'+moves48(lock.joint.stages[2].main,j.stages[2].main)+'。下列号码为本版单独试算，原单式仍按旧记录核对。</aside>':''
+  const actual=d?'<p>实际　'+ticket47(d)+'</p><small>绿色为命中。主复式原始规则 '+score47(f.old[2],d).join('+')+'，本版 '+score47(j.stages[2],d).join('+')+'。</small>':''
   const stamp=official?'<small>记录 '+esc47(lock.id)+' · '+esc47(lock.createdAt?.slice(0,16))+' UTC</small>':''
   result.innerHTML='<section data-ready48><span class="f48badge'+(official?'':' f48warn')+'">'+label+'</span><h2>'+title+'</h2>'+stamp+actual+locked+
-   ticketBlock48(j,d,g)+'<small>主复式 '+(g==='ssq'?'56':'63')+' 注，另有 3 注独立单式。蓝球或后区沿用原排序，五项分布用于主区。</small></section>'+analysis48(j,g,d)
+   ticketBlock48(j,d,g)+summary49(j,g,d)+'<p><small>主复式 '+(g==='ssq'?'56':'63')+' 注，另有 3 注单式。主区考察五项形态，副区按完整结果去重。</small></p>'+
+   '<nav class="jump49" aria-label="五项检查">'+[['outer','大底对照'],['rear','副区配对'],['team','三人重合'],['gaps','形态缺口'],['follow','历史相似期']].map(([id,label])=>'<a href="#'+id+'49">'+label+'</a>').join('')+'<a href="#roll48">逐期回测</a></nav></section>'+
+   panels49(j,g,rows.slice(i),d)+analysis48(j,g,d)
  }catch(e){$('status48').textContent=e.message}
 }
 async function rolling(v){
@@ -56,14 +61,17 @@ async function rolling(v){
   try{
    const {id,j,d,official}=compute(i),c=j.stages,old=j.five.old
    const h=q=>score47(q,d).join('+'),x=score47(old[2],d)[0],y=score47(c[2],d)[0]
-   const cells=[h(c[0]),h(c[1]),h(old[2]),h(c[2]),...j.review.panel.map(t=>h(t[3]))]
+   const arm=j.five.spread.arms,singles=j.review.panel.map(t=>t[3])
+   const profile=profile49(c[2],singles,g)
+   const cells=[h(c[0]),h(c[1]),h(old[2]),h(c[2]),...singles.map(h),
+    ...[arm.pure,arm.band,arm.mixed].map(pool=>pool.filter(x=>d.main.includes(x)).length),profile.pairs,profile.shared.length]
    count++;locks+=+official;a+=x;b+=y;win+=+(y>x);loss+=+(y<x)
    html+='<tr><td><button data-draw48="'+i+'">'+esc47(id)+(official?' ●':'')+'</button></td>'+cells.map((val,k)=>'<td'+(k===3?' class="f48actual"':'')+'>'+val+'</td>').join('')+'</tr>'
-  }catch(e){html+='<tr><td>'+esc47(rows[i-1].issue)+'</td><td colspan="7">'+esc47(e.message)+'</td></tr>'}
+  }catch(e){html+='<tr><td>'+esc47(rows[i-1].issue)+'</td><td colspan="12">'+esc47(e.message)+'</td></tr>'}
   if(i%2===0)await new Promise(r=>setTimeout(r,0))
  }
  if(v!==version)return
- $('roll48').innerHTML='<h2>近 30 期 · 逐期核对</h2><p>有效 '+count+' 期，主复式主号命中合计 '+a+' → '+b+'。改善 '+win+' 期，下降 '+loss+' 期，持平 '+(count-win-loss)+' 期。</p><small>● 为本版公开锁定，共 '+locks+' 期。其余均为模拟，跨期比较仅采用当时已有的上期公开方案。点期号查看该期五层取舍。左右滑动看三注单式。</small><div class="f48scroll"><table><thead><tr><th>目标期</th><th>大底</th><th>精选</th><th>旧复式</th><th>新复式</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody>'+html+'</tbody></table></div>'
+ $('roll48').innerHTML='<h2>近 30 期 · 逐期核对</h2><p>有效 '+count+' 期，主复式主号命中合计 '+a+' → '+b+'。改善 '+win+' 期，下降 '+loss+' 期，持平 '+(count-win-loss)+' 期。</p><small>● 为本版公开锁定，共 '+locks+' 期。其余均为模拟，跨期比较仅采用当时已有的上期公开方案。点期号查看该期五层取舍。左右滑动看三注单式和同分大底主号命中。原始复式为五层优化前的规则，V18.48 与本版主复式相同。</small><div class="f48scroll"><table><thead><tr><th>目标期</th><th>大底</th><th>精选</th><th>原始复式</th><th>本版复式</th><th>A</th><th>B</th><th>C</th><th>排名</th><th>三区</th><th>低频</th><th>副区种数</th><th>三人重合</th></tr></thead><tbody>'+html+'</tbody></table></div>'
 }
 function select(gm,base){
  g=gm;version++;rows=history[g].slice().sort((a,b)=>b.issue.localeCompare(a.issue))
@@ -73,9 +81,7 @@ function select(gm,base){
  const jump=base?rows.findIndex(r=>r.issue===base):0
  if(jump<0||jump>rows.length-60){idx=null;$('status48').textContent='所选基准不在可复算范围内。';$('result48').innerHTML=''}
  else render(jump)
- const s=g==='ssq'
- $('full48').innerHTML='<h2>发布前全历史回测</h2><p>从第 61 期起逐期重算，比较同一目标期的原算法和 V18.48。跨期参考上次模拟的结果，不使用未来开奖。</p><div class="f48scroll"><table><thead><tr><th>指标</th><th>原版</th><th>本版</th></tr></thead><tbody>'+
- (s?[['主区整组重复',165,52],['主区平均命中','1.4787','1.4813'],['主区命中至少 4 个',84,78],['整套头奖命中',0,0]]:[['主区整组重复',164,42],['主区平均命中','1.0127','1.0152'],['主区命中至少 4 个',12,9],['整套头奖命中',0,0]]).map(z=>'<tr><td>'+z.join('</td><td>')+'</td></tr>').join('')+'</tbody></table></div><p>截至 '+(s?'2026145 期，共 3,482':'2026144 期，共 2,902')+' 期。整组重复从第二次模拟起算。两版均未显示稳定的头奖预测优势。</p><small>复用历史进行设计和评估，结果为探索性回测。去重覆盖比较以同一期、同一注数为准。</small>'
+ $('full48').innerHTML=report49(metrics49[g],g)
  rolling(version)
 }
 async function start(){

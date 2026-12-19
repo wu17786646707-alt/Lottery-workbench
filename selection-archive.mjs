@@ -1,4 +1,5 @@
-import {RULE48 as JOINT} from './five48.js';
+import {RULE49 as JOINT} from './spread49.js';
+
 import {replayStages} from './replay-stages.js';
 import {processPolicy} from './selection-engine.js';
 import {drawDeadline} from './issue-context.js';

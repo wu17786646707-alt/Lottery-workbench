@@ -1,4 +1,5 @@
-import {decide48,RULE48 as JOINT} from './five48.js';
+import {RULE49 as JOINT} from './spread49.js';
+import {decide49} from './five48.js';
 
 import {panelPlans} from './unified-rule.js';
 import {legacyPlan,hits,modes,processPolicy} from './selection-engine.js';
@@ -8,7 +9,7 @@ export function replayStages(rows,game){
     const training=rows.slice(i+1,i+301);
     if(training.some(d=>d.date>=actual.date))throw Error('历史期次顺序异常');
     const byMode={},audit={};
-    const run=decide48(training,game);
+    const run=decide49(training,game);
     const normal=run.plans;
     const noGold=panelPlans(training,game,{useGold:false}).plans;
     const noOuter=panelPlans(training,game,{outer:false}).plans;

@@ -1,4 +1,5 @@
 // V18.48. No look-ahead: rows[0] is the last known draw. A submitted lock always wins over a preview.
+import {RULE49,apply49,validate49} from './spread49.js'
 import {panelPlans,modes} from './unified-rule.js'
 import {jointPlan} from './joint-rule.js'
 import {scan,combinations47,consecutive47,key47,expand47,label47,valid47} from './combo47.js?v=18.48'
@@ -151,7 +152,7 @@ function singles48(prepared,g,dims,signal){
 }
 export function ensure48(j,g){
  const k=g==='ssq'?6:5,panel=j.review.panel
- check(j.rule===RULE48&&j.lead==='analyst'&&panel.length===3&&JSON.stringify(panel[0])===JSON.stringify(j.stages),'主研究员与正式号码冲突')
+ check((j.rule===RULE48||j.rule===RULE49)&&j.lead==='analyst'&&panel.length===3&&JSON.stringify(panel[0])===JSON.stringify(j.stages),'主研究员与正式号码冲突')
  const keys=expand47(j.stages[2],g).keys
  const rear=new Set()
  for(const [i,c]of panel.entries()){
@@ -166,11 +167,12 @@ export function ensure48(j,g){
    }
    if(l)check(!diff(gold,t.main).length,'保护号丢失')
   }
-  check(diff(c[3].main,c[2].main).length<=1&&!diff(c[3].extra,c[2].extra).length,'单式越界')
+  check(diff(c[3].main,c[2].main).length<=1&&((!i&&j.rule===RULE49)||!diff(c[3].extra,c[2].extra).length),'单式越界')
   const key=key47(c[3]);check(!keys.has(key),'存在整注重复');keys.add(key)
   rear.add(String(c[3].extra))
  }
  check(rear.size===3&&keys.size===(g==='ssq'?59:66),'号码覆盖异常')
+ if(j.rule===RULE49)validate49(j,g)
  return keys.size
 }
 export function prior48(records,g,row){
@@ -179,7 +181,9 @@ export function prior48(records,g,row){
  if(!valid47(t,g,g==='ssq'?8:7,g==='ssq'?2:3))return null
  return {issue:row.issue,source:'lock',id:rec.id,main:sort(t.main)}
 }
-export function decide48(rows,g,{book,variants=false,previous=null}={}){
+export function decide48(rows,g,options){return runPolicy(rows,g,options,false)}
+export function decide49(rows,g,options){return runPolicy(rows,g,options,true)}
+function runPolicy(rows,g,{book,variants=false,previous=null}={},current){
  if(previous)check(previous.issue===rows[0]?.issue&&Array.isArray(previous.main),'跨期基准不符')
  check(['ssq','dlt'].includes(g)&&rows.length>=30&&consecutive47(rows.slice(0,60).reverse(),g),'最近开奖缺期、乱序或格式异常')
  const stats=book||distribution48(rows,g)
@@ -202,10 +206,12 @@ export function decide48(rows,g,{book,variants=false,previous=null}={}){
  p.stages[1]={...p.stages[1],main:result.sub.pick}
  p.stages[2]={...p.stages[2],main:result.main.pick}
  const notes=singles48(prepared,g,stats.dims,signal)
+ const spread=current?apply49(prepared,g,stats.dims,signal,notes):null
  const joint=jointPlan(rows,g,{prepared})
  joint.rule=RULE48
  joint.five={v:'18.48',basis:stats.issue,n:stats.n,dims:slim(stats.dims),signal,result,notes,
   old:old.stages,priorSingles:old.review.panel.map(c=>c[3]),oldPools:old.review.panel.map(c=>c[2].main)}
+ if(current){joint.rule=RULE49;joint.five.v="18.49";joint.five.spread=spread}
  ensure48(joint,g)
  return {joint,plans:prepared.plans,trial,baseline:old}
 }

@@ -1,9 +1,9 @@
-import {researcherPlan} from './selection-engine.js?v=18.48';
+import {researcherPlan} from './selection-engine.js?v=18.49';
 /** V17 shape-first, one-compound-at-a-time research view. */
 import {pickV15,makeCompoundV15,MODE_LABELS} from './multiwindow.js?v=18.0';
 import {shapePlan,softKill,exclusionRisk,featuresOf,extraShape,SHAPE_POLICY} from './shape-engine.js?v=18.0';
 import {GAMES,pad,escapeHTML as esc,hash} from './core.js?v=18.0';
-import {selectCompound,COMPOUND_TYPES} from './decision-engine.js?v=18.48';
+import {selectCompound,COMPOUND_TYPES} from './decision-engine.js?v=18.49';
 import {issueContext,fmtTarget,fmtBase,statusText} from './issue-context.js?v=18.0';
 const el=id=>document.getElementById(id);
 const modes=['analyst','veteran','trend'];

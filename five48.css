@@ -46,3 +46,19 @@ body.lab48{margin:0;background:#eff3f0;font:15px/1.6 -apple-system,BlinkMacSyste
 .lab48 a{color:#0d7058}
 .lab48 header a{color:#c9eadd}
 @media(max-width:355px){.lab48 section{padding:13px 10px}.lab48 .f48ball{height:26px;font-size:13px}.lab48 select{font-size:14px}.lab48 .control48 button{padding:3px 8px}}
+.lab48 .sum49{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:13px 0 8px}
+.lab48 .sum49>div{padding:10px 3px;border-radius:10px;background:#edf6f0;text-align:center}
+.lab48 .sum49 b{display:block;color:#154a3b;font-size:clamp(14px,4vw,18px)}
+.lab48 .sum49 small{font-size:clamp(11px,3.05vw,13px);letter-spacing:-.03em}
+.lab48 .kicker49{color:#24735e;letter-spacing:.13em;font-size:12px;font-weight:650;margin-bottom:4px}
+.lab48 .meter49{display:grid;grid-template-columns:26px 1fr 54px;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+.lab48 .meter49 span{background:#ebf0ee;border-radius:6px;overflow:hidden}
+.lab48 .meter49 i{display:block;background:#287f67;height:9px;border-radius:6px}
+.lab48 .meter49 strong{text-align:right;font-weight:550}
+.lab48 .jump49{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 0}
+.lab48 .jump49 a{font-size:14px;padding:8px 10px;border-radius:9px;text-decoration:none;background:#e6f1ec}
+.lab48 .alert49{background:#fff5df;border-radius:10px;padding:11px;font-size:14px;color:#714915}
+.lab48 h3{font-size:16px;line-height:1.4;margin:14px 0 8px}
+.lab48 .f48scroll th:first-child{position:sticky;left:0;background:#f0f5f3}
+.lab48 section{scroll-margin-top:12px}
+.lab48 .f48scroll{overscroll-behavior-inline:contain}

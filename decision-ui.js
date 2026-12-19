@@ -1,11 +1,11 @@
-import {researcherPlan} from './selection-engine.js?v=18.48';
+import {researcherPlan} from './selection-engine.js?v=18.49';
 /** V18 next-draw decision screen: one explicit target, 30/120/300 fact evidence,
  * analyst-generated tickets, single-budget compound choice and no post hoc editing.
  */
 import {pickV15,makeCompoundV15,MODE_LABELS} from './multiwindow.js?v=18.0';
 import {GAMES,pad,escapeHTML as escape,hash} from './core.js?v=18.0';
 import {issueContext,fmtBase,fmtTarget,statusText} from './issue-context.js?v=18.0';
-import {ballFacts,rolling30,selectCompound,COMPOUND_TYPES} from './decision-engine.js?v=18.48';
+import {ballFacts,rolling30,selectCompound,COMPOUND_TYPES} from './decision-engine.js?v=18.49';
 const $=id=>document.getElementById(id);
 const fmt=arr=>(arr||[]).map(pad).join(' ');
 const balls=(main,extra)=>`<div class="balls">${main.map(n=>`<span class="ball">${pad(n)}</span>`).join('')}${extra.map(n=>`<span class="ball extra">${pad(n)}</span>`).join('')}</div>`;

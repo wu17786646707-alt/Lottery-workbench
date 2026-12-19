@@ -22,7 +22,9 @@ for(const game of ['ssq','dlt']){
     assert.deepEqual(plan.single[part],plan.stages[2][part]);
     assert.deepEqual(plan.compound[part],plan.stages[1][part]);
     assert.ok(plan.single[part].every(n=>plan.stages[0][part].includes(n)));
-    assert.ok(plan.single[part].filter(n=>!plan.compound[part].includes(n)).length<=(part==='main'?1:0));
+    const outside=plan.single[part].filter(n=>!plan.compound[part].includes(n));
+    if(mode==='analyst'&&part==='extra')assert.equal(outside.length,1);
+    else assert.ok(outside.length<=(part==='main'?1:0));
     if(mode==='analyst'&&part==='main')assert.equal(plan.single.main.filter(n=>!plan.compound.main.includes(n)).length,1);
     assert.ok(plan.compound[part].every(n=>plan.stages[0][part].includes(n)));
    }

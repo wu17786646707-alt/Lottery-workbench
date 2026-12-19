@@ -1,3 +1,4 @@
+import {RULE49} from './spread49.js';
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import fs from 'node:fs'
@@ -101,7 +102,7 @@ test('V18.47 pending locks are byte-stable, new lock is deterministic and settle
   run(now,dir);assert.equal(fs.readFileSync(out,'utf8'),after)
   for(const rec of fresh){
    const g=rec.game
-   assert.equal(rec.policy,RULE48)
+   assert.equal(rec.policy,RULE49)
    assert.ok(verify48(rec,history[g]))
    assert.equal(rec.combo47.changes.length,0)
    for(const [i,mode] of ['analyst','veteran','trend'].entries()){

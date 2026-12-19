@@ -1,6 +1,6 @@
 {
   "schema": "lottery-static-v12",
-  "generatedAt": "2026-12-19T07:51:29.366651+00:00",
+  "generatedAt": "2026-12-19T16:38:57.139667+00:00",
   "ssq": [
     {
       "issue": "2026145",
@@ -67346,6 +67346,26 @@
     }
   ],
   "dlt": [
+    {
+      "issue": "2026145",
+      "date": "2026-12-19",
+      "main": [
+        13,
+        16,
+        17,
+        25,
+        29
+      ],
+      "extra": [
+        1,
+        10
+      ],
+      "verification": "cross-checked",
+      "sources": [
+        "江苏体彩 https://api.js-lottery.com/cms/post-148434.html",
+        "上海体彩 第26145期开奖公告 https://www.shsportslottery.com/dlt/kjgg.html"
+      ]
+    },
     {
       "issue": "2026144",
       "date": "2026-12-16",

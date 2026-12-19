@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {RULE49 as JOINT} from './spread49.js';
 /**
  * Public, deterministic A/B/C research log. This does not upload private iPhone records.
  * Runs in GitHub Actions BEFORE the target drawing, and commits predictions to Git history.
@@ -7,7 +8,7 @@
 import fs from 'node:fs';
 import {make47} from './combo47.js';
 import {stageHits} from './joint-rule.js';
-import {decide48,ensure48,prior48,RULE48 as JOINT} from './five48.js';
+import {decide49,ensure48,prior48} from './five48.js';
 import {acceptedFactor} from './joint-config.js';
 import {drawDeadline} from './issue-context.js';
 import {modes, stagedResearch, processPolicy} from './selection-engine.js';
@@ -118,7 +119,7 @@ export function run(now=new Date(),root='.'){
   if(priorRecord?.revisionKey===revisionKey){
    diagnostics[game].readiness='已采用当前策略和最新历史';continue;
   }
-  const decision=decide48(rows,game,{previous:prior48(records,game,rows[0])});
+  const decision=decide49(rows,game,{previous:prior48(records,game,rows[0])});
   ensure48(decision.joint,game);
   const plans=Object.fromEntries(modes.map(mode=>[mode,stagedResearch(rows,game,mode,decision)]));
   const picks=MODES.map(mode=>{
@@ -131,7 +132,7 @@ export function run(now=new Date(),root='.'){
   });
   const rec={joint:decision.joint,revisionKey,revision:(priorRecord?.revision??(priorRecord?1:0))+1,columnSourceByMode:Object.fromEntries(modes.map(m=>[m,plans[m].source])),goldByMode:Object.fromEntries(modes.map(m=>[m,plans[m].gold])),stagesByMode:Object.fromEntries(modes.map(m=>[m,plans[m].stages])),primaryCompoundMode:'analyst',compoundDecision:'A 提供主复式及单式，B、C 各提供一组单式。',id:hash(`${game}|${target}|${rows[0].issue}|${revisionKey}`),game,targetDate:target,baseIssue:rows[0].issue,
    createdAt:now.toISOString(),policy:processPolicy,window:rows.length,
-   origin:"GitHub Actions public automation; not the user's private device records",status:'pending',picks,compoundPicks,featureSnapshot:{previousIssue:rows[0].issue,patternHistory:historicPatterns(rows,game,60),method:'按近30期各区低频排除1号。频次、升降、图形建立大底，按五项分布调整A的精选与复式，条件转移经历史逐期检验才进入目标。三注单式各自从15码分支并与主复式去重。',policy:processPolicy}};
+   origin:"GitHub Actions public automation; not the user's private device records",status:'pending',picks,compoundPicks,featureSnapshot:{previousIssue:rows[0].issue,patternHistory:historicPatterns(rows,game,60),method:'按近30期各区低频排除1号。频次、升降、图形建立大底，按五项分布调整A的精选与复式，条件转移经历史逐期检验才进入目标。三种大底各自进入精选，单式主号不三人共用，副区避开复式和其他单式。',policy:processPolicy}};
   for(const [i,mode] of modes.entries()){
     const expected=rec.joint.review.panel[i];
     const stored=[plans[mode].source,...plans[mode].stages];

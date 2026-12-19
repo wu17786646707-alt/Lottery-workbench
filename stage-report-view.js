@@ -2,8 +2,8 @@ import {jointCard} from './joint-view.js';
 const modes=['analyst','veteran','trend'],names=['A 数据','B 经验','C 走势'];
 const fmt=a=>a.map(n=>String(n).padStart(2,'0')).join(' ')||'—';
 const ticket=p=>fmt(p.main)+' ＋ '+fmt(p.extra);
-export const ruleText='V18.48 先按低频排除，再结合 30 期频次、两段 10 期变化和图形。A 按五项形态优化 15 码及主复式。三人各从自己的精选池选一注，与主复式整注去重。此页固定使用前 300 期，独立试算每一期，未提供上期推荐，不作跨期分散。全历史、跨期回放见五层选号。';
-export const goldText='调整前的15码池各区第一名须同时满足频次排名前10、短期次数增长、区内领先第二名至少0.04分。通常取最多两区；三区第一都在频次前6且近10期次数比前10期至少多2次时才取三胆。无符合者空胆。金胆先进入复式及单式，复式按全部组合计注。';
+export const ruleText='V18.49 先按低频排除，再结合 30 期频次、两段 10 期变化和图形。A 按五项形态优化 15 码及主复式。B 均衡三区，C 保留两席低频到精选。三人主号不共同锚定，副区避开复式。此页固定使用前 300 期，独立试算每一期，未提供上期推荐，不作跨期分散。全历史、跨期回放见五层选号。';
+export const goldText='调整前的15码池各区第一名须同时满足频次排名前10、短期次数增长、区内领先第二名至少0.04分。通常取最多两区；三区第一都在频次前6且近10期次数比前10期至少多2次时才取三胆。无符合者空胆。仅 A 保留金胆进入复式及单式，复式按全部组合计注。';
 function row(d,m,j){
   const a=d.audit[m],ps=[a.outer,...d.byMode[m]],gold=a.gold.filter(n=>d.main.includes(n));
   return '<tr><th>'+names[j]+'</th>'+ps.map(p=>'<td>'+p.hits.join('＋')+'</td>').join('')+'<td>'+gold.length+'/'+a.gold.length+'</td></tr>';

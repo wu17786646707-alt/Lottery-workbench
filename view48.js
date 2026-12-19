@@ -1,4 +1,5 @@
-import {decide48,ensure48,coverage48,RULE48} from './five48.js'
+import {RULE49} from './spread49.js';
+import {decide49,decide48,ensure48,coverage48,RULE48} from './five48.js'
 import {shapeLabels,binLabel,fair48,total,encode} from './dist48.js'
 import {nums47 as nums,pad47 as pad,esc47 as esc,ticket47 as ticket,score47 as hits} from './combo47.js?v=18.48'
 export const game48=g=>g==='ssq'?'双色球':'大乐透'
@@ -19,17 +20,17 @@ export function notice48(rec){
   return '<aside class="f48note">此期沿用升级前的锁定记录。<a href="'+link(g,rec.baseIssue)+'">查看五层重算及换号原因 ›</a></aside>'
  }
  const t=rec.joint.stages[2],r=f.result.repeat
- return '<aside class="f48note"><strong>V18.48 · 五层选号</strong>'+
+ return '<aside class="f48note"><strong>V'+esc(f.v)+' · 五层选号</strong>'+
  '<p>同基准旧版 → 本版　'+moves48(f.old[2].main,t.main)+'</p>'+
  (r.previous?'<p>上期方案保留 '+repeat(t.main,r.previous.main)+' / '+t.main.length+' 个主号。'+(r.changed?'已采用接近的替代组合。':'')+'</p>':'')+
  '<p>条件转移启用 '+f.dims.filter(d=>d.active).length+' / 5 项，强且增强组合 '+f.signal.groups.length+' 组。单式从各自的 15 码分支，与主复式去重，共 '+(g==='ssq'?59:66)+' 种不同整注。</p>'+
- '<a href="'+link(g,rec.baseIssue)+'">核对形态、组合与逐期回测 ›</a></aside>'
+ '<a href="'+link(g,rec.baseIssue)+'">大底对照、后区配对、形态缺口与相似期 ›</a></aside>'
 }
 export function verify48(rec,rows){
  const g=rec.game,base=rows.filter(r=>r.issue<=rec.baseIssue).sort((x,y)=>y.issue.localeCompare(x.issue))
- if(rec.joint?.rule!==RULE48||base[0]?.issue!==rec.baseIssue)return null
+ if(![RULE48,RULE49].includes(rec.joint?.rule)||base[0]?.issue!==rec.baseIssue)return null
  const previous=rec.joint.five.result.repeat.previous
- const run=decide48(base,g,{previous})
+ const run=(rec.joint.rule===RULE49?decide49:decide48)(base,g,{previous})
  if(JSON.stringify(run.joint)!==JSON.stringify(rec.joint))return null
  if(rec.picks)for(const [mode,p] of Object.entries(run.plans)){
   const same=(a,b)=>a&&String(a.main)===String(b.main)&&String(a.extra)===String(b.extra)
@@ -49,9 +50,17 @@ export function reason48(j,i,part,n,verified){
  if(!f)return body
  const rank=ranking.indexOf(f)+1
  body+='<p>近 30 期 '+f.thirty+' 次，近 10 期 '+f.ten+' 次，前 10 期 '+(f.ten-f.change)+' 次。连续遗漏 '+(f.miss===j.gapDepth?'至少 ':'')+f.miss+' 期。</p><p>频次第 '+f.frequencyRank+'，升降第 '+f.trendRank+'，短期图形加 '+f.shapeUnits+' 个名次。排除后第 '+rank+'，综合分 '+f.score.toFixed(4)+'。</p>'
+ if(s.spread&&part==='extra'){
+  const e=s.spread.extra[i]
+  return body+'<p>先登记主复式的全部副区结果，再依次为三注单式选不同配对。兼顾奇偶与重复使用，A 从前四名选，B、C 可从个人前六名补至精选。</p><p>副区原单式 '+nums(e.before)+'，本版 '+nums(e.extra)+'。'+(e.added.length?'精选补入 '+nums(e.added)+'，移出 '+nums(e.removed)+'。':'精选未调整。')+'</p>'
+ }
  if(part==='extra')return body+'<p>副区依次取前 6、前 4，再按排名缩小。A、B、C 的单式副区错开，需要补位时从本人前四名中选择，并同步个人小池。</p>'
  const paths=j.review.paths.main[n]||[]
  body+='<p>长周期图形 '+paths.length+' 类。'+(p.gold.includes(n)?'该号来自原精选池区内领先组，作为保护号保留。':'')+'</p>'
+ if(s.spread&&i){
+  const info=s.spread.roles[i]
+  body+='<p>'+(i===1?'B 按三个分区轮流取号，配额 '+info.count.join('∶')+'。':'C 在大底与精选观察低频号 '+nums(info.reserve)+'，单式不强制保留。')+(info.ranked.includes(n)!==q[0].main.includes(n)?(q[0].main.includes(n)?'本规则补入该号。':'本规则将该号让出。'):'')+'</p>'
+ }
  if(!q[0].main.includes(n))return body+'<p>超过大底 23 个名额。</p>'
  const {sub,main,repeat:r}=s.result
  const gap=v=>v!=null?'含该号的最佳已评候选落后 '+v.toFixed(5)+' 分。':''
@@ -60,8 +69,8 @@ export function reason48(j,i,part,n,verified){
   body+='<p>精选　'+(inside(1)?s.old[1].main.includes(n)?'保留在原精选内。':'按五项期望及排序换入。':'未进 15 码。'+gap(sub.margin[n]))+'</p>'
   if(inside(1))body+='<p>主复式　'+(inside(2)?s.old[2].main.includes(n)?'保留在主复式。':'优化后补入。':'未进主复式。'+gap(main.margin[n]))+
    '五项分布偏差 '+pct(s.result.oldTerms[0])+' → '+pct(s.result.newTerms[0])+'。'+(r.changed?'本次触发跨期分散。':'')+'</p>'
- }else body+='<p>本人前两轮按综合分、三区和奇偶逐步筛选，保护号优先。第三层为个人小池，只供单式参考。</p>'
- if(inside(1))body+='<p>单式　'+(inside(3)?t.outside.includes(n)?'从 15 码补入，避开整注重复。':'入选最优可用单式。':'未入选。'+(gap(t.margin[n])||'受保护号、整注去重或至多补入一号限制。'))+'共比较 '+t.eligible+' 个可用方案。权重依次为形态、单号、长周期、未覆盖号，分别占 '+t.weights.map(pct).join(' / ')+'。</p>'
+ }else body+='<p>本人前两轮按综合分、三区和奇偶逐步筛选，'+(s.spread?'不强制继承 A 的保护号。':'保护号优先。')+'第三层为个人小池，只供单式参考。</p>'
+ if(inside(1))body+='<p>单式　'+(inside(3)?t.outside.includes(n)?'从 15 码补入，避开整注重复。':'入选最优可用单式。':'未入选。'+(gap(t.margin[n])||(s.spread&&i?'受单式重合上限和个人小池限制。':'受保护号、整注去重或至多补入一号限制。')))+'共比较 '+t.eligible+' 个可用方案。权重依次为形态、单号、长周期、未覆盖号'+(t.weights.length===5?'、未覆盖形态':'')+'，分别占 '+t.weights.map(pct).join(' / ')+'。</p>'
  return body+'<small>复算与归档一致。分差仅表示规则内的取舍，不能换算为中奖概率。</small>'
 }
 export function ticketBlock48(j,d,g){
@@ -90,7 +99,7 @@ export function analysis48(j,g,d){
  const detail=j.review.panel.map((chain,i)=>fold('ABC'[i]+' · '+(i?'个人小池':'主复式')+'与独立单式',
   chain.map((u,k)=>'<p>'+['大底','精选',i?'小池':'主复式','单式'][k]+(d?' · '+hits(u,d).join('+'):'')+'<br><b>'+ticket(u)+'</b></p>'+
    (d?'<small>本步漏掉　'+['main','extra'].map(part=>nums(d[part].filter(v=>(!k||chain[k===3?1:k-1][part].includes(v))&&!u[part].includes(v)))).join(' ＋ ')+'</small>':'')).join('')+
-  '<p>保护号 '+nums(j.review.choices[i].gold)+'。单式从精选分支，补入 '+nums(f.notes[i].outside)+'。排除重复 '+f.notes[i].duplicates+' 个，比较 '+f.notes[i].eligible+' 个合规组合。</p>')).join('')
+  '<p>保护号 '+nums(j.review.choices[i].gold)+'。单式从精选分支，补入 '+nums(f.notes[i].outside)+'。约束过滤 '+(f.notes[i].rejected??f.notes[i].duplicates)+' 个，比较 '+f.notes[i].eligible+' 个合规组合。</p>')).join('')
  return '<section><h2>01　已知数据</h2><p>基准 '+esc(f.basis)+'，使用此前及当期共 '+f.n+' 期。主区看近 30 期频次和两段 10 期的变化，长周期图形观察至 60 期。</p>'+
  line('各区排除',nums(j.exclusions.main.map(v=>v.number))+' ＋ '+nums(j.exclusions.extra.map(v=>v.number)))+line('A 保护号',nums(j.gold))+
  (r.previous?line('与上期推荐重合',repeat(t.main,r.previous.main)+' / '+t.main.length)+'<small>'+(r.previous.source==='lock'?'上期公开记录':'上期模拟')+'　'+nums(r.previous.main)+'</small>':'<small>没有可比的上期方案，跳过跨期比较。</small>')+
