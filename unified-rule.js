@@ -71,6 +71,7 @@ export function panelPlans(rows,game,options={}){
   const plans={};
   for(const mode of modes){
     plans[mode]=makePlan(rows,game,mode,options,mainShapes,extraShapes,taken);
+    if(options.independent){plans[mode].changes={};continue}
     coordinate(plans[mode],mode,seen,usedRear,signals);
     const single=plans[mode].stages[3];
     taken.add(single.main.join(',')+'|'+single.extra.join(','));

@@ -34,7 +34,7 @@ function trailChart(game,past,trial,title,actual,size) {
   svg+='<path d="M'+x(end)+' 20V147" stroke="#9cadbe" stroke-dasharray="3 3"/><text x="'+x(end)+'" y="165" text-anchor="middle">目标期</text>';
   for(const n of trial.pick)svg+='<circle cx="'+x(end)+'" cy="'+y(n)+'" r="7" fill="none" stroke="#ffd282" stroke-width="2"><title>走势对照 '+pad(n)+'</title></circle>';
   for(const n of actual?.extra??[])svg+='<circle cx="'+x(end)+'" cy="'+y(n)+'" r="3.5" fill="#fff"><title>实际 '+pad(n)+'</title></circle>';
-  return '<div class="pattern-scroll rear-trail" tabindex="0" aria-label="后区走势图可横向滑动"><svg class="pattern-svg" style="min-width:'+width+'px" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="后区实际走势与目标期 '+escapeHTML(title)+'">'+svg+'</svg></div>';
+  return '<div class="pattern-scroll rear-trail" tabindex="0" aria-label="后区走势图可横向滑动"><svg class="pattern-svg" width="'+width+'" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="后区实际走势与目标期 '+escapeHTML(title)+'">'+svg+'</svg></div>';
 }
 export function trackPanel(game,past,trial,actual,title,size,saved){
   if(!trial)return '<p>该期没有可按当前缩水规格核对的复式记录。</p>';

@@ -42,5 +42,5 @@ export function wideTrend(rows, game, part, windowSize) {
     blocks='<p class="footnote">最近30期按每10期分段，三区球次由早到近为 '+counts.join(' → ')+'。三区分界在 '+cut+' 和 '+(2*cut)+' 后。</p>';
   }
   return '<p>'+name+' · '+escapeHTML(String(displayed[0].issue))+' 至 '+escapeHTML(String(rows[0].issue))+' 期</p>'+
-    '<div style="overflow-x:auto"><svg role="img" aria-label="'+name+'全局走势" viewBox="-2 0 550 '+height+'" style="display:block;width:100%;max-width:55rem;fill:currentColor;font:11px system-ui">'+marks.join('')+'</svg></div>'+blocks;
+    '<div class="wide51"><svg role="img" aria-label="'+name+'全局走势" viewBox="-2 0 550 '+height+'" fill="currentColor" font-size="11">'+marks.join('')+'</svg></div>'+blocks;
 }

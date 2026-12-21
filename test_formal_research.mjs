@@ -23,9 +23,7 @@ for(const game of ['ssq','dlt']){
     assert.deepEqual(plan.compound[part],plan.stages[1][part]);
     assert.ok(plan.single[part].every(n=>plan.stages[0][part].includes(n)));
     const outside=plan.single[part].filter(n=>!plan.compound[part].includes(n));
-    if(mode==='analyst'&&part==='extra')assert.equal(outside.length,1);
-    else assert.ok(outside.length<=(part==='main'?1:0));
-    if(mode==='analyst'&&part==='main')assert.equal(plan.single.main.filter(n=>!plan.compound.main.includes(n)).length,1);
+    assert.deepEqual(outside,[]);
     assert.ok(plan.compound[part].every(n=>plan.stages[0][part].includes(n)));
    }
   }
@@ -49,13 +47,14 @@ test('revise pending tickets once, then settle the last public version',()=>{
    assert.deepEqual(r.joint.stages,r.joint.review.panel[0]);
    assert.equal(jointCard(r).split('class="lead-ticket"').length-1,4);
    const singles=r.joint.review.panel.map(chain=>chain[3]);
-   assert.equal(new Set(singles.map(t=>JSON.stringify(t))).size,3);
-   for(const t of singles)assert.ok(t.main.some(n=>!r.joint.stages[2].main.includes(n))||t.extra.some(n=>!r.joint.stages[2].extra.includes(n)));
+   assert.equal(singles.length,3)
+   assert.ok(r.joint.retention.distinct.inside[0])
+   for(const chain of r.joint.review.panel)for(const part of ['main','extra'])assert.ok(chain[3][part].every(n=>chain[2][part].includes(n)));
    assert.deepEqual(singles,modes.map(m=>r.stagesByMode[m][2]));
    for(const [i,t] of r.joint.stages.entries()){
     assert.equal(t.main.length,[23,15,r.game==='ssq'?8:7,r.game==='ssq'?6:5][i]);
     assert.equal(t.extra.length,[6,4,r.game==='ssq'?2:3,r.game==='ssq'?1:2][i]);
-    if(i)for(const k of ['main','extra'])assert.ok(t[k].every(n=>r.joint.stages[i===3?1:i-1][k].includes(n)));
+    if(i)for(const k of ['main','extra'])assert.ok(t[k].every(n=>r.joint.stages[i-1][k].includes(n)));
    }
    assert.ok(r.joint.gold.every(n=>r.joint.stages[3].main.includes(n)));
    assert.equal(r.policy,processPolicy);

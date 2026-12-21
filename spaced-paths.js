@@ -19,7 +19,7 @@ export function pathPanel(rec,older,latest){
  const cards=paths.map(({kind,n,points})=>{
   const min=Math.min(...points.map(p=>p[0]));
   const coords=points.map(([v,t])=>[94+(v-min)*34,20+t*32]);
-  const svg='<svg role="img" aria-label="'+kind+' '+pad(n)+'" viewBox="0 0 270 103" style="display:block;width:100%;max-width:270px;fill:currentColor">'+
+  const svg='<svg role="img" aria-label="'+kind+' '+pad(n)+'" viewBox="0 0 270 103" class="pathPlot50" width="270" fill="currentColor">'+
    ['上上期','上期','目标期'].map((label,t)=>'<text x="4" y="'+(24+t*32)+'" font-size="12">'+label+'</text>').join('')+
    '<polyline points="'+coords.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="currentColor"/>'+
    coords.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="3"/><text x="'+(x+6)+'" y="'+y+'" font-size="11">'+pad(points[i][0])+'</text>').join('')+'</svg>';

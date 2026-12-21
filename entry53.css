@@ -1,0 +1,17 @@
+body.v50 #home .entry53{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;padding:12px 15px;border-radius:15px;border:1px solid #cbe3d9;background:linear-gradient(115deg,#f3fbf6,#e3f2ed);text-decoration:none;color:#13534b;font-size:15px;line-height:1.55}
+body.v50 #home .entry53 span{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:12px}
+body.v50 #home .entry53 small{display:block;color:#416a61;font-size:12px}
+body.v50 #home .entry53 strong{font-size:13px;white-space:nowrap}
+@media(max-width:420px){body.v50 #home .entry53 span{display:block}}
+
+body.v50 #home #lab55{padding:9px 12px;margin-bottom:7px;background:#124d46;color:white;border:0;font-size:14px}
+body.v50 #home #lab55 span{display:flex;column-gap:10px}body.v50 #home #lab55 small{color:#c8eae0;font-size:11px}
+body.v50 #home .pair54{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+body.v50 #home .pair54 .entry53{font-size:14px;padding:10px;text-decoration:none;gap:2px}
+body.v50 #home .pair54 .entry53:last-child{background:#fff;border-color:#dce5df}
+body.v50 #home .pair54 .entry53 span{display:block}body.v50 #home .pair54 small{font-size:clamp(10px,2.9vw,12px)}
+body.v50 #home .pair54 strong{font-size:18px}
+.v50 .stage54{line-height:1.75;font-size:14px;border-top:1px solid #e3eae7;padding:8px 0;white-space:normal;word-break:normal}
+.v50 .stage54 b{display:block;color:#145446;font-size:13px}.v50 .stage54 span{white-space:normal}
+.v50 .chain54 .pick54{margin:4px 0;background:#eff6f3;padding:0 9px;border-radius:10px}
+.v50 .chain54 .pick54 details{padding-left:6px;background:white;margin:3px 0}

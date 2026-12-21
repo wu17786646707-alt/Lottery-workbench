@@ -1,14 +1,19 @@
 #!/usr/bin/env node
-import {RULE49 as JOINT} from './spread49.js';
+import {snapshot55,verify55} from './near55.js'
+import {RULE51,diagnose51} from './retain51.js'
+import {snapshot53,checkArchive53} from './lab53.js'
+import {tally52,add52} from './gate52.js'
+import {RULE52,check52} from './live52.js';
+import {RULE54 as JOINT,decide54,verify54,check54} from './live54.js';
 /**
  * Public, deterministic A/B/C research log. This does not upload private iPhone records.
  * Runs in GitHub Actions BEFORE the target drawing, and commits predictions to Git history.
  * No prediction is invented for past draws. Historical backtests remain separate.
  */
 import fs from 'node:fs';
-import {make47} from './combo47.js';
+
 import {stageHits} from './joint-rule.js';
-import {decide49,ensure48,prior48} from './five48.js';
+
 import {acceptedFactor} from './joint-config.js';
 import {drawDeadline} from './issue-context.js';
 import {modes, stagedResearch, processPolicy} from './selection-engine.js';
@@ -92,7 +97,44 @@ export function run(now=new Date(),root='.'){
    if(draw){
     const outcome={};for(const p of rec.picks){outcome[p.mode]={main:hit(p.main,draw.main),extra:hit(p.extra,draw.extra)};}
     if(rec.joint)rec.jointHits=stageHits(rec.joint,draw);
+    if(rec.joint?.rule===RULE52){
+     check52(rec.joint,game)
+     rec.outcomes52=tally52(draw,rec.joint.lab52.plans)
+     rec.after52=add52(rec.joint.lab52.before,rec.joint.lab52.plans,draw)
+    }
+    if([RULE51,RULE52,JOINT].includes(rec.joint?.rule)){
+     rec.retention51={stages:diagnose51(rec.joint.stages,draw,rec.joint.exclusions),
+       shadow:diagnose51([rec.joint.retention.shadow],draw)[0]};
+    }
     rec.status='settled';rec.firstSettledAt=now.toISOString();rec.outcome=outcome;rec.actual={issue:draw.issue,date:draw.date,main:draw.main,extra:draw.extra,verification:draw.verification};
+    if(rec.joint?.rule===JOINT){
+      try{
+       check54(rec.joint,game)
+       rec.hits54=tally52(draw,rec.joint.lab54.sets)
+       if(!verify54(rec,rows))throw Error('无法按原输入复算')
+      }catch{
+       delete rec.hits54
+       rec.studyError54='开奖前记录未能按历史数据复核，本期不计入新旧对照'
+       alerts.push(GAMES[game].name+' '+draw.issue+' '+rec.studyError54)
+      }
+    }
+    if(rec.study55){
+     try{
+      if(!rec.hits54)throw Error('主方案无法核对')
+      rec.hits55=tally52(draw,rec.study55.plans)
+      if(!verify55(rec,rows))throw Error('试验数据无法核对')
+     }catch{
+      delete rec.hits55
+      rec.studyError55='短图及跨期频次试验未通过复核，本期不计入试验'
+      alerts.push(GAMES[game].name+' '+draw.issue+' '+rec.studyError55)
+     }
+    }
+    if(rec.study53){
+     try{
+      rec.hits53=tally52(draw,rec.study53.plans)
+      checkArchive53(rec,rows,game)
+     }catch(e){delete rec.hits53;rec.studyError53='试验记录无法复核，不计入前瞻统计'}
+    }
     // Append derived audit upon actual settlement; never mutate the pre-draw pick arrays.
     try{const idx=rows.findIndex(r=>r.issue===rec.baseIssue);if(idx>=0)rec.audit=settledAudit(rec,rows[idx],rows[idx+1]||null,draw);}catch(e){rec.auditError='audit unavailable: '+e.message;}
     if(Array.isArray(rec.compoundPicks))rec.compoundOutcome=Object.fromEntries(rec.compoundPicks.map(p=>[p.mode,compoundHit({...p,game},draw)]));
@@ -119,8 +161,9 @@ export function run(now=new Date(),root='.'){
   if(priorRecord?.revisionKey===revisionKey){
    diagnostics[game].readiness='已采用当前策略和最新历史';continue;
   }
-  const decision=decide49(rows,game,{previous:prior48(records,game,rows[0])});
-  ensure48(decision.joint,game);
+  if(rows.length<60){diagnostics[game].readiness='新建研究尚需60期连续历史';continue;}
+  const decision=decide54(rows,game,{records});
+  check54(decision.joint,game);
   const plans=Object.fromEntries(modes.map(mode=>[mode,stagedResearch(rows,game,mode,decision)]));
   const picks=MODES.map(mode=>{
    const pred=plans[mode]?.single ?? pickV15(rows,game,mode,{window:120,search:360});
@@ -132,7 +175,7 @@ export function run(now=new Date(),root='.'){
   });
   const rec={joint:decision.joint,revisionKey,revision:(priorRecord?.revision??(priorRecord?1:0))+1,columnSourceByMode:Object.fromEntries(modes.map(m=>[m,plans[m].source])),goldByMode:Object.fromEntries(modes.map(m=>[m,plans[m].gold])),stagesByMode:Object.fromEntries(modes.map(m=>[m,plans[m].stages])),primaryCompoundMode:'analyst',compoundDecision:'A 提供主复式及单式，B、C 各提供一组单式。',id:hash(`${game}|${target}|${rows[0].issue}|${revisionKey}`),game,targetDate:target,baseIssue:rows[0].issue,
    createdAt:now.toISOString(),policy:processPolicy,window:rows.length,
-   origin:"GitHub Actions public automation; not the user's private device records",status:'pending',picks,compoundPicks,featureSnapshot:{previousIssue:rows[0].issue,patternHistory:historicPatterns(rows,game,60),method:'按近30期各区低频排除1号。频次、升降、图形建立大底，按五项分布调整A的精选与复式，条件转移经历史逐期检验才进入目标。三种大底各自进入精选，单式主号不三人共用，副区避开复式和其他单式。',policy:processPolicy}};
+   origin:"GitHub Actions public automation; not the user's private device records",status:'pending',picks,compoundPicks,featureSnapshot:{previousIssue:rows[0].issue,patternHistory:historicPatterns(rows,game,60),method:'V18.54 主方案保留原大底并取消锁胆。B 按冷热配额选择大底和精选，C 只改缩水。三组均保留五项形态和副区独立选择。',policy:processPolicy}};
   for(const [i,mode] of modes.entries()){
     const expected=rec.joint.review.panel[i];
     const stored=[plans[mode].source,...plans[mode].stages];
@@ -144,13 +187,11 @@ export function run(now=new Date(),root='.'){
         throw Error('研究员存档与正式号码不一致');
     }
   }
-  const singles=rec.joint.review.panel.map(chain=>chain[3]);
-  if(new Set(singles.map(t=>t.extra.join(','))).size!==3)throw Error('三注副区组合重复');
   for(const [i,chain] of rec.joint.review.panel.entries()){
     if(!rec.joint.review.choices[i].gold.every(n=>chain[3].main.includes(n)))throw Error('金胆流失');
     for(const [j,stage] of chain.entries())for(const part of ['main','extra']){
       const values=stage[part];
-      if(new Set(values).size!==values.length || (j && values.some(n=>!chain[j===3?1:j-1][part].includes(n))))
+      if(new Set(values).size!==values.length || (j && values.some(n=>!chain[j-1][part].includes(n))))
         throw Error('分层号码不一致');
     }
   }
@@ -161,16 +202,25 @@ export function run(now=new Date(),root='.'){
    const banned=rec.joint.exclusions[part].map(x=>x.number);
    if(officialStages.some(t=>t[part].some(n=>banned.includes(n))))throw Error('正式排除号码出现在待发布候选中');
   }
-  // Keep the official ticket and existing locks immutable. Save a separate pre-draw comparison only for new records.
-  if(rows.length>=60){
-   try{rec.combo47=make47(game,rows.slice(0,60).reverse(),rec.joint)}
-   catch(error){alerts.push(game+' 组合试验跳过：'+error.message)}
+  // Lock the same-size comparison pool without changing the live tickets.
+  rec.shadow51=decision.joint.retention.shadow;
+  // Only attach a study to an entirely new, timed pre-draw lock. Never backfill.
+  if(index<0 && now.getTime()<drawDeadline(game,target) && now.getTime()>=drawDeadline(game,rows[0].date)){
+   try{
+    rec.study55=snapshot55(rows,game,decision.joint)
+    if(!verify55(rec,rows,false))throw Error('短图试验复算失败')
+   }catch(e){delete rec.study55;rec.studyError55='短图试验没有建立，保留主方案'}
+   try{
+    rec.study53=snapshot53(rows,game,decision.joint.lab52.plans.A)
+    checkArchive53(rec,rows,game,false)
+   }catch(e){delete rec.study53;rec.studyError53='试验记录未通过校验'}
   }
+  if(!verify54(rec,rows))throw Error('V18.54 新记录无法在开奖前复现')
   if(index<0)records.push(rec);else records[index]=rec;
   changed=true;diagnostics[game].readiness='新建公开候选，待工作流提交到 GitHub';
  }
  // Only append true before-the-draw records, no retrospective insertion.
- existing.records=records.slice(-600);existing.summary=Object.fromEntries(Object.keys(GAMES).map(g=>[g,summary(existing.records,g)]));
+ existing.records=records;existing.summary=Object.fromEntries(Object.keys(GAMES).map(g=>[g,summary(existing.records,g)]));
  existing.diagnostics=diagnostics;
  const health={schema:'lottery-health-v1',generatedAt:now.toISOString(),games:healthGames,alerts,
   note:'绿色任务仅说明代码执行成功。数据时效、独立核验和研究核对需要分别检查；常规开奖日可能遇到假期调整。'};

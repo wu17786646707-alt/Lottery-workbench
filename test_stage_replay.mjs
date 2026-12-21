@@ -8,7 +8,7 @@ for(const game of ['ssq','dlt'])test(game+' held-out replay matches formal plan 
   const rows=h[game].slice(0,330),report=replayStages(rows,game);
   assert.equal(report.draws.length,30);
   for(const i of [0,29])for(const m of modes){
-    const actual=rows[i],plan=stagedResearch(rows.slice(i+1,i+301),game,m);
+    const actual=rows[i],plan=stagedResearch(rows.slice(i+1),game,m);
     for(const [j,p] of plan.stages.entries()){
       const view=report.draws[i].byMode[m][j];
       assert.deepEqual(view.main,p.main);assert.deepEqual(view.extra,p.extra);

@@ -1,3 +1,8 @@
+import {RULE54,verify54,reason54} from './live54.js'
+import {RULE52,verify52} from './live52.js'
+import {reason52} from './report52.js'
+import {RULE51,verify51} from './retain51.js'
+import {reason51} from './audit51.js'
 import {verify48,reason48} from './view48.js';
 import {verifyTrace} from './selection-trace.js?v=18.46.1';
 import {reasonBody} from './number-reasons.js?v=18.46.1';
@@ -99,7 +104,7 @@ function openReason(button){
   const j=parts.indexOf(part);
   let number=Number(button.dataset.number);
   if(source.plans===undefined){
-    try{source.plans=record.joint?.five?verify48(record,rows):verifyTrace(record,lists,rows);}
+    try{source.plans=record.joint?.rule===RULE54?verify54(record,rows):record.joint?.rule===RULE52?verify52(record,rows):record.joint?.rule===RULE51?verify51(record,rows):record.joint?.five?verify48(record,rows):verifyTrace(record,lists,rows);}
     catch{source.plans=null;}
   }
   const plan=source.plans?.[entry.mode];
@@ -117,7 +122,7 @@ function openReason(button){
     const result=record.actual?.[part].includes(n)?' · 已开出':'';
     dialog.querySelector('h3').textContent=zoneNames[j]+' '+pad(n)+' 的取舍依据'+result;
     const note=plan?'按 V18.'+plan.version+' 规则复核，数据截至 '+record.baseIssue+' 期，四层号码与归档一致。分值仅用于排序。':'';
-    body.innerHTML=record.joint?.five?reason48(record.joint,lists.indexOf(entry),part,n,source.plans):reasonBody(entry,plan,part,n)+'<small>'+escapeHTML(note)+'</small>';
+    body.innerHTML=record.joint?.rule===RULE54?reason54(record.joint,lists.indexOf(entry),part,n,source.plans):record.joint?.rule===RULE52?reason52(record.joint,lists.indexOf(entry),part,n,source.plans):record.joint?.rule===RULE51?reason51(record.joint,lists.indexOf(entry),part,n,source.plans):record.joint?.five?reason48(record.joint,lists.indexOf(entry),part,n,source.plans):reasonBody(entry,plan,part,n)+'<small>'+escapeHTML(note)+'</small>';
     body.scrollTop=0;
     prev.disabled=n===1;
     next.disabled=n===maxima[j];

@@ -1,18 +1,18 @@
-import {RULE49 as JOINT} from './spread49.js';
-import {decide49} from './five48.js';
+import {RULE54 as JOINT} from './live54.js';
+import {decide54} from './live54.js';
 
 import {panelPlans} from './unified-rule.js';
 import {legacyPlan,hits,modes,processPolicy} from './selection-engine.js';
-export function replayStages(rows,game){
+export function replayStages(rows,game,records=[]){
   if(rows.length<330)throw Error('回测需要连续的 330 期历史');
   const draws=rows.slice(0,30).map((actual,i)=>{
-    const training=rows.slice(i+1,i+301);
+    const training=rows.slice(i+1);
     if(training.some(d=>d.date>=actual.date))throw Error('历史期次顺序异常');
     const byMode={},audit={};
-    const run=decide49(training,game);
+    const run=decide54(training,game,{records});
     const normal=run.plans;
-    const noGold=panelPlans(training,game,{useGold:false}).plans;
-    const noOuter=panelPlans(training,game,{outer:false}).plans;
+    const noGold=panelPlans(training,game,{useGold:false,independent:true}).plans;
+    const noOuter=panelPlans(training,game,{outer:false,independent:true}).plans;
     for(const mode of modes){
       const p=normal[mode],without=noGold[mode];
       const direct=noOuter[mode];

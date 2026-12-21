@@ -35,6 +35,6 @@ export function patternPlot({past,actual,title,part,max,kind,step,gap,windowSize
   for(const path of candidate)lines+=segments(path,last,'forecast');
   const marks=distinctMarks(candidate);
   for(const n of marks)dots+='<circle class="endpoint" cx="'+x(n)+'" cy="'+y(last)+'" r="8"><title>目标 '+pad(n)+'</title></circle>';
-  const html='<div class="pattern-scroll" tabindex="0" aria-label="可左右滑动的走势图"><svg class="pattern-svg" style="min-width:'+(zoom?width:Math.min(width,570))+'px" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="'+patternNames[kind]+' · '+escapeHTML(title)+'">'+grid+lines+dots+'</svg></div>';
+  const html='<div class="pattern-scroll" tabindex="0" aria-label="可左右滑动的走势图"><svg class="pattern-svg" width="'+(zoom?width:Math.min(width,570))+'" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="'+patternNames[kind]+' · '+escapeHTML(title)+'">'+grid+lines+dots+'</svg></div>';
   return {html,paths:candidate,marks};
 }

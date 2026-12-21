@@ -66,7 +66,7 @@ export function longView(rec) {
     const options=paths[part].slice(1).map((examples,id)=>{
       const n=id+1;
       const end=panel.map((chain,index)=>{
-        const last=chain.findLastIndex(t=>t[part].includes(n));
+        let last=chain.length-1;while(last>=0&&!chain[last][part].includes(n))last--;
         return 'ABC'[index]+' '+(last<0?'大底外':labels[last]);
       });
       const killed=j.exclusions[part].some(x=>x.number===n);
@@ -94,7 +94,7 @@ const cache=new Map();
 async function historyRates(game,base,part) {
   const key=[game,base,part].join('/');
   if (cache.has(key)) return cache.get(key);
-  source ??= fetch('./history.json',{cache:'no-cache'}).then(r=>r.json()).catch(e=>{source=null;throw e;});
+  source = source ?? fetch('./history.json',{cache:'no-cache'}).then(r=>r.json()).catch(e=>{source=null;throw e;});
   const all=(await source)[game];
   const start=all.findIndex(row=>String(row.issue)===base);
   if(start===-1)throw Error('缺少基准期');

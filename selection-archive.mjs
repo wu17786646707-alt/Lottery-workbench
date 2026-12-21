@@ -1,4 +1,4 @@
-import {RULE49 as JOINT} from './spread49.js';
+import {RULE54 as JOINT} from './live54.js';
 
 import {replayStages} from './replay-stages.js';
 import {processPolicy} from './selection-engine.js';
@@ -32,10 +32,10 @@ export function update(history,records,prior,now=new Date()){
     if(rows.length<330)continue;
     const current=rows[0];
     data.stageReplay??={};
-    const fingerprint=JSON.stringify(rows.slice(0,330).map(r=>[r.issue,r.date,r.main,r.extra]));
+    const fingerprint=JSON.stringify(rows.map(r=>[r.issue,r.date,r.main,r.extra]));
     const previousReplay=data.stageReplay[game];
     if(previousReplay?.jointRule!==JOINT||previousReplay?.policy!==processPolicy||previousReplay?.fingerprint!==fingerprint)
-      data.stageReplay[game]={...replayStages(rows,game),fingerprint};
+      data.stageReplay[game]={...replayStages(rows,game,records),fingerprint};
     for(const record of records.filter(r=>r.game===game)){
       const previous=data.locks.find(l=>l.game===game&&l.targetDate===record.targetDate);
       if(record.revisionKey && record.status==='pending' && record.baseIssue===current.issue
@@ -55,7 +55,7 @@ export function update(history,records,prior,now=new Date()){
     if(data.replay[game]?.baseIssue===current.issue)continue;
     const samples=Object.fromEntries(modes.map(m=>[m,[]]));
     for(let i=0;i<30;i++){
-      const training=rows.slice(i+1,i+301),stats=roadStats(training,game);
+      const training=rows.slice(i+1),stats=roadStats(training,game);
       for(const mode of modes)samples[mode].push({trial:makeTrial(training,game,mode,stats),draw:rows[i]});
     }
     data.replay[game]={baseIssue:current.issue,firstIssue:rows[29].issue,

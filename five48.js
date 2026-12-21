@@ -215,3 +215,5 @@ function runPolicy(rows,g,{book,variants=false,previous=null}={},current){
  ensure48(joint,g)
  return {joint,plans:prepared.plans,trial,baseline:old}
 }
+
+export {poolLoss,search,witnesses,slim,optimise}

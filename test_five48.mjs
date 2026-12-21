@@ -1,4 +1,4 @@
-import {RULE49} from './spread49.js';
+import {RULE54,verify54} from './live54.js';
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import fs from 'node:fs'
@@ -102,9 +102,9 @@ test('V18.47 pending locks are byte-stable, new lock is deterministic and settle
   run(now,dir);assert.equal(fs.readFileSync(out,'utf8'),after)
   for(const rec of fresh){
    const g=rec.game
-   assert.equal(rec.policy,RULE49)
-   assert.ok(verify48(rec,history[g]))
-   assert.equal(rec.combo47.changes.length,0)
+   assert.equal(rec.policy,RULE54)
+   assert.ok(verify54(rec,history[g]))
+   assert.deepEqual(rec.shadow51,rec.joint.retention.shadow)
    for(const [i,mode] of ['analyst','veteran','trend'].entries()){
     const x=researcherPlan(history[g],g,mode,rec)
     assert.equal(ticket47(x.single),ticket47(rec.joint.review.panel[i][3]))
@@ -124,7 +124,7 @@ test('V18.47 pending locks are byte-stable, new lock is deterministic and settle
    const t=settled.find(v=>v.id===r.id)
    assert.deepEqual(t.joint,r.joint);assert.equal(t.status,'settled')
    assert.deepEqual(t.picks,r.picks);assert.equal(t.jointHits.length,4)
-   assert.ok(verify48(t,history[r.game]))
+   assert.ok(verify54(t,history[r.game]))
   }
  }finally{fs.rmSync(dir,{recursive:true,force:true})}
 })

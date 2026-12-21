@@ -1,7 +1,8 @@
 import {RULE49} from './spread49.js';
 import {shapeNames} from './global-shapes.js';
 import {modes} from './unified-rule.js';
-import {decide49,RULE48,prior48} from './five48.js';
+import {RULE48} from './five48.js';
+import {decide54,RULE54,text54,explanation54} from './live54.js';
 import {exactCoverage} from './evidence.js';
 import {GAMES, hash} from './core.js?v=18.0';
 import {factTable, pickV15, extendCompound, makeCompoundV15, scoreFeature} from './multiwindow.js?v=18.0';
@@ -59,34 +60,33 @@ function rankedPoolPlan(rows,game,mode){
   return {single,compound,stages:[pool,ticket(compound),ticket(single)]};
 }
 
-export const processPolicy=RULE49;
+export const processPolicy=RULE54;
 export const legacyPlan=rankedPoolPlan;
 export function stagedResearch(history,game,mode,decision){
   const rows=history,cfg=GAMES[game];
-  const plan=(decision??decide49(rows,game)).plans[mode];
+  const plan=(decision??decide54(rows,game)).plans[mode];
   const [source,mid,budget,final]=plan.stages;
   const excluded=(max,allowed)=>Array.from({length:max},(_,i)=>i+1).filter(n=>!allowed.includes(n));
   const single=pickV15(rows,game,mode,{bans:{main:excluded(cfg.mainMax,final.main),extra:excluded(cfg.extraMax,final.extra)},search:1});
-  // Single tickets can branch at 15. Carry a contained seed only while constructing the main budget.
+  // V18.54 singles are contained in each researcher's own compound.
   const seed={...single,main:budget.main.slice(0,cfg.mainCount)};
   const compound=extendCompound(rows,game,mode,{bans:{main:excluded(cfg.mainMax,budget.main)}},seed);
   compound.single=single.main;
-  compound.independentSingle=true;
+  compound.independentSingle=false;
   compound.exclusions=plan.exclusions;single.exclusions=plan.exclusions;compound.extra=[...budget.extra];compound.singleExtra=single.extra;
   Object.assign(compound,exactCoverage(game,budget.main.length,budget.extra.length));
   compound.additionalCost=game==='dlt'?3*compound.bets:null;
-  const focus={analyst:'A 先比较五项形态分布与主区覆盖，再从精选池单独选一注。',veteran:'B 按三区均衡配置大底，单式与A最多共享三枚主号。',trend:'C 留两席低频号到精选，单式避开A与B共同主号。'};
-  const summary=focus[mode]+'先排除，再用30期频次、两段10期变化及图形选23码。三注单式从各自15码分支，最多补一个小池外号码，副区从个人精选分支，避开主复式和已用配对。主区保护号 '+(plan.gold.join('、')||'无')+'。';
+  const summary='V18.54 '+text54[modes.indexOf(mode)]+' 单式从本人的复式产生，不强制换号。';
   for(const p of [single,compound]){
-    p.snapshot.policy=RULE49;
+    p.snapshot.policy=RULE54;
     p.snapshot.window=rows.length;p.snapshot.hash=hash(JSON.stringify(rows.map(x=>[x.issue,x.date,x.main,x.extra])));
-    p.snapshot.seed=RULE49+'|'+mode+'|'+rows[0].issue;
+    p.snapshot.seed=RULE54+'|'+mode+'|'+rows[0].issue;
     p.snapshot.extraCount=p.extra.length;
     p.shapePlan=null;p.shapeActual=null;p.softKills=null;p.summ.text=summary;
     p.explain=['main','extra'].flatMap(k=>p[k].map(n=>{
       const f=(k==='main'?plan.ranked:plan.rear).find(x=>x.n===n);
       return {kind:k,number:n,observed:f.thirty,expected:Math.min(rows.length,30)*cfg[k+'Count']/cfg[k+'Max'],miss:f.miss,score:f.score,
-        reason:'近10期 '+f.ten+' 次，近30期 '+f.thirty+' 次；连续遗漏 '+(f.miss===rows.length?'至少':'')+f.miss+' 期。频次顺位 '+f.frequencyRank+'，趋势顺位 '+f.trendRank+'，图形折合 '+f.shapeUnits+' 个顺位（'+(f.shapeKinds.map(k=>shapeNames[k]).join('、')||'无窄范围落点')+'），综合分 '+f.score.toFixed(3)+'。'};
+        reason:explanation54(plan,modes.indexOf(mode),k,n)};
     }));
   }
   return {source,stages:[mid,budget,final],gold:plan.gold,single,compound};
@@ -96,7 +96,7 @@ export function stagedResearch(history,game,mode,decision){
 export function researcherPlan(rows, game, mode, record, records=[]) {
   const saved = record?.picks?.find(p => p.mode === mode);
   const budget = record?.compoundPicks?.find(p => p.mode === mode);
-  if (!saved) return stagedResearch(rows, game, mode,decide49(rows,game,{previous:prior48(records,game,rows[0])}));
+  if (!saved) return stagedResearch(rows, game, mode,decide54(rows,game,{records}));
   function restore(p) {
     return {...p, game, mode, exclusions:record.joint?.exclusions, explain:p.explanations || [],
       summ:{text:p.summary || '开奖前留档'}, published:true};
