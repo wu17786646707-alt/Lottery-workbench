@@ -1,6 +1,6 @@
 {
   "schema": "lottery-static-v12",
-  "generatedAt": "2026-12-21T08:51:06.537049+00:00",
+  "generatedAt": "2026-12-21T22:10:33.604305+00:00",
   "ssq": [
     {
       "issue": "2026146",
@@ -67367,6 +67367,25 @@
   ],
   "dlt": [
     {
+      "issue": "2026146",
+      "date": "2026-12-21",
+      "main": [
+        2,
+        11,
+        15,
+        21,
+        25
+      ],
+      "extra": [
+        2,
+        12
+      ],
+      "verification": "single-source",
+      "sources": [
+        "yangxb919/lottery-data (来源声明500.com)"
+      ]
+    },
+    {
       "issue": "2026145",
       "date": "2026-12-19",
       "main": [
@@ -123669,15 +123688,20 @@
   ],
   "provenance": {
     "ssq": {
-      "status": "尚无交叉核验；官方单源补入0期；其余单源",
+      "status": "备用官方核验与镜像一致30期；官方单源补入0期；冲突0期",
       "officialRows": 0,
       "checked": 0,
       "conflicts": 0,
       "mirrorSource": "yangxb919/lottery-data",
       "mirrorError": "",
-      "officialError": "HTTP Error 403: Forbidden",
+      "officialError": "",
       "latestIssue": "2026146",
-      "rows": 3543
+      "rows": 3543,
+      "officialSupplementSource": "上海市福利彩票发行中心(www.swlc.net.cn)",
+      "officialSupplementChecked": 30,
+      "officialSupplementInserted": 0,
+      "officialSupplementConflicts": 0,
+      "primaryOfficialError": "HTTP Error 403: Forbidden"
     },
     "dlt": {
       "status": "尚无交叉核验；官方单源补入0期；其余单源",
@@ -123686,9 +123710,9 @@
       "conflicts": 0,
       "mirrorSource": "yangxb919/lottery-data",
       "mirrorError": "",
-      "officialError": "<urlopen error timed out>",
-      "latestIssue": "2026145",
-      "rows": 2963
+      "officialError": "HTTP Error 567: Unknown Status",
+      "latestIssue": "2026146",
+      "rows": 2964
     }
   },
   "quarantine": []
