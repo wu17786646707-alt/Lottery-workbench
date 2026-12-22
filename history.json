@@ -1,7 +1,26 @@
 {
   "schema": "lottery-static-v12",
-  "generatedAt": "2026-12-22T08:50:39.447713+00:00",
+  "generatedAt": "2026-12-22T20:29:02.280082+00:00",
   "ssq": [
+    {
+      "issue": "2026147",
+      "date": "2026-12-22",
+      "main": [
+        9,
+        10,
+        17,
+        19,
+        29,
+        33
+      ],
+      "extra": [
+        12
+      ],
+      "verification": "single-source",
+      "sources": [
+        "yangxb919/lottery-data (来源声明500.com)"
+      ]
+    },
     {
       "issue": "2026146",
       "date": "2026-12-20",
@@ -123695,8 +123714,8 @@
       "mirrorSource": "yangxb919/lottery-data",
       "mirrorError": "",
       "officialError": "HTTP Error 403: Forbidden",
-      "latestIssue": "2026146",
-      "rows": 3543
+      "latestIssue": "2026147",
+      "rows": 3544
     },
     "dlt": {
       "status": "尚无交叉核验；官方单源补入0期；其余单源",
