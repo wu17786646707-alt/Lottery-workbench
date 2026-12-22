@@ -156,6 +156,10 @@ export function evaluate55(rows,g,A,bans,three,db,details=false){
  return {plans,info,cover,changes}
 }
 export function withJoint55(rows,g,j,details=true,db=null){
+ if(j.lab56){
+  const {G,X,M}=j.lab54.sets
+  j={...j,stages:G,review:{...j.review,panel:[G,X,M]}}
+ }
  const bans=Object.fromEntries(fields55.map(s=>[s,j.exclusions[s].map(f=>f.number)]))
  const three=j.review.panel.map(c=>c[3])
  return evaluate55(rows,g,j.stages,bans,three,db,details)

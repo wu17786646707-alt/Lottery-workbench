@@ -1,3 +1,4 @@
+import {decide56,explain56,text56,RULE56} from './live56.js'
 import {RULE49} from './spread49.js';
 import {shapeNames} from './global-shapes.js';
 import {modes} from './unified-rule.js';
@@ -65,28 +66,30 @@ export const legacyPlan=rankedPoolPlan;
 export function stagedResearch(history,game,mode,decision){
   const rows=history,cfg=GAMES[game];
   const plan=(decision??decide54(rows,game)).plans[mode];
+  const modern=decision?.joint?.rule===RULE56,policy=modern?RULE56:RULE54
+  const branch=!!(modern&&mode==='analyst'&&decision.z.meta.replace)
   const [source,mid,budget,final]=plan.stages;
   const excluded=(max,allowed)=>Array.from({length:max},(_,i)=>i+1).filter(n=>!allowed.includes(n));
   const single=pickV15(rows,game,mode,{bans:{main:excluded(cfg.mainMax,final.main),extra:excluded(cfg.extraMax,final.extra)},search:1});
-  // V18.54 singles are contained in each researcher's own compound.
-  const seed={...single,main:budget.main.slice(0,cfg.mainCount)};
+  // Seed from the compound itself even when the single takes a separate route.
+  const seed={...single,main:budget.main.slice(0,cfg.mainCount),extra:budget.extra.slice(0,cfg.extraCount)};
   const compound=extendCompound(rows,game,mode,{bans:{main:excluded(cfg.mainMax,budget.main)}},seed);
   compound.single=single.main;
-  compound.independentSingle=false;
+  compound.independentSingle=branch;
   compound.exclusions=plan.exclusions;single.exclusions=plan.exclusions;compound.extra=[...budget.extra];compound.singleExtra=single.extra;
   Object.assign(compound,exactCoverage(game,budget.main.length,budget.extra.length));
   compound.additionalCost=game==='dlt'?3*compound.bets:null;
-  const summary='V18.54 '+text54[modes.indexOf(mode)]+' 单式从本人的复式产生，不强制换号。';
+  const summary=modern?'V18.56 '+(mode==='analyst'?text56(decision.z):text54[modes.indexOf(mode)]):'V18.54 '+text54[modes.indexOf(mode)]+' 单式从本人的复式产生，不强制换号。';
   for(const p of [single,compound]){
-    p.snapshot.policy=RULE54;
+    p.snapshot.policy=policy;
     p.snapshot.window=rows.length;p.snapshot.hash=hash(JSON.stringify(rows.map(x=>[x.issue,x.date,x.main,x.extra])));
-    p.snapshot.seed=RULE54+'|'+mode+'|'+rows[0].issue;
+    p.snapshot.seed=policy+'|'+mode+'|'+rows[0].issue;
     p.snapshot.extraCount=p.extra.length;
     p.shapePlan=null;p.shapeActual=null;p.softKills=null;p.summ.text=summary;
     p.explain=['main','extra'].flatMap(k=>p[k].map(n=>{
       const f=(k==='main'?plan.ranked:plan.rear).find(x=>x.n===n);
       return {kind:k,number:n,observed:f.thirty,expected:Math.min(rows.length,30)*cfg[k+'Count']/cfg[k+'Max'],miss:f.miss,score:f.score,
-        reason:explanation54(plan,modes.indexOf(mode),k,n)};
+        reason:modern?explain56(decision,modes.indexOf(mode),k,n):explanation54(plan,modes.indexOf(mode),k,n)};
     }));
   }
   return {source,stages:[mid,budget,final],gold:plan.gold,single,compound};
@@ -96,12 +99,12 @@ export function stagedResearch(history,game,mode,decision){
 export function researcherPlan(rows, game, mode, record, records=[]) {
   const saved = record?.picks?.find(p => p.mode === mode);
   const budget = record?.compoundPicks?.find(p => p.mode === mode);
-  if (!saved) return stagedResearch(rows, game, mode,decide54(rows,game,{records}));
+  if (!saved) return stagedResearch(rows, game, mode,decide56(rows,game,{records}));
   function restore(p) {
     return {...p, game, mode, exclusions:record.joint?.exclusions, explain:p.explanations || [],
       summ:{text:p.summary || '开奖前留档'}, published:true};
   }
-  return {single:restore(saved), compound:budget ? {...restore(budget),independentSingle:[RULE49,RULE48].includes(record.policy),single:saved.main,singleExtra:saved.extra} : null,
+  return {single:restore(saved), compound:budget ? {...restore(budget),independentSingle:record.policy===RULE56?!!(mode==='analyst'&&record.joint?.lab56.meta.replace):[RULE49,RULE48].includes(record.policy),single:saved.main,singleExtra:saved.extra} : null,
     source:record.columnSourceByMode?.[mode],gold:record.goldByMode?.[mode],stages:record.stagesByMode?.[mode]};
 }
 

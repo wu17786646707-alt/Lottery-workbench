@@ -1,3 +1,4 @@
+import {verifyAny56,RULE56,verify56} from './live56.js'
 import {keys55,tests55,titles55 as names,fields55,withJoint55,verify55,input55,triple55,evidence55} from './near55.js'
 import {stats55} from './stats55.js'
 import {decide54,verify54,RULE54} from './live54.js'
@@ -108,7 +109,7 @@ export function live55(g,h,log,health,now=new Date()){
  const c=issueContext(g,h,log,now),r=c.record
  const stop=()=>box(g+'next','02　/　开奖前核对','等待开奖同步',warn('开奖时间已过，或数据不完整。先同步最近开奖，本页暂不显示下期试算。'))
  if(!c.canRecommend||!c.targetIssue||h.length<60||health?.games?.[g]?.latestIssue>c.baseIssue||h[0].date>c.day||now.getTime()<drawDeadline(g,h[0].date)||c.targetDate!==nextRegularDate(g,h[0].date)||log.records.some(t=>t.game===g&&(t.baseIssue>c.baseIssue||t.actual?.issue>c.baseIssue))||log.records.filter(t=>t.game===g&&t.status==='pending'&&t.baseIssue===c.baseIssue).length>1)return stop()
- const run=r?.joint?.rule===RULE54?verify54(r,h):decide54(h,g,{records:log.records})
+ const run=r?.joint?.rule===RULE56?verify56(r,h)?.old:r?.joint?.rule===RULE54?verify54(r,h):decide54(h,g,{records:log.records})
  if(!run||r?.study55&&!verify55(r,h,false))return stop()
  const j=run.joint,z=withJoint55(h,g,j),plan=z.plans,tag=r?.study55?'随新方案存档':'独立试算'
  const cover=z.cover,ans=cover.via?('用「'+names[cover.via]+'」自然产生的 '+pretty(plan[cover.via][3])+' 替代重复的 A 单式，去重后可由 '+cover.before+' 种增至 '+cover.after+' 种。'):'本次没有符合条件的新整注，保留原样。'
@@ -151,7 +152,7 @@ function block(g,d,z,t){
 export function track55(g,rows,log,now=Date.now()){
  const all=log.records.filter(r=>r.game===g&&r.study55&&r.status==='settled')
  const view=all.slice().sort((a,b)=>b.targetDate.localeCompare(a.targetDate)).slice(0,30)
- const kept=view.filter(t=>all.filter(r=>r.targetDate===t.targetDate).length===1&&drawDeadline(g,t.targetDate)<now&&verify55(t,rows)&&verify54(t,rows))
+ const kept=view.filter(t=>all.filter(r=>r.targetDate===t.targetDate).length===1&&drawDeadline(g,t.targetDate)<now&&verify55(t,rows)&&verifyAny56(t,rows))
  return {kept,invalid:view.length-kept.length}
 }
 export function forward55(g,rows,log){

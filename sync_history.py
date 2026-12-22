@@ -272,3 +272,5 @@ def run():
 
 if __name__ == '__main__':
     run()
+    from recovery56 import update as supplement56
+    supplement56(DEST)

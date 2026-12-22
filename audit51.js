@@ -72,7 +72,7 @@ export function shapes51(g,j){
   return [shapeLabels[i],binLabel(g,i,d.from),binLabel(g,i,v)+' · '+pct(q[v]),binLabel(g,i,a[i]),d.active?'启用':'未启用']
  }))
  return body+note('主区五项形态用于比较一组号码能覆盖的形态。单项峰值独立展示，不把五个峰值拼成硬条件。大小以 '+(g==='ssq'?'17':'18')+' 起为大，比例按大比小、奇比偶表示。转移未通过历史检验时采用等可能组合分布。')+
- (j.lab54?note('A 取消锁胆，B 大底和精选分组取号，C 只对精选采用分组。复式考察所有子组合的形态分布，三组都允许重号。'):j.lab52?note((j.lab52.which==='A'?'A 使用原规则。':'A 已通过前瞻检验，采用联合改法。')+'B 只调整大底。C 在每层先保留主区顺位靠前的号码，余下两席按五项形态、排序和走势共同选择。副区从大底内按原排序、近 30 期和近 10 期的名次之和筛选。'):note('A 在 15 码阶段保留初选小池，再按五项形态、排序和走势选出复式，取消跨期强制换号。B、C 各按本人候选取舍。蓝球或后区单独按排名缩小，三人可以使用相同号码。'))
+ (j.lab56?note('A 主复式沿用原主线。单式可由另一组大底和精选补位，独立计算命中，不将两池合并计分。'):j.lab54?note('A 取消锁胆，B 大底和精选分组取号，C 只对精选采用分组。复式考察所有子组合的形态分布，三组都允许重号。'):j.lab52?note((j.lab52.which==='A'?'A 使用原规则。':'A 已通过前瞻检验，采用联合改法。')+'B 只调整大底。C 在每层先保留主区顺位靠前的号码，余下两席按五项形态、排序和走势共同选择。副区从大底内按原排序、近 30 期和近 10 期的名次之和筛选。'):note('A 在 15 码阶段保留初选小池，再按五项形态、排序和走势选出复式，取消跨期强制换号。B、C 各按本人候选取舍。蓝球或后区单独按排名缩小，三人可以使用相同号码。'))
 }
 function detail51(g,x,live=false,open=false){
  const {d,j,trace}=x
@@ -91,7 +91,7 @@ function detail51(g,x,live=false,open=false){
  const more=j.stages.map((t,i)=>note(labels[i]+'　'+pair(t))).join('')
  const dates=esc(d.date)+' · 基准 '+esc(num(g,x.base))+' · '+(live?'锁定 '+esc(x.id):j.lab54?'V18.54 历史模拟':j.lab52?'V18.52 历史模拟':'V18.51 历史模拟')
  const shadow=j.retention?.shadow
- return fold(title,note(dates)+note('实际开奖　'+pair(d))+table(['阶段','命中','本层新漏','留下的开奖号'],rows)+where+returned+
+ return fold(title,note(dates)+(j.lab56?.meta.replace?note('最后一列为独立补位单式，前三级仅显示主线路径。'):'')+note('实际开奖　'+pair(d))+table(['阶段','命中','本层新漏','留下的开奖号'],rows)+where+returned+
  fold('逐层号码与形态',more+shapes51(g,j))+(shadow?note('独立对照大底命中 '+hits(diagnose51([shadow],d)[0])+'，不写入主方案。'):'')+
  (live?'<a href="./selection.html?game='+g+'&amp;date='+esc(d.date)+'">查看当期选号过程 ›</a>':''),open)
 }

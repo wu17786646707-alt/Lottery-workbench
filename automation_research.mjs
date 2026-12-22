@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {RULE56,decide56,release56,verify56,sets56} from './live56.js'
 import {snapshot55,verify55} from './near55.js'
 import {RULE51,diagnose51} from './retain51.js'
 import {snapshot53,checkArchive53} from './lab53.js'
@@ -102,7 +103,7 @@ export function run(now=new Date(),root='.'){
      rec.outcomes52=tally52(draw,rec.joint.lab52.plans)
      rec.after52=add52(rec.joint.lab52.before,rec.joint.lab52.plans,draw)
     }
-    if([RULE51,RULE52,JOINT].includes(rec.joint?.rule)){
+    if([RULE51,RULE52,JOINT,RULE56].includes(rec.joint?.rule)){
      rec.retention51={stages:diagnose51(rec.joint.stages,draw,rec.joint.exclusions),
        shadow:diagnose51([rec.joint.retention.shadow],draw)[0]};
     }
@@ -118,6 +119,10 @@ export function run(now=new Date(),root='.'){
        alerts.push(GAMES[game].name+' '+draw.issue+' '+rec.studyError54)
       }
     }
+    if(rec.joint?.rule===RULE56){
+     rec.hits54=tally52(draw,rec.joint.lab54.sets)
+     rec.hits56=tally52(draw,sets56(rec.joint))
+    }
     if(rec.study55){
      try{
       if(!rec.hits54)throw Error('主方案无法核对')
@@ -128,6 +133,11 @@ export function run(now=new Date(),root='.'){
       rec.studyError55='短图及跨期频次试验未通过复核，本期不计入试验'
       alerts.push(GAMES[game].name+' '+draw.issue+' '+rec.studyError55)
      }
+    }
+    if(rec.joint?.rule===RULE56&&!verify56(rec,rows)){
+     delete rec.hits56
+     rec.studyError56='补位路径未能复核，本期不计入新旧对照'
+     alerts.push(game+' '+draw.issue+' '+rec.studyError56)
     }
     if(rec.study53){
      try{
@@ -157,13 +167,17 @@ export function run(now=new Date(),root='.'){
   if(priorRecord?.revisionKey&&priorRecord.joint?.stages&&priorRecord.stagesByMode){
    diagnostics[game].readiness='已有开奖前锁定，保留原版';continue;
   }
-  const revisionKey=hash(JSON.stringify([JOINT,acceptedFactor[game],processPolicy,rows.map(d=>[d.issue,d.date,d.main,d.extra])]));
+  const modern=now.getTime()>=release56
+  if(modern&&priorRecord){diagnostics[game].readiness='已有原始记录，不覆盖';continue}
+  if(modern&&records.some(t=>t.game===game&&t.status==='pending')){diagnostics[game].readiness='前期记录待核对，暂缓新建';continue}
+  const policy=modern?RULE56:processPolicy
+  const revisionKey=hash(JSON.stringify([modern?RULE56:JOINT,acceptedFactor[game],policy,rows.map(d=>[d.issue,d.date,d.main,d.extra])]));
   if(priorRecord?.revisionKey===revisionKey){
    diagnostics[game].readiness='已采用当前策略和最新历史';continue;
   }
   if(rows.length<60){diagnostics[game].readiness='新建研究尚需60期连续历史';continue;}
-  const decision=decide54(rows,game,{records});
-  check54(decision.joint,game);
+  const decision=modern?decide56(rows,game,{records}):decide54(rows,game,{records});
+  if(!modern)check54(decision.joint,game);
   const plans=Object.fromEntries(modes.map(mode=>[mode,stagedResearch(rows,game,mode,decision)]));
   const picks=MODES.map(mode=>{
    const pred=plans[mode]?.single ?? pickV15(rows,game,mode,{window:120,search:360});
@@ -174,8 +188,8 @@ export function run(now=new Date(),root='.'){
     return {mode,main:p.main,extra:p.extra,bets:p.bets,cost:p.cost,snapshot:p.snapshot,pattern:p.pattern,explanations:p.explain,summary:p.summ.text,shapePlan:briefShape(p.shapePlan),shapeActual:p.shapeActual,softKills:p.softKills};
   });
   const rec={joint:decision.joint,revisionKey,revision:(priorRecord?.revision??(priorRecord?1:0))+1,columnSourceByMode:Object.fromEntries(modes.map(m=>[m,plans[m].source])),goldByMode:Object.fromEntries(modes.map(m=>[m,plans[m].gold])),stagesByMode:Object.fromEntries(modes.map(m=>[m,plans[m].stages])),primaryCompoundMode:'analyst',compoundDecision:'A 提供主复式及单式，B、C 各提供一组单式。',id:hash(`${game}|${target}|${rows[0].issue}|${revisionKey}`),game,targetDate:target,baseIssue:rows[0].issue,
-   createdAt:now.toISOString(),policy:processPolicy,window:rows.length,
-   origin:"GitHub Actions public automation; not the user's private device records",status:'pending',picks,compoundPicks,featureSnapshot:{previousIssue:rows[0].issue,patternHistory:historicPatterns(rows,game,60),method:'V18.54 主方案保留原大底并取消锁胆。B 按冷热配额选择大底和精选，C 只改缩水。三组均保留五项形态和副区独立选择。',policy:processPolicy}};
+   createdAt:now.toISOString(),policy,window:rows.length,
+   origin:"GitHub Actions public automation; not the user's private device records",status:'pending',picks,compoundPicks,featureSnapshot:{previousIssue:rows[0].issue,patternHistory:historicPatterns(rows,game,60),method:modern?'V18.56 主线保留，A 单式按补位规则选用。B 和 C 沿用原法。':'V18.54 主方案保留原大底并取消锁胆。B 按冷热配额选择大底和精选，C 只改缩水。三组均保留五项形态和副区独立选择。',policy}};
   for(const [i,mode] of modes.entries()){
     const expected=rec.joint.review.panel[i];
     const stored=[plans[mode].source,...plans[mode].stages];
@@ -191,7 +205,8 @@ export function run(now=new Date(),root='.'){
     if(!rec.joint.review.choices[i].gold.every(n=>chain[3].main.includes(n)))throw Error('金胆流失');
     for(const [j,stage] of chain.entries())for(const part of ['main','extra']){
       const values=stage[part];
-      if(new Set(values).size!==values.length || (j && values.some(n=>!chain[j-1][part].includes(n))))
+      const parent=(modern&&!i&&j===3&&rec.joint.lab56.meta.replace)?rec.joint.lab56.path[2]:chain[j-1];
+      if(new Set(values).size!==values.length || (j && values.some(n=>!parent[part].includes(n))))
         throw Error('分层号码不一致');
     }
   }
@@ -215,7 +230,7 @@ export function run(now=new Date(),root='.'){
     checkArchive53(rec,rows,game,false)
    }catch(e){delete rec.study53;rec.studyError53='试验记录未通过校验'}
   }
-  if(!verify54(rec,rows))throw Error('V18.54 新记录无法在开奖前复现')
+  if(!(modern?verify56(rec,rows):verify54(rec,rows)))throw Error(policy+' 新记录无法在开奖前复现')
   if(index<0)records.push(rec);else records[index]=rec;
   changed=true;diagnostics[game].readiness='新建公开候选，待工作流提交到 GitHub';
  }
