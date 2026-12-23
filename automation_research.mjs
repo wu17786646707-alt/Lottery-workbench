@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {start57,saved57,freeze57,check57} from './archive57.js'
 import {RULE56,decide56,release56,verify56,sets56} from './live56.js'
 import {snapshot55,verify55} from './near55.js'
 import {RULE51,diagnose51} from './retain51.js'
@@ -139,6 +140,14 @@ export function run(now=new Date(),root='.'){
      rec.studyError56='补位路径未能复核，本期不计入新旧对照'
      alerts.push(game+' '+draw.issue+' '+rec.studyError56)
     }
+    if(saved57(rec)){
+     try{rec.hits57=check57(rec,rows,true)}
+     catch(e){
+      delete rec.hits57
+      rec.studyError57='V18.57 独立对照未通过复核，已排除'
+      alerts.push(game+' '+draw.issue+' '+rec.studyError57)
+     }
+    }
     if(rec.study53){
      try{
       rec.hits53=tally52(draw,rec.study53.plans)
@@ -225,6 +234,16 @@ export function run(now=new Date(),root='.'){
     rec.study55=snapshot55(rows,game,decision.joint)
     if(!verify55(rec,rows,false))throw Error('短图试验复算失败')
    }catch(e){delete rec.study55;rec.studyError55='短图试验没有建立，保留主方案'}
+   if(modern&&now.getTime()>=start57&&!saved57(rec)){
+    try{
+     rec.study57=freeze57(rec,rows,decision,rec.createdAt)
+     check57(rec,rows)
+    }catch(e){
+     delete rec.study57
+     rec.studyError57='V18.57 未建立独立记录，原方案保留'
+     alerts.push(game+' '+target+' '+rec.studyError57)
+    }
+   }
    try{
     rec.study53=snapshot53(rows,game,decision.joint.lab52.plans.A)
     checkArchive53(rec,rows,game,false)

@@ -1,0 +1,54 @@
+*{box-sizing:border-box}
+:root{--ink:#153430;--text:#526864;--line:#dce7e2;--jade:#0c6c5b;--green:#104740;--tint:#eaf6f1;--sand:#fdf5e5;--clay:#93491d}
+body{margin:0;color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;background:#f0f5f3}
+main{max-width:780px;margin:auto;padding:16px 13px max(20px,env(safe-area-inset-bottom))}
+header{padding:18px 20px 21px;background:linear-gradient(124deg,#113d39,#0c5851);border-radius:21px;color:white}
+a{color:var(--jade);text-decoration:none;font-weight:650}
+a,summary{touch-action:manipulation}
+a:focus-visible,summary:focus-visible{outline:3px solid #e4a645;outline-offset:2px}
+header a{color:#f6fffd}
+.head,.split,footer{display:flex;align-items:center;justify-content:space-between}
+.head>span{font-size:12px;letter-spacing:.05em;margin:0 auto 0 8px;color:#bbe5d7}
+.head nav{display:flex;padding:3px;background:#ffffff21;border-radius:12px}
+.head nav a{padding:5px 11px;font-size:14px;border-radius:9px}
+.head nav a[aria-current]{background:#f9fffd;color:var(--green)}
+h1{font-size:clamp(23px,5.7vw,30px);line-height:1.35;letter-spacing:-.035em;margin:24px 0 4px}
+h2{font-size:19px;line-height:1.45;margin:2px 0 7px}
+h3{font-size:16px;margin:17px 0 7px}
+p{color:var(--text);margin:6px 0;font-size:15px}
+header p{color:#c2e7df;margin:0;font-size:13px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);position:sticky;top:0;z-index:2;padding:11px 0;background:#f0f5f3}
+.tabs a{text-align:center;padding:9px 2px;color:#556662;background:#e1ebe6;border-radius:10px;margin:0 2px;font-size:14px}
+.tabs a[aria-current]{color:white;background:var(--green)}
+article{padding:18px;background:white;border:1px solid var(--line);border-radius:18px;margin-bottom:12px;box-shadow:0 2px 6px #132b2004;overflow-wrap:anywhere}
+.label{color:var(--jade);font-size:14px;font-weight:750;letter-spacing:.055em}
+.pill{display:inline-block;font-size:12px;font-weight:600;color:var(--jade);background:var(--tint);border-radius:7px;padding:3px 8px}
+.warn,.note{border-radius:11px;padding:11px 12px;margin:12px 0;font-size:14px;background:var(--sand);color:var(--clay)}
+.note{background:var(--tint);color:var(--green)}
+.pick{padding:10px 0;border-bottom:1px solid var(--line)}
+.pick:last-child{border-bottom:0}
+.pick small{font-size:14px;display:block;margin-bottom:2px;color:var(--text)}
+.num{font:650 15px/1.8 ui-monospace,SFMono-Regular,Menlo,monospace;word-spacing:.01em;color:#9b3831}
+.num b{color:#225a9e;font-weight:700;white-space:nowrap}
+.focus{background:#f2f9f5;padding:12px 13px;border-radius:10px;border:0;margin:8px 0}
+.focus small{color:var(--jade);font-weight:650}
+.table{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;white-space:nowrap}
+th,td{padding:9px 5px;border-bottom:1px solid #e5eee9}
+th:first-child,td:first-child{text-align:left}
+th{color:#526864;font-size:12px;font-weight:600;background:#f3f7f5}
+tbody tr:last-child td{border:0}
+tr.active{background:var(--tint);font-weight:700;color:var(--green)}
+details{border-top:1px solid var(--line);margin-top:10px}
+summary{padding:13px 1px 7px;font-size:14px;cursor:pointer;font-weight:650;color:var(--green)}
+summary span{display:block;float:right;font-weight:500;color:#4c6964;font-size:13px}
+summary:after{content:'';display:table;clear:both}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:13px 0}
+.kpis div{background:#f1f7f4;padding:12px;border-radius:10px}
+.kpis small{color:var(--text);font-size:12px}
+.kpis b{display:block;font-size:clamp(17px,4.6vw,23px);font-weight:700}
+.muted,footer p{font-size:12px;color:#61746e}
+footer{flex-wrap:wrap;margin:18px 5px 8px;font-size:14px}
+footer p{width:100%;margin:9px 0}
+@media(max-width:440px){main{padding:10px 10px 26px}article,header{padding:15px}.head nav a{padding:5px 9px}h2{font-size:18px}.num{font-size:14px}th,td{padding:8px 4px}.head>span{margin-left:5px}}
+@media(max-width:345px){.head>span{display:none}article{padding:12px}.num{font-size:14px}table{font-size:13px}}
