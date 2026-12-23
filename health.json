@@ -1,21 +1,21 @@
 {
   "schema": "lottery-health-v1",
-  "generatedAt": "2026-12-22T20:31:33.846Z",
+  "generatedAt": "2026-12-23T08:45:54.439Z",
   "games": {
     "ssq": {
       "latestIssue": "2026147",
       "latestDate": "2026-12-22",
       "expectedBySchedule": "2026-12-22",
       "sourceRows": 3544,
-      "independentlyVerified": 45,
-      "sourceVerification": "single-source",
-      "lastCheckAt": "2026-12-22T20:31:33.846Z",
+      "independentlyVerified": 46,
+      "sourceVerification": "cross-checked",
+      "lastCheckAt": "2026-12-23T08:45:54.439Z",
       "firstObservedAt": "2026-12-22T20:31:33.846Z",
       "statusCode": "on-schedule",
       "delayDays": 0,
       "freshness": "最新开奖覆盖常规日程",
       "settlement": "已核对22条，暂无逾期待核对记录",
-      "officialError": "HTTP Error 403: Forbidden",
+      "officialError": "",
       "mirrorError": ""
     },
     "dlt": {
@@ -25,7 +25,7 @@
       "sourceRows": 2964,
       "independentlyVerified": 2,
       "sourceVerification": "single-source",
-      "lastCheckAt": "2026-12-22T20:31:33.846Z",
+      "lastCheckAt": "2026-12-23T08:45:54.439Z",
       "firstObservedAt": "2026-12-21T22:10:35.652Z",
       "statusCode": "on-schedule",
       "delayDays": 0,
@@ -36,7 +36,6 @@
     }
   },
   "alerts": [
-    "双色球 官方独立核验失败：HTTP Error 403: Forbidden",
     "超级大乐透 官方独立核验失败：HTTP Error 567: Unknown Status"
   ],
   "note": "绿色任务仅说明代码执行成功。数据时效、独立核验和研究核对需要分别检查；常规开奖日可能遇到假期调整。"
