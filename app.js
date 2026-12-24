@@ -139,6 +139,7 @@ function gameBar50(){
   const selected=b.dataset.game===g;
   b.setAttribute('aria-pressed',String(selected));b.classList.toggle('active',selected)
  }
+ if(el('lab58'))el('lab58').href='./audit58.html?game='+g;
  if(el('lab57'))el('lab57').href='./audit57.html?game='+g;
  if(el('lab55'))el('lab55').href='./recent55.html?game='+g;
  el('lab54').href='./retention.html?game='+g+'#new54';
@@ -156,15 +157,17 @@ function renderToday50(){
   const v=board50(g,rows,ui.publicLog,ui.health);
   key50={g,rows,log:ui.publicLog,allow:c.canRecommend,status,base:c.baseIssue};
   const markup=html50(v);
+  const note58=el('state58');
+  if(note58)note58.textContent=!v.pause&&v.lock?'原单 '+v.lock.tickets+' 注 · '+v.lock.unique+' 种 · '+(v.lock.tickets>v.lock.unique?'核对 '+(v.lock.tickets-v.lock.unique)+' 注重复':'逐层查漏号'):'V18.58 · 回算与提前留档分开核对';
   if(markup!==lastBoard50){slot.innerHTML=markup;lastBoard50=markup}
- }catch(e){slot.textContent='暂时无法显示本期方案，请同步核对数据。';lastBoard50='';key50=null}
+ }catch(e){if(el('state58'))el('state58').textContent='查看历史回算';slot.textContent='暂时无法显示本期方案，请同步核对数据。';lastBoard50='';key50=null}
 }
 function renderAll(){gameBar50();renderToday50();const nav48=el('nav48');if(nav48)nav48.href='./five.html?game='+ui.game;const nav47=el('combo47Nav');if(nav47)nav47.href='./combo47.html?game='+ui.game;for(const id of ['signalsNav','signalsTrend'])el(id).href='./signals.html?game='+ui.game;ensureCandidates();for(const n of document.querySelectorAll('[data-joint-panel]'))n.innerHTML=researchCardsHTML();const rows=getRows(),r=gameRule(),meta=ui.state.meta.provenance?.[ui.game]||{},records=ui.state.records.filter(x=>x.game===ui.game);el('topCount').textContent=rows.length+' 期';el('latestIssue').textContent=rows[0]?`最近已开奖 ${rows[0].issue}`:'未同步开奖';el('metricCount').textContent=rows.length.toLocaleString('zh-CN');el('metricIssue').textContent=rows[0]?.issue||'—';el('metricDate').textContent=rows[0]?.date||'等待数据';el('metricQuality').textContent=rows.length?(rows[0].verification==='cross-checked'?'已交叉核验':'单源/待核验'):'暂无数据';el('metricQualityExplain').textContent=(rows.filter(x=>x.verification==='cross-checked').length)+'期标记双源核验';el('metricRecords').textContent=records.length;
  el('latestInfo').textContent=rows[0]?`${rows[0].issue} 期 · ${rows[0].date}`:'请进入数据中心同步';el('latestBalls').innerHTML=rows[0]?coloredBalls(rows[0].main,rows[0].extra):'<span class="sub">尚无号码，不展示模拟开奖</span>';el('latestVerify').textContent=rows[0]?.verification==='cross-checked'?'双源核验':rows[0]?'非独立双源':'未取得数据';
  renderIssueBanner();el('homeCandidateList').innerHTML=researchCardsHTML();el('freshnessStatus').textContent=rows.length&&meta.stale?'⚠ 最近记录可能滞后，请到数据中心核验官方开奖':rows.length?'依据已收录真实数据生成':'请先同步历史开奖记录';
  const done=records.map(rec=>({rec,draw:nextDraw(ui.state.draws[rec.game],rec.baseIssue)}));const matched=done.filter(x=>x.draw).length;el('homeResearch').innerHTML=`<p><strong>下一目标：${E(fmtTarget(currentIssue()))}</strong>。以下本机锁定与 GitHub 公开提前研究档案彼此独立。</p><p><strong>${records.length}</strong> 份本机研究快照，<strong>${matched}</strong> 份已可核对下一期开奖。</p><p class="sub">本机时间锁定不可作第三方防篡改证明；历史模拟战绩不会混进实盘成绩。</p>`;
  el('boardMainLabel').textContent=r.mainName+'（选'+r.mainCount+'个）';el('boardExtraLabel').textContent=r.extraName+'（选'+r.extraCount+'个）';el('storeLabel').textContent=storageName();el('storageNotice').textContent=`当前持久化方式：${storageName()}。请定期导出完整备份。更新网页前先备份；清除 Safari 网站数据可能丢失本机研究档案。`;
- renderPublicLog();el('syncSummary').textContent=ui.state.meta.status||'尚未同步';el('versionInfo').textContent=`界面 V18.57 / 主规则 V18.56 / 旧版对照 V18.54 / 基础数据模块 ${VERSION} / ${storageName()}；前端同步为打开网页后尝试。`;renderPage();}
+ renderPublicLog();el('syncSummary').textContent=ui.state.meta.status||'尚未同步';el('versionInfo').textContent=`界面 V18.58 / 主规则 V18.56 / 旧版对照 V18.54 / 基础数据模块 ${VERSION} / ${storageName()}；前端同步为打开网页后尝试。`;renderPage();}
 function renderPatternStats(){
  const rows=getRows();if(!el('patternStats'))return;
  if(rows.length<31){el('patternStats').textContent='至少需要31期才能比较重号和连号';return}
@@ -365,6 +368,6 @@ async function init(){
   try{renderAll()}catch(renderError){console.error('启动备用界面也失败',renderError)}
   notify('页面初始化异常，请尝试“同步”；原有 GitHub 开奖文件未删除。'+e.message,true);
  }
- if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js?v=18.57').catch(()=>{});
+ if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js?v=18.58').catch(()=>{});
 }
 init();

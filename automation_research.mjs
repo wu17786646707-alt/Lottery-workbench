@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {freeze58,check58,saved58,start58} from './archive58.js'
 import {start57,saved57,freeze57,check57} from './archive57.js'
 import {RULE56,decide56,release56,verify56,sets56} from './live56.js'
 import {snapshot55,verify55} from './near55.js'
@@ -148,6 +149,14 @@ export function run(now=new Date(),root='.'){
       alerts.push(game+' '+draw.issue+' '+rec.studyError57)
      }
     }
+    if(saved58(rec)){
+     try{rec.hits58=check58(rec,rows,true)}
+     catch(e){
+      delete rec.hits58
+      rec.studyError58='V18.58 未通过复核，暂停计分'
+      alerts.push(game+' '+draw.issue+' '+rec.studyError58)
+     }
+    }
     if(rec.study53){
      try{
       rec.hits53=tally52(draw,rec.study53.plans)
@@ -242,6 +251,16 @@ export function run(now=new Date(),root='.'){
      delete rec.study57
      rec.studyError57='V18.57 未建立独立记录，原方案保留'
      alerts.push(game+' '+target+' '+rec.studyError57)
+    }
+   }
+   if(modern&&now.getTime()>=start58&&!saved58(rec)){
+    try{
+     rec.study58=freeze58(rec,rows,decision,rec.createdAt)
+     check58(rec,rows)
+    }catch(e){
+     delete rec.study58
+     rec.studyError58='未能保存 V18.58 对照，保留原单'
+     alerts.push(game+' '+target+' '+rec.studyError58)
     }
    }
    try{
