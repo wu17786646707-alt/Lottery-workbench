@@ -1,13 +1,12 @@
 import {overview56,audit56,compare56} from './review56.js'
-import {drawDeadline,issueContext} from './issue-context.js'
-import {compare55,live55,history55,forward55,replay55,policy55} from './report55.js'
+import {compare55,history55,forward55,replay55,policy55} from './report55.js'
 import {decide54} from './live54.js'
 import {consecutive47} from './combo47.js?v=18.48'
 const g=new URLSearchParams(location.search).get('game')==='dlt'?'dlt':'ssq'
 const el=id=>document.getElementById(id)
 el(g+'55').setAttribute('aria-current','page')
 el('back').href='./index.html?game='+g
-el('links55').innerHTML=[['实盘','actual56'],['近 30 期','recent56'],['逐号',g+'next'],['历史',g+'test'],['旧版回放','replay']].map(([v,k])=>'<a href="#'+k+'">'+v+'</a>').join('')
+el('links55').innerHTML=[['已开奖','actual56'],['近 30 期','recent56'],['前三期',g+'trip'],['历史',g+'test'],['旧版回放','replay']].map(([v,k])=>'<a href="#'+k+'">'+v+'</a>').join('')
 el('branch56').innerHTML=overview56(g)
 el('archive').innerHTML=history55(g)
 el('method').innerHTML=policy55(g)
@@ -20,25 +19,8 @@ async function load(){
  const h=(await read('history'))[g],target=el('rows55')
  if(!consecutive47(h.slice().reverse(),g))throw Error('期次或号码不合法')
  el('last').innerHTML=compare55(g,h)
- const log=await read('research'),health=await read('health')
- function fresh(){
-  try{el('live').innerHTML=live55(g,h,log,health)}
-  catch{el('live').textContent='当前方案核对失败，已暂停本期试算。'}
- }
- const deadline=drawDeadline(g,issueContext(g,h,log).targetDate)
- let timer,expired=Date.now()>=deadline
- fresh()
- function expire(){
-  clearTimeout(timer)
-  if(expired||!Number.isFinite(deadline))return
-  const delay=deadline-Date.now()
-  if(delay>0){timer=setTimeout(expire,Math.min(delay,86400000));return}
-  expired=true
-  fresh()
- }
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)expire()})
- window.addEventListener('pageshow',expire)
- expire()
+ const log=await read('research')
+ el('live').innerHTML='<p class="call">旧版对照只在开奖后展示。<a href="./index.html?game='+g+'">返回本期查看原单 ›</a></p>'
  el('future').innerHTML=forward55(g,h,log)
  if(g==='dlt'){
   import('./dlt-loss551.js').then(lab=>{
@@ -69,7 +51,7 @@ async function load(){
 }
 load().catch(()=>{
  if(!el('last').children.length)el('last').textContent='最新开奖数据无法核对，固定样本仍可查看。'
- el('live').textContent='请同步完整开奖与公开记录后再查看本期。'
+ el('live').innerHTML='<p class="call"><a href="./index.html?game='+g+'">返回本期查看原单 ›</a></p>'
  el('rows56').textContent='缺少开奖数据，未显示动态试算。'
  el('rows55').textContent='缺少完整数据，未显示动态试算。'
 })

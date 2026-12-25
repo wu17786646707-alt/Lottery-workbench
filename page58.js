@@ -1,6 +1,6 @@
-import {recordStage} from './issue-context.js'
+import {stat59,results59} from './view59.js'
 import {check58,saved58} from './archive58.js'
-import {study58,case58,article,now58,showIssue} from './view58.js'
+import {study58,case58,article,showIssue} from './view58.js'
 import {decide56} from './live56.js'
 import {inputs58} from './inputs58.js'
 import {evaluate58,design58,scoreD58} from './retain58.js'
@@ -12,15 +12,16 @@ const game=g==='dlt'?'大乐透':'双色球'
 const summary=stats58[g].all
 el('sub').textContent=game+' · '+(g==='dlt'?'5+2':'6+1')+' 须出现在同一注。大底和精选只算覆盖。'
 el(g).setAttribute('aria-current','page')
-for(const k of ['home','back'])el(k).href='./index.html?game='+g+'&v=1858'
+for(const k of ['home','back'])el(k).href='./index.html?game='+g+'&v=1861'
 el('prior').href='./audit57.html?game='+g
 el('traces').href='./recent55.html?game='+g
-el('study').innerHTML=study58(g)
+el('study').innerHTML=(g==='ssq'?stat59():'')+study58(g)
 let hydrated=false,historyRows
 function tabs(){
- const tab=['review','study'].includes(location.hash.slice(1))?location.hash.slice(1):'now'
+ const tab=['now','review','study'].includes(location.hash.slice(1))?location.hash.slice(1):'review'
  for(const a of document.querySelectorAll('#tabs a')){
   const name=a.hash.slice(1)
+  if(name==='now')a.textContent='本期入口'
   el(name).hidden=tab!==name
   if(name===tab)a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')
@@ -58,29 +59,14 @@ const read=async name=>{
  if(!res.ok)throw Error()
  return res.json()
 }
-const late=()=>{el('now').innerHTML=info('目前没有能复核的开奖前试算，或目标已到开奖时间。原单继续保留，请在首页同步数据。')}
-let current
-function refreshAllowance(){
- if(current&&recordStage(current)==='overdue'){current=null;late()}
-}
-window.addEventListener('pageshow',refreshAllowance)
-document.addEventListener('visibilitychange',refreshAllowance)
-setInterval(refreshAllowance,15000)
+el('now').innerHTML=info('本页只在开奖后展示比较。<a href="./index.html?game='+g+'">返回本期查看原单 ›</a>')
 async function load(){
  const [h,rs,health]=await Promise.all(['history','research','health'].map(read))
- const a=h[g],all=rs.records.filter(r=>r.game===g),wait=all.filter(r=>r.status==='pending')
+ const a=h[g],all=rs.records.filter(r=>r.game===g)
  if(!a.length||health.games[g].latestIssue!==a[0].issue)throw Error()
  historyRows=a
- if(location.hash==='#review'&&!hydrated)historyBlock(a)
+ if(!el('review').hidden&&!hydrated)historyBlock(a)
  const conflict=r=>all.filter(t=>t.targetDate===r.targetDate||r.id===t.id).length!==1
- const r=wait[0]
- try{
-  if(!r||wait.length!==1||conflict(r)||recordStage(r)==='overdue'||Date.parse(saved58(r)?.stamp)>Date.now())throw Error()
-  check58(r,a)
-  current=r
-  el('now').innerHTML=now58(g,r,saved58(r),a[0].verification)
-  refreshAllowance()
- }catch{late()}
  const ended=all.filter(t=>t.status==='settled'&&(saved58(t)||t.studyError58)).sort((a,b)=>b.targetDate.localeCompare(a.targetDate)).slice(0,30)
  const results=[]
  for(const q of ended){
@@ -92,12 +78,11 @@ async function load(){
   await new Promise(res=>setTimeout(res,2))
  }
  const n=results.length
- el('live').innerHTML=article('开奖前留档 · 最近 30 条','已核验 '+n+' 期',
+ el('live').innerHTML=(g==='ssq'?results59(results,a):'')+article('开奖前留档 · 最近 30 条','已核验 '+n+' 期',
  '<p>只收录安装时或之后在开奖前独立留档、开奖后可复算的记录。'+(ended.length-n)+' 条未通过核对。'+(n?'':'首次安装后需要等待对应期次开奖。')+'</p>'+
  (n?'<p>同注全中期数　原单 '+results.filter(v=>v.out.V.met[0]).length+'　只去整注重复 '+results.filter(v=>v.out.D.met[0]).length+'　三项合用 '+results.filter(v=>v.out.J.met[0]).length+'</p>':'')+
  results.map(({q,out})=>'<details><summary>第 '+showIssue(g,q.actual.issue)+' 期 · '+q.targetDate+'</summary>'+case58(g,q.actual,saved58(q).data,out,'独立留档 · 通过复核')+'</details>').join(''))
 }
 load().catch(()=>{
- late()
  el('live').innerHTML=info('数据尚未同步。未核实的记录不计分，请查看历史回算。')
 })

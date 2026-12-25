@@ -141,3 +141,52 @@
 .lead-board .coverage-audit figcaption{font-size:13px;flex:1 1 168px}
 .lead-board .coverage-audit small{color:#365b60}
 .lead-board [data-ticket-signals] figure{margin:6px 0;overflow-wrap:anywhere}
+
+/* V18.60. Dashboard status, research comparisons and phone navigation. */
+body.v50 #home .stamp60{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;padding:10px 2px;color:#42645a;font-size:13px;line-height:1.45;font-variant-numeric:tabular-nums}
+body.v50 #home .stamp60 strong{font-size:13px;color:#173c35}
+body.v50 #home .stamp60[data-state="wait"]{margin:9px 0 10px;background:#fff4e1;color:#774019;border:1px solid #ecd5ac;border-radius:13px;padding:10px 12px}
+body.v50 #home .stamp60[data-state="wait"] strong{color:#773816}
+body.v50 #home .stamp60 span{flex-basis:100%;overflow-wrap:anywhere}
+body.v50 #home .stamp60 small{font-size:12px}
+body.v50 #home #lab60{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:68px;border:1px solid #c7ded6;border-radius:16px;background:#fff;padding:10px 14px;text-decoration:none;box-shadow:0 1px 3px #14362906;color:#13483e;margin:0 0 8px}
+body.v50 #home #lab60:active{background:#e5f7ef}
+.label60,.more60{display:flex;align-items:center;gap:10px}
+.label60{font-size:16px;font-weight:730}
+.label60 svg{background:#e1f3ea;border-radius:12px;padding:8px;stroke:#12614f;stroke-linecap:round;stroke-width:2;fill:none;width:39px;height:39px;flex:none}
+.label60 small{display:block;font-weight:540;font-size:12px;color:#41635c;margin-top:2px}
+.more60{font-size:12px;color:#46645e;text-align:right}
+.more60 b{font-size:22px;color:#1d695d;font-weight:500}
+body.v50 #home .quick51{margin-bottom:8px}
+body.v50 #home .quick51>*,body.v50 #trend .quick51>a{min-height:44px}
+body.v50 #home .board50{margin-top:12px}
+body.v50 #home .base60{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0}
+body.v50 #home .base60 button{background:#fff;color:#164e43;border-color:#dce7e4;min-height:44px;font-size:14px}
+body.v50 #home #tools60 .list60{padding:0 10px 3px}
+body.v50 #home #tools60 .entry53[hidden]{display:none}
+body.v50 #home #tools60 .entry53 small{font-size:12px}
+body.v50 #home #tools60 .entry53{margin-bottom:8px}
+body.v50 #home #tools60 .pair54 #lab55{background:#fff;color:#13534b;border:1px solid #dce5df;margin-bottom:8px}
+body.v50 #home #tools60 .pair54 #lab55 small{color:#416a61}
+body.v50 #home #tools60+details{margin-top:10px}
+body.v50 #home .stamp60 button{min-height:38px;padding:6px 10px;border-radius:10px;color:#6a3911;background:#fff;border:1px solid #ecd4ae;font-size:13px}
+body.v50 #home .stamp60 button:disabled{opacity:.85}
+body.v50 .page :where(input,select,textarea),body.v50 .control-row>label{min-width:0;max-width:100%}
+body.v50 #trend .quick51 :is(a:focus-visible,a:active){background:#e4f8ec;color:#104d44}
+body.v50 #trend article[id],body.v50 #patternStats{scroll-margin-top:10px}
+body.v50 .dock50 #more50[aria-current=page]{background:#e3f3ea;color:#005b4b}
+body.v50 .page :where(.scroll-plot,.matrix-wrap,.table-scroll){overscroll-behavior-x:contain}
+body.v50 #trend th:first-child,body.v50 #trend td:first-child{font-variant-numeric:tabular-nums}
+@media (max-width:600px){
+ body.v50 .page :is(input,select,textarea){font-size:16px}
+ body.v50 .page :is(.inline-actions,.primary-row,.panel-head,.page-head,.control-row)>button,body.v50 .page :is(input[type="number"],input[type="text"],select){min-height:44px}
+ body.v50 .page .inline-actions button,body.v50 .page .primary-row button{white-space:normal}
+ body.v50 #trend .page-head{flex-wrap:wrap}
+ body.v50 #trend .page-head>button{font-size:14px}
+ body.v50 .page :is(.item,.panel,.page-head){overflow-wrap:anywhere;min-width:0}
+ body.v50 #trend .matrix-table{font-size:12px}
+ body.v50 #trend .matrix-table :is(td,th){min-width:30px}
+ body.v50 #trend .matrix-table :is(th:first-child,td:first-child){min-width:75px}
+}
+@media(max-width:365px){.label60 svg{display:none}.more60{gap:6px}body.v50 #home #lab60{padding:8px 10px}.label60 small{font-size:11px}body.v50 #home #tools60 .pair54{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

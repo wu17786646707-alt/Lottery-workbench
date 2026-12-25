@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b413e"><meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self';style-src 'self';connect-src 'self';object-src 'none';base-uri 'self';form-action 'none'">
+<title>双彩研究室 · 同金额回测</title><link rel="stylesheet" href="./compare60.css">
+</head>
+<body><main>
+<header>
+<nav class="top"><a id="home60" href="./index.html">‹ 工作台</a><span>V18.60</span><a id="ssq" href="?game=ssq">双色球</a><a id="dlt" href="?game=dlt">大乐透</a></nav>
+<h1>同样的钱，能多留几注？</h1>
+<p id="caption60">正在读取历史回算…</p>
+</header>
+<nav class="links"><a href="#aggregate">方案比较</a><a href="#one">逐期复核</a><a href="#log">提前留档</a></nav>
+<section id="aggregate">
+<div class="bar"><h2>同一注命中</h2>
+<label><span class="off">统计范围</span><select id="range60"><option value="all">全部回算</option><option value="n10">最近 10 期</option><option value="n30">最近 30 期</option><option value="n300">最近 300 期</option><option value="early">历史前段</option><option value="middle">历史中段</option><option value="late">历史后段</option></select></label></div>
+<div id="metrics60" aria-live="polite"></div></section>
+<section id="one"><small>只用开奖前的数据重新生成</small><h2>逐期复核</h2>
+<p id="base60"></p><div class="bar"><label>期号 <select id="select60" disabled></select></label><label>方案 <select id="variant60"></select></label></div>
+<div class="jump"><input type="text" id="seek60" inputmode="numeric" maxlength="7" aria-label="输入完整期号" placeholder="输入期号直达"><button type="button" id="find60">查本期</button></div><p id="seekResult60" role="status"></p>
+<div class="jump" id="jump60"></div><div id="lookup60" aria-live="polite">正在校验历史顺序…</div></section>
+<section id="log"><small>与历史回算分开统计</small><h2>安装后新建的提前留档</h2>
+<div id="forward60" aria-live="polite">正在检查独立记录…</div></section>
+<footer><a id="before60" href="./audit58.html">查看之前的对照与补位 ›</a>
+<p>每套方案独立核对。对照结果不叠加，未假定已购票。请勿据此增加投入。</p></footer>
+</main><script type="module" src="./panel60.js?v=18.61"></script></body></html>

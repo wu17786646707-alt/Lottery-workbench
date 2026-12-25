@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import {freeze60,verify60} from './method60.js'
+import {freeze59,verify59} from './bridge59.js'
 import {freeze58,check58,saved58,start58} from './archive58.js'
 import {start57,saved57,freeze57,check57} from './archive57.js'
 import {RULE56,decide56,release56,verify56,sets56} from './live56.js'
@@ -157,6 +159,22 @@ export function run(now=new Date(),root='.'){
       alerts.push(game+' '+draw.issue+' '+rec.studyError58)
      }
     }
+    if(game==='ssq'&&rec.study59){
+     try{rec.hits59=verify59(rec,rows,true)}
+     catch{
+      delete rec.hits59
+      rec.studyError59='V18.59 单式对照未通过复核，暂停计分'
+      alerts.push(game+' '+draw.issue+' '+rec.studyError59)
+     }
+    }
+    if(rec.study60){
+     try{rec.hits60=verify60(rec,rows,true)}
+     catch{
+      delete rec.hits60
+      rec.studyError60='V18.60 独立试算未能复核，已排除'
+      alerts.push(game+' '+draw.issue+' '+rec.studyError60)
+     }
+    }
     if(rec.study53){
      try{
       rec.hits53=tally52(draw,rec.study53.plans)
@@ -261,6 +279,26 @@ export function run(now=new Date(),root='.'){
      delete rec.study58
      rec.studyError58='未能保存 V18.58 对照，保留原单'
      alerts.push(game+' '+target+' '+rec.studyError58)
+    }
+   }
+   if(modern&&game==='ssq'&&rec.baseIssue>='2026148'&&rec.study58){
+    try{
+     rec.study59=freeze59(rec,rows,decision)
+     verify59(rec,rows)
+    }catch{
+     delete rec.study59
+     rec.studyError59='未能保存 V18.59 独立对照，原单不变'
+     alerts.push(game+' '+target+' '+rec.studyError59)
+    }
+   }
+   if(modern&&rec.study58&&rec.baseIssue>=(game==='ssq'?'2026148':'2026147')&&now.getTime()>=Date.parse('2026-12-25T00:00:00+08:00')){
+    try{
+     rec.study60=freeze60(rec,rows,decision)
+     verify60(rec,rows)
+    }catch{
+     delete rec.study60
+     rec.studyError60='V18.60 同金额对照未建立，原单保留'
+     alerts.push(game+' '+target+' '+rec.studyError60)
     }
    }
    try{

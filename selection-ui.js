@@ -73,6 +73,7 @@ function positionTotals(s,title){
  '<p>四金胆命中 0／1／2／3／4 个的期数依次为 <strong>'+s.hist.join(' / ')+'</strong>。实际共中 '+s.goldHits+' 个；从相同 15 码池随机挑 4 个的条件期望为 '+(s.poolHits*4/15).toFixed(1)+' 个。</p>'+
  '<p>独立蓝球试验从 8 个缩到 4 个、再到 1 个，分别覆盖 '+s.blueSteps.join(' / ')+' 期。</p>');
 }
+const guidance61=game=>'<p class="note">试验只在开奖后展示。<a href="./index.html?game='+game+'">返回本期查看原单 ›</a></p>';
 function viewPosition(){
  const s=db.selection.positionStudy;
  if(!s){$('filters').innerHTML='';return note('本期补位试验尚未生成，请在数据任务完成后刷新。');}
@@ -82,7 +83,8 @@ function viewPosition(){
  let header=hero('双色球 · B 经验研究员','龙头与凤尾补位','两组都用 8 红 1 蓝、28 注、56 元。用同一个蓝球，单独比较换红球的效果。');
  const selected=locks.find(l=>l.targetDate===state.positionDate)??locks[0];
  $('filters').innerHTML=locks.length?'<div class="filters">'+select('positionDate','开奖前锁定记录',Object.fromEntries(locks.map(l=>[l.targetDate,l.targetDate+' · '+(drawFor(l)?.issue??pendingLabel(l))])),selected.targetDate)+'</div>':'';
- if(selected){
+ if(selected&&!drawFor(selected))header+=guidance61('ssq');
+ else if(selected){
   const t=selected.trial,draw=drawFor(selected);
   header+=card('目标开奖日 '+selected.targetDate,'<p>依据 '+esc(t.windowEnd)+' 至 '+esc(t.baseIssue)+' 期。北京时间 '+esc(new Date(selected.createdAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}))+' 单独锁定。</p>'+
     t.aims.map(a=>'<p><strong>'+a.role+' '+pad(a.number)+'</strong> · 近 30 期在该位置出现 '+a.count+' 次。'+(a.dropped?'从池外补入，换出 '+pad(a.dropped)+'。':t.base.includes(a.number)?'已在原票中。':'已在初选池中，本规则不补入。')+'</p>').join('')+
@@ -224,7 +226,7 @@ function roads(r){
    const a=stats[k],total=a.groups.flat().length;
    s+=card(partNames[state.game][i]+'分布','<table><thead><tr><th>路数</th><th>球次</th><th>近 30 期</th><th>理论</th></tr></thead><tbody>'+a.groups.map((g,j)=>'<tr><td>'+j+' 路</td><td>'+a.counts[j]+'</td><td>'+(100*a.counts[j]/a.total).toFixed(1)+'%</td><td>'+(100*g.length/total).toFixed(1)+'%</td></tr>').join('')+'</tbody></table><details><summary>逐号查路数</summary>'+a.groups.map((g,j)=>'<p>'+j+' 路 · '+list(g)+'</p>').join('')+'</details>'+(r.actual?note('当期开出 '+list(r.actual[k])+'，路比 '+roadCounts(r.actual[k]).join('∶')+'。'):''));
  }
- const tickets=r.compoundPicks?.filter(p=>researchers[p.mode])??[];
+ const tickets=settled(r)&&r.status!=='pending'?r.compoundPicks?.filter(p=>researchers[p.mode])??[]:[];
  if(tickets.length)s+=card('当期预算复式的路比','<table><tr><th>研究员</th><th>'+partNames[state.game][0]+'</th><th>'+partNames[state.game][1]+'</th></tr>'+tickets.map(p=>'<tr><td>'+esc(researchers[p.mode])+'</td><td>'+roadCounts(p.main).join('∶')+'</td><td>'+roadCounts(p.extra).join('∶')+'</td></tr>').join('')+'</table>');
  return s;
 }
@@ -237,6 +239,10 @@ function render(){const nav=document.getElementById('combo47Entry');if(nav)nav.h
  if(state.view==='positions'){$('content').innerHTML=viewPosition();return;}
  const rec=makeFilters();
  const a48=$('fromSelection');if(a48)a48.href='./five.html?game='+state.game+(rec?'&base='+encodeURIComponent(rec.baseIssue):'');
+ if(state.view==='work'&&rec&&(!settled(rec)||rec.status==='pending')){
+   $('content').innerHTML=guidance61(state.game);
+   return;
+ }
  $('content').innerHTML=state.view==='work'?((rec?stageFlow(rec,{archive:true,rows:db.history?.[rec.game],activeMode:rec.joint?null:state.mode}):'')+work(rec)):state.view==='compare'?comparisons():roads(rec);
 }
 document.addEventListener('click',e=>{
