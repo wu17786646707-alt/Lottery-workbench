@@ -1,3 +1,4 @@
+import {report62,bindQuery62} from './widget62.js'
 import {decide54,verify54,RULE54} from './live54.js'
 import {shapes51} from './audit51.js'
 import {summary49,panels49,report49} from './view49.js'
@@ -19,38 +20,6 @@ function refresh(){
  if(!ctx.canRecommend||health?.games?.[g]?.latestIssue>rows[0].issue||ctx.baseIssue!==rows[0].issue)throw Error('已到开奖核对时间或基准滞后，暂停下期方案。请更新数据，仍可查看历史。')
 }
 // 当前期仅允许查看首页使用的同一份已核验锁档。未锁定时不在旧页面推算第二套。
-function pending61(){
- refresh()
- const record=ctx.record
- const back='<a href="./index.html?game='+g+'">返回本期查看完整方案 ›</a>'
- if(!record||!record.joint||record.actual||!(Date.parse(record.createdAt)<=Date.now())){
-  $('status48').textContent='等待核对本期原档。'
-  $('result48').innerHTML='<section>'+back+'</section>'
-  return
- }
- const saved=board50(g,rows,log,health)
- if(saved.pause||!saved.lock||saved.ref!==record.id)throw Error(saved.pause||'原单未通过核对，已停止展示。')
- const comp=saved.lock.comp,dims=record.joint.retention?.dims
- const variants=combinations47(comp.main,g==='ssq'?6:5).map(a=>encode(a,g))
- const prev=encode(rows[0].main,g),fair=fair48(g)
- const details=shapeLabels.map((label,i)=>{
-  const counts=fair[i].map(()=>0)
-  for(const v of variants)counts[v[i]]++
-  const d=dims?.[i],active=d?.active&&d.from===prev[i]
-  const dist=fair[i].map((p,t)=>active?(d.counts[t]+100*p)/(100+d.n):p)
-  const hi=dist.indexOf(Math.max(...dist)),major=Math.max(...counts)
-  const tops=counts.flatMap((n,t)=>n===major?[binLabel(g,i,t)]:[])
-  const freq=binLabel(g,i,hi)+' · '+(100*dist[hi]).toFixed(1)+'%'
-  return '<tr><th>'+label+'</th><td>'+binLabel(g,i,prev[i])+'</td><td>'+freq+'<br><small>'+(active?'条件转移':'理论分布')+'</small></td><td>'+tops.join('、')+'<br><small>'+(tops.length>1?'各 ':'')+major+' 组</small></td></tr>'
- }).join('')
- $('status48').textContent='依据 '+rows[0].issue+' 期，预计 '+saved.date+' 开奖。'
- $('result48').innerHTML='<section data-ready48 data-locked61><span class="f48badge">原单 '+esc47(saved.ref)+'</span><h2>'+game48(g)+' · 预计 '+esc47(saved.id)+' 期</h2>'+
-  '<p>主复式　<b>'+ticket47(comp)+'</b></p><p>'+back+'</p></section>'+
-  '<section><h2>主复式的五项形态</h2><p>主区拆为 '+variants.length+' 种组合，每组只计一次。右列是各项最常见的形态，可能分属不同组合。</p>'+
-  '<div class="f48scroll"><table><thead><tr><th>形态</th><th>上期</th><th>参考峰值</th><th>主复式中最多</th></tr></thead><tbody>'+details+'</tbody></table></div>'+
-  '<p>按奇比偶、大比小统计，'+(g==='ssq'?'17 起为大，三区按 01–11、12–22、23–33 划分。':'18 起为大，三区按 01–12、13–24、25–35 划分。')+
-  '未启用条件转移时参考理论分布。参考值只对应单项形态，不代表中头奖的概率。</p></section>'
-}
 function compute(i){
  if(!Number.isInteger(i)||i<1||!rows[i-1])throw Error('仅回放已开奖期次。')
  const key=g+'-'+i
@@ -71,17 +40,21 @@ function compute(i){
  return entry
 }
 function render(i){
- if(!Number.isInteger(i)||i<0||i>rows.length-60)return
+ if(!Number.isInteger(i)||i<0||i>rows.length-2)return
  idx=i;$('period48').value=String(i)
- $('prev48').disabled=i===rows.length-60;$('next48').disabled=!i
+ $('prev48').disabled=i===rows.length-2;$('next48').disabled=!i
  const result=$('result48')
  result.innerHTML=''
  const oldHeading=result.previousElementSibling
  if(oldHeading?.tagName==='H2')oldHeading.hidden=i===0
- if($('shape51'))$('shape51').innerHTML=''
+ const area=$('shape51')
+ $('legacy62').open=false
+ area.innerHTML=report62(g,rows,log,health,i)
+ $('status48').textContent='依据 '+rows[i].issue+' 期　'+(i?'目标 '+rows[i-1].date:'本期原单')+(snapshot?'　离线快照':'')
+ if(!i||rows.length-i<60){result.textContent='此处仅对至少有 60 期历史的已开奖期次展示历版试算。';return}
  try{
-  if(i===0)return pending61()
   const {j,id,d,lock,official,base}=compute(i),f=j.five
+  let legacy=''
   if($('shape51')){
    try{
     const saved=lock?.joint?.rule===RULE54
@@ -90,9 +63,9 @@ function render(i){
     const chain=run.joint.stages
     const state=saved?'开奖前锁定':d?'历史模拟':'本期试算'
     const show=(c,l)=>'<p><strong>'+['大底','15 码','主复式','A 单式'][l]+'</strong>　'+ticket47(c)+(d?'　命中 '+score47(c,d).join('+'):'')+'</p>'
-    $('shape51').innerHTML='<section><span class="f48badge">V18.54 · '+state+'</span><h2>主方案的五项形态</h2>'+shapes51(g,run.joint)+
+    legacy='<section><span class="f48badge">V18.54 · '+state+'</span><h2>当时规则的五项评分基准</h2>'+shapes51(g,run.joint)+
      '<details><summary>查看 A 的四层号码</summary>'+chain.map(show).join('')+'</details><a href="./retention.html?game='+g+'">查看逐层漏号 ›</a></section>'
-   }catch(error){$('shape51').textContent='当前基准无法核对 V18.54 方案，请同步后重试。'}
+   }catch(error){legacy='当前基准无法核对 V18.54 方案，请同步后重试。'}
   }
   const label=official?'V18.49 公开锁定':d?'历史模拟 · 不计入战绩':'V18.49 历史规则对照'
   const title=game48(g)+' · '+(d?'':'预计 ')+esc47(id||'期次待核')+' 期'
@@ -100,7 +73,7 @@ function render(i){
   const locked=lock&&!official?'<aside class="f48note">保留当期公开记录 · 主复式<br><b>'+ticket47(lock.joint.stages[2])+'</b><br>重算变化　'+moves48(lock.joint.stages[2].main,j.stages[2].main)+'。下列号码为本版单独试算，公开单式按原记录核对。</aside>':''
   const actual=d?'<p>实际　'+ticket47(d)+'</p><small>绿色为命中。主复式原始规则 '+score47(f.old[2],d).join('+')+'，本版 '+score47(j.stages[2],d).join('+')+'。</small>':''
   const stamp=official?'<small>记录 '+esc47(lock.id)+' · '+esc47(lock.createdAt?.slice(0,16))+' UTC</small>':''
-  result.innerHTML='<section data-ready48><span class="f48badge'+(official?'':' f48warn')+'">'+label+'</span><h2>'+title+'</h2>'+stamp+actual+locked+
+  result.innerHTML=legacy+'<section data-ready48><span class="f48badge'+(official?'':' f48warn')+'">'+label+'</span><h2>'+title+'</h2>'+stamp+actual+locked+
    ticketBlock48(j,d,g)+summary49(j,g,d)+'<p><small>主复式 '+(g==='ssq'?'56':'63')+' 注，另有 3 注单式。主区考察五项形态，副区按完整结果去重。</small></p>'+
    '<nav class="jump49" aria-label="五项检查">'+[['outer','大底对照'],['rear','副区配对'],['team','三人重合'],['gaps','形态缺口'],['follow','历史相似期']].map(([id,label])=>'<a href="#'+id+'49">'+label+'</a>').join('')+'<a href="#roll48">逐期回测</a></nav></section>'+
    panels49(j,g,rows.slice(i),d)+analysis48(j,g,d)
@@ -113,7 +86,7 @@ function render(i){
    if(location.hash==='#'+block.id)fold.open=true
   }
  }catch(e){
-  $('status48').textContent=e.message
+  result.textContent='旧版试算暂不可用。'
   if(i===0)result.innerHTML='<section><a href="./index.html?game='+g+'">返回本期核对数据 ›</a></section>'
  }
 }
@@ -141,21 +114,22 @@ function select(gm,base){
  if($('lossLink51'))$('lossLink51').href='./retention.html?game='+gm
  g=gm;version++;
  if(!snapshot){
-  $('home48').href='./index.html?game='+g+'&v=18.61'
+  $('home48').href='./index.html?game='+g+'&v=18.65'
   try{const url=new URL(location.href);url.searchParams.set('game',g);if(!base)url.searchParams.delete('base');window.history.replaceState(null,'',url.href)}catch{}
  }
  if($('shape51'))$('shape51').innerHTML=''
  rows=history[g].slice().sort((a,b)=>b.issue.localeCompare(a.issue))
  if(rows.length<61)throw Error('缺少连续历史。')
  for(const t of ['ssq','dlt'])$(t).setAttribute('aria-pressed',String(t===g))
- $('period48').innerHTML='<option value="0">本期原单</option>'+rows.slice(0,-60).map((r,i)=>'<option value="'+(i+1)+'">'+esc47(r.issue)+' 期</option>').join('')
+ $('period48').innerHTML='<option value="0">本期原单</option>'+rows.slice(0,-2).map((r,i)=>'<option value="'+(i+1)+'">'+esc47(r.issue)+' 期</option>').join('')
  const jump=base?rows.findIndex(r=>r.issue===base):0
- if(jump<0||jump>rows.length-60){idx=null;$('status48').textContent='所选基准不在可复算范围内。';$('result48').innerHTML=''}
+ if(jump<0||jump>rows.length-2){idx=null;$('status48').textContent='所选基准不在可复算范围内。';$('result48').innerHTML=''}
  else render(jump)
  $('full48').innerHTML=report49(metrics49[g],g)
  rolling(version)
 }
 async function start(){
+ bindQuery62($('shape51'),()=>({g,rows,i:idx}))
  if(snapshot){
   ;({history,log,health}=PACK48)
   $('home48').href='#';$('home48').textContent='双彩研究工作台 · 离线核对'

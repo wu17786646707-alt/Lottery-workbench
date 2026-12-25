@@ -1,9 +1,10 @@
-import {render61,wire61} from './focus61.js?v=18.61';
+import {mountTrend62} from './trend62.js';
+import {render61,wire61} from './focus61.js?v=18.65';
 import {board50,copy50} from './board56.js?v=18.56';
 import {mountPatterns} from './pattern-ui.js';
 import {wideTrend} from './wide-trend.js';
 import {stageFlow} from './stage-flow.js?v=18.56';
-import {jointCard} from './joint-view.js?v=18.56';
+import {jointCard} from './joint-view.js?v=18.62';
 import {researcherPlan} from './selection-engine.js?v=18.56';
 import {VERSION,POLICY,GAMES,pad,numsText,escapeHTML as E,hash,loadState,saveState,storageName,mergeDraws,auditIssues,parseCSV,parseBackup,fullBackup,downloadFile,syncData,syncLocalHistoryFirst,safeTicket,safeRecord,safeCompound,normalizeDraw} from './core.js?v=18.0';
 import {pick,stats,shape,classifyKill,rollingBacktest,evaluateKills,sensitivity,scoreLabel,hit,nextDraw,summarizePred,makeCompound,compoundHit,rollingCompoundBacktest,historicPatterns,repeatAndAdjacent} from './engine.js?v=18.0';
@@ -19,7 +20,7 @@ window.getResearchPicksForCoverage=()=>{if(!ui.state||getRows().length<30||!curr
 const getRows=()=>ui.state?.draws?.[ui.game]??[];
 const currentIssue=()=>issueContext(ui.game,getRows(),ui.publicLog);
 window.getLotteryIssueContext=()=>currentIssue();
-window.getV15Context=()=>({game:ui.game,rows:ui.state?.draws?.[ui.game]||[],version:VERSION,source:ui.state?.meta?.provenance?.[ui.game]||{},publicLog:ui.publicLog});
+window.getV15Context=()=>({game:ui.game,rows:ui.state?.draws?.[ui.game]||[],version:VERSION,source:ui.state?.meta?.provenance?.[ui.game]||{},publicLog:ui.publicLog,health:ui.health});
 window.useV17PrimaryCompound=(p)=>{if(!requireFreshPrediction())throw Error('目标期次已过或最新数据未同步');if(!validateCompound(ui.game,p))throw Error('复式结构、注数或成本校验失败');if(p.snapshot?.baseIssue!==getRows()[0]?.issue)throw Error('历史基准期号已改变，请重新生成');ui.compound=compound60(getRows(),ui.game,p,p.main.length+'+'+p.extra.length);const t=`${p.main.length}+${p.extra.length}`;if(el('compoundTemplate'))el('compoundTemplate').value=t;if(el('compoundMode'))el('compoundMode').value=p.mode;setPage('compound');renderCompound();};
 const gameRule=()=>GAMES[ui.game];
 function renderIssueBanner(){
@@ -142,6 +143,8 @@ async function loadHealth(){
   if(request!==healthRequest60)return;ui.health=obj;ui.healthStatus=obj.generatedAt?'已读取后台健康状态':'后台状态尚未实际生成';
  }catch(e){if(request!==healthRequest60)return;ui.health=null;ui.healthStatus='暂时不能读取后台 health.json：'+e.message;}
  renderHealth();if(ui.state){renderToday50();ensureCandidates();renderIssueBanner();const card=researchCardsHTML();el('homeCandidateList').innerHTML=card;for(const panel of document.querySelectorAll('[data-joint-panel]'))panel.innerHTML=card;}
+ if(ui.page==='trend'&&ui.state)mountTrend62(el('trend62'),ui.game,getRows(),ui.publicLog,ui.health);
+ if(ui.page==='review'&&window.renderV17Review)window.renderV17Review();
 }
 function renderHealth(){
  const h=ui.health?.games?.[ui.game];
@@ -252,7 +255,7 @@ function renderToday50(){
   key50={g,rows,log:ui.publicLog,allow:c.canRecommend,status,base:c.baseIssue};
   const markup=render61(v,rows,c.record);
   const note58=el('state58');
-  if(note58)note58.textContent=!v.pause&&v.lock?'原单 '+v.lock.tickets+' 注 · '+v.lock.unique+' 种 · '+(v.lock.tickets>v.lock.unique?'核对 '+(v.lock.tickets-v.lock.unique)+' 注重复':'逐层查漏号'):'V18.58 · 回算与提前留档分开核对';
+  if(note58)note58.textContent=!v.pause&&v.lock?'原单 '+v.lock.tickets+' 注 · '+v.lock.unique+' 种 · '+(v.lock.tickets>v.lock.unique?'核对 '+(v.lock.tickets-v.lock.unique)+' 注重复':'逐层查漏号'):'回算与提前留档分开核对';
   if(markup!==lastBoard50){if(el('number61')?.open)el('number61').close();slot.innerHTML=markup;lastBoard50=markup}
  }catch(e){if(el('number61')?.open)el('number61').close();if(el('state58'))el('state58').textContent='查看历史回算';slot.textContent='等待核对原档，请先同步最新开奖。';lastBoard50='';key50=null}
 }
@@ -261,7 +264,7 @@ function renderAll(){gameBar50();renderHealth();renderToday50();const nav48=el('
  renderIssueBanner();el('homeCandidateList').innerHTML=researchCardsHTML();el('freshnessStatus').textContent=rows.length&&meta.stale?'⚠ 最近记录可能滞后，请到数据中心核验官方开奖':rows.length?'依据已收录真实数据生成':'请先同步历史开奖记录';
  const done=records.map(rec=>({rec,draw:nextDraw(ui.state.draws[rec.game],rec.baseIssue)}));const matched=done.filter(x=>x.draw).length;el('homeResearch').innerHTML=`<p><strong>下一目标：${E(fmtTarget(currentIssue()))}</strong>。以下本机锁定与 GitHub 公开提前研究档案彼此独立。</p><p><strong>${records.length}</strong> 份本机研究快照，<strong>${matched}</strong> 份已可核对下一期开奖。</p><p class="sub">本机时间锁定不可作第三方防篡改证明；历史模拟战绩不会混进实盘成绩。</p>`;
  el('boardMainLabel').textContent=r.mainName+'（选'+r.mainCount+'个）';el('boardExtraLabel').textContent=r.extraName+'（选'+r.extraCount+'个）';el('storeLabel').textContent=storageName();el('storageNotice').textContent=`当前持久化方式：${storageName()}。请定期导出完整备份。更新网页前先备份；清除 Safari 网站数据可能丢失本机研究档案。`;
- renderPublicLog();el('syncSummary').textContent=ui.state.meta.status||'尚未同步';el('versionInfo').textContent=`界面 V18.61 / 原单规则 V18.56 / 基础数据模块 ${VERSION} / ${storageName()}；前端同步为打开网页后尝试。`;renderPage();}
+ renderPublicLog();el('syncSummary').textContent=ui.state.meta.status||'尚未同步';el('versionInfo').textContent=`站点 V18.65 / 主单规则 V18.56 / 全形态与同额验单 / ${storageName()}；前端同步为打开网页后尝试。`;renderPage();}
 function renderPatternStats(){
  const rows=getRows();if(!el('patternStats'))return;
  if(rows.length<31){el('patternStats').textContent='至少需要31期才能比较重号和连号';return}
@@ -459,6 +462,7 @@ function paintWideTrend(){
  if(svg && el('wideZoom').checked)svg.style.minWidth='760px';
 }
 function renderTrend(){
+ mountTrend62(el('trend62'),ui.game,getRows(),ui.publicLog,ui.health);
  const areas51=ui.game==='ssq'?['红球','蓝球']:['前区','后区'];
  areas51.forEach((v,i)=>{el('trendPart').options[i].textContent=v+'号码';el('widePart').options[i].textContent=v});
  el('rearStudyLink').href='./pattern-study.html?game='+ui.game+'&part=extra&sample=all';mountPatterns(el('patternHost'),getRows(),ui.game,ui.publicLog);paintWideTrend();const rows=getRows(),n=Number(el('trendWindow').value),kind=el('trendPart').value;const recent=rows.slice(0,n).reverse(),max=kind==='main'?gameRule().mainMax:gameRule().extraMax;paintTrend(el('trendCanvas'),recent,max,kind);paintMatrix(rows,recent,kind,max);renderCharts(rows);
@@ -558,6 +562,6 @@ async function init(){
   try{renderAll()}catch(renderError){console.error('启动备用界面也失败',renderError)}
   notify('页面初始化异常，请尝试“同步”；原有 GitHub 开奖文件未删除。'+e.message,true);
  }
- if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js?v=18.61').catch(()=>{});
+ if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js?v=18.65').catch(()=>{});
 }
 init();

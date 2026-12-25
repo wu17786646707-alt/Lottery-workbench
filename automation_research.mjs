@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import {lock63,verify63} from './state63.js'
+import {lock62,verify62} from './model62.js'
 import {freeze60,verify60} from './method60.js'
 import {freeze59,verify59} from './bridge59.js'
 import {freeze58,check58,saved58,start58} from './archive58.js'
@@ -167,6 +169,18 @@ export function run(now=new Date(),root='.'){
       alerts.push(game+' '+draw.issue+' '+rec.studyError59)
      }
     }
+    if(rec.study63){
+     try{rec.grade63=verify63(rec,rows,true)}
+     catch{delete rec.grade63;rec.error63='换号试算校验失败，本期只保留原单';alerts.push(game+' '+draw.issue+' '+rec.error63)}
+    }
+    if(rec.shape62){
+     try{rec.grade62=verify62(rec,rows,true)}
+     catch{
+      delete rec.grade62
+      rec.shapeError62='形态档核对失败，暂停形态计分'
+      alerts.push(game+' '+draw.issue+' '+rec.shapeError62)
+     }
+    }
     if(rec.study60){
      try{rec.hits60=verify60(rec,rows,true)}
      catch{
@@ -257,6 +271,18 @@ export function run(now=new Date(),root='.'){
   rec.shadow51=decision.joint.retention.shadow;
   // Only attach a study to an entirely new, timed pre-draw lock. Never backfill.
   if(index<0 && now.getTime()<drawDeadline(game,target) && now.getTime()>=drawDeadline(game,rows[0].date)){
+   if(modern&&now.getTime()>=Date.parse('2026-12-25T15:00:00+08:00')){
+    if(now.getTime()>=Date.parse('2026-12-25T16:45:00+08:00')){
+     try{rec.study63=lock63(rec,rows);verify63(rec,rows)}
+     catch{delete rec.study63;rec.error63='换号试算无法留档，原单保留';alerts.push(game+' '+rec.baseIssue+' '+rec.error63)}
+    }
+    try{rec.shape62=lock62(rec,rows);verify62(rec,rows)}
+    catch{
+     delete rec.shape62
+     rec.shapeError62='未能保存本期形态，保留原单'
+     alerts.push(game+' '+rec.baseIssue+' '+rec.shapeError62)
+    }
+   }
    try{
     rec.study55=snapshot55(rows,game,decision.joint)
     if(!verify55(rec,rows,false))throw Error('短图试验复算失败')

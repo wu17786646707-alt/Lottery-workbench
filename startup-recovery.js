@@ -7,9 +7,9 @@
  function addV182Entry(){
   const nav=document.querySelector('nav.nav');if(!nav||$('auditV182Nav'))return;
   const b=document.createElement('button');
-  b.id='auditV182Nav';b.type='button';b.textContent='实盘奖级复盘 V18.2 ↗';
-  b.setAttribute('aria-label','打开V18.2实盘奖级复盘');
-  b.addEventListener('click',()=>{window.location.href='./audit-v182.html?v=18.2';});
+  b.id='auditV182Nav';b.type='button';b.textContent='证据复盘 ↗';
+  b.setAttribute('aria-label','打开证据复盘');
+  b.addEventListener('click',()=>{window.location.href='./audit-v183.html';});
   const review=nav.querySelector('[data-page="review"]');
   if(review)review.after(b);else nav.appendChild(b);
  }

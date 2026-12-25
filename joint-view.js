@@ -38,7 +38,7 @@ function leadCard(rec,rows,header,flow){
       '<small role="status"></small><details><summary>展开复制文本</summary><pre class="recordText50" data-joint-text>'+esc(leadText(rec))+'</pre></details>'+
       '<pre class="recordText50" data-singles hidden>'+esc(singles)+'</pre></div>';
     const steps=j.review.panel.map((c,i)=>'<details><summary>'+'ABC'[i]+' 逐层核对</summary>'+c.map((u,k)=>'<p>'+['大底','精选',i?'个人小池':'主复式',j.retention?'最终单式':'独立单式'][k]+'　'+ticket(u)+hit(u,k===3?1:0)+'</p>').join('')+'</details>').join('');
-    return '<article class="item lead-board">'+header+draw+tickets.map(render).join('')+(j.retention?'<details><summary>本期五项形态</summary>'+shapes51(rec.game,j)+'</details>':notice48(rec))+copy+(j.lab56?.meta.replace?'<p>A 单式从补位精选选取，不受主复式号码限制。对照小池不计额外投注。</p>':'')+(flow||steps)+
+    return '<article class="item lead-board">'+header+draw+tickets.map(render).join('')+(j.retention?'<details><summary>原选号规则的五项评分基准</summary>'+shapes51(rec.game,j)+'</details>':notice48(rec))+copy+(j.lab56?.meta.replace?'<p>A 单式从补位精选选取，不受主复式号码限制。对照小池不计额外投注。</p>':'')+(flow||steps)+
      (j.retention?'<p>'+(j.lab52?'B、C 为试验组。':'')+'三位研究员各自逐层选取，复式和三单合计覆盖 '+j.retention.distinct.unique+' 种不同整注。重复不多计。</p></article>':'<p>主复式 '+(rec.game==='ssq'?'56':'63')+' 注，三注另计。整注去重扩大不同结果的覆盖，历史形态无法保证中奖。</p></article>');
   }
   const selection=j.review.panel.map((chain,i)=>{

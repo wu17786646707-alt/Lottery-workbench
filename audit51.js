@@ -66,12 +66,12 @@ export function shapes51(g,j){
  const z=j.retention
  if(!z)return ''
  const a=encode(j.stages[3].main,g),fair=fair48(g)
- const body=table(['形态','上期','参考峰值','A 单式','转移'],z.dims.map((d,i)=>{
+ const body=table(['形态','上期','评分基准','A 单式','转移'],z.dims.map((d,i)=>{
   const q=fair[i].map((p,t)=>d.active?(d.counts[t]+100*p)/(100+d.n):p)
   const v=q.indexOf(Math.max(...q))
-  return [shapeLabels[i],binLabel(g,i,d.from),binLabel(g,i,v)+' · '+pct(q[v]),binLabel(g,i,a[i]),d.active?'启用':'未启用']
+  return [shapeLabels[i],binLabel(g,i,d.from),binLabel(g,i,v)+' · '+pct(q[v]),binLabel(g,i,a[i]),d.active?'启用':'仅理论']
  }))
- return body+note('主区五项形态用于比较一组号码能覆盖的形态。单项峰值独立展示，不把五个峰值拼成硬条件。大小以 '+(g==='ssq'?'17':'18')+' 起为大，比例按大比小、奇比偶表示。转移未通过历史检验时采用等可能组合分布。')+
+ return body+note('这是旧规则的评分基准。仅理论时显示固定的组合分布峰值。上期相同的历史频率请看新版五层页。单项峰值独立展示，不把五个峰值拼成硬条件。大小以 '+(g==='ssq'?'17':'18')+' 起为大，比例按大比小、奇比偶表示。转移未通过历史检验时采用等可能组合分布。')+
  (j.lab56?note('A 主复式沿用原主线。单式可由另一组大底和精选补位，独立计算命中，不将两池合并计分。'):j.lab54?note('A 取消锁胆，B 大底和精选分组取号，C 只对精选采用分组。复式考察所有子组合的形态分布，三组都允许重号。'):j.lab52?note((j.lab52.which==='A'?'A 使用原规则。':'A 已通过前瞻检验，采用联合改法。')+'B 只调整大底。C 在每层先保留主区顺位靠前的号码，余下两席按五项形态、排序和走势共同选择。副区从大底内按原排序、近 30 期和近 10 期的名次之和筛选。'):note('A 在 15 码阶段保留初选小池，再按五项形态、排序和走势选出复式，取消跨期强制换号。B、C 各按本人候选取舍。蓝球或后区单独按排名缩小，三人可以使用相同号码。'))
 }
 function detail51(g,x,live=false,open=false){
