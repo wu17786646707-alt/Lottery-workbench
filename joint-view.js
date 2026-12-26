@@ -1,3 +1,5 @@
+import {current69,checked69,link69} from './view69.js'
+import {review68} from './guard68.js';
 import {shapes51} from './audit51.js'
 import {notice48} from './view48.js';
 import {compact47} from './combo47.js?v=18.48';
@@ -8,7 +10,7 @@ import {poolReview} from './pool-review.js';
 import {outerAudit} from './outer-audit.js';
 import {traceHTML,rearRationale,removalDiagnosis,compoundComparison} from './shrink-audit.js';
 import {escapeHTML} from './core.js';
-import {tentativeIssue,recordStage} from './issue-context.js';
+import {tentativeIssue,recordStage} from './issue-context.js?v=18.68';
 const esc=x=>escapeHTML(String(x));
 const nums=a=>a.map(n=>String(n).padStart(2,'0')).join(' ')||'—';
 const ticket=p=>nums(p.main)+' ＋ '+nums(p.extra);
@@ -31,12 +33,19 @@ function leadCard(rec,rows,header,flow){
       '<span class="lead-ball'+(actual?.[key].includes(n)?' matched':'')+'">'+nums([n])+'</span>').join('')+'</span>');
     return '<div class="lead-ticket"><b>'+leadLabels[i]+hit(t,i)+'</b><div class="lead-numbers">'+balls.join('<span>＋</span>')+'</div></div>';
   };
-  if(j.five||j.retention){
+  if(current69(rec)||j.five||j.retention){
     const draw=actual?'<p>实际开奖　'+ticket(actual)+'</p>':'';
     const singles=tickets.slice(1).map(plainTicket).join('\n');
     const copy='<div data-lead-tools><div class="inline-actions"><button data-lead-copy>复制三注单式</button><button data-joint-copy>复制整套</button><button data-joint-export>导出</button></div>'+
       '<small role="status"></small><details><summary>展开复制文本</summary><pre class="recordText50" data-joint-text>'+esc(leadText(rec))+'</pre></details>'+
       '<pre class="recordText50" data-singles hidden>'+esc(singles)+'</pre></div>';
+    if(current69(rec)){
+      const fee=rec.game==='ssq'?118:132
+      const outline=['主大底','主精选'].map((label,i)=>'<p>'+label+'　'+ticket(j.stages[i])+hit(j.stages[i],i)+'</p>').join('')
+      return '<article class="item lead-board">'+header+draw+outline+tickets.map(render).join('')+
+        '<p>一套主复式与三张单式。共 '+(fee/2)+' 种不同整注，基本投注一倍 '+fee+' 元。</p>'+
+        link69(rec.game)+(actual?'':copy)+flow+'</article>'
+    }
     const steps=j.review.panel.map((c,i)=>'<details><summary>'+'ABC'[i]+' 逐层核对</summary>'+c.map((u,k)=>'<p>'+['大底','精选',i?'个人小池':'主复式',j.retention?'最终单式':'独立单式'][k]+'　'+ticket(u)+hit(u,k===3?1:0)+'</p>').join('')+'</details>').join('');
     return '<article class="item lead-board">'+header+draw+tickets.map(render).join('')+(j.retention?'<details><summary>原选号规则的五项评分基准</summary>'+shapes51(rec.game,j)+'</details>':notice48(rec))+copy+(j.lab56?.meta.replace?'<p>A 单式从补位精选选取，不受主复式号码限制。对照小池不计额外投注。</p>':'')+(flow||steps)+
      (j.retention?'<p>'+(j.lab52?'B、C 为试验组。':'')+'三位研究员各自逐层选取，复式和三单合计覆盖 '+j.retention.distinct.unique+' 种不同整注。重复不多计。</p></article>':'<p>主复式 '+(rec.game==='ssq'?'56':'63')+' 注，三注另计。整注去重扩大不同结果的覆盖，历史形态无法保证中奖。</p></article>');
@@ -124,10 +133,15 @@ function panelReview(plan,actual){
 }
 export function jointCard(rec,rows=[],flow=''){
  if(!rec?.joint)return '<p>当前期次尚无公开联合记录。</p>';
+ if(current69(rec)&&!checked69(rec,rows))return '<p>本期记录未通过复核。请同步最新数据后再查看。</p>';
+ if(rec.game==='dlt'&&rec.status==='pending'&&(rows.length||rec.joint.lab56)){
+  const check=review68(rec,rows);
+  if(check.hold)return '<p>本期暂停展示自动方案。'+esc(check.reasons.join(' '))+'</p>';
+ }
  const j=rec.joint,stages=j.stages,ssq=rec.game==='ssq',actual=rec.actual;
  const header='<p>'+esc(ssq?'双色球':'大乐透')+' · '+esc(rec.actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate))+' 期 · '+esc(rec.targetDate)+' · 基准 '+esc(rec.baseIssue)+' · 版本 '+esc(rec.revision||1)+'</p>';
  if(j.lead){
-   const tag=j.lab56?'V18.56':j.lab54?'V18.54':j.lab52?'V18.52':j.retention?'V18.51':j.five?'V'+esc(j.five.v):j.review.choices?'V18.44':'V18.43';
+   const tag=current69(rec)?'V18.69':j.lab56?'V18.56':j.lab54?'V18.54':j.lab52?'V18.52':j.retention?'V18.51':j.five?'V'+esc(j.five.v):j.review.choices?'V18.44':'V18.43';
    const identity=String(rec.id).startsWith('历史模拟')?'历史模拟':'记录 '+esc(rec.id||'');
    return leadCard(rec,rows,header+'<small>'+tag+' · '+identity+'</small>',flow);
  }

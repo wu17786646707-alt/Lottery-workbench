@@ -1,5 +1,6 @@
+import {current69,checked69} from './view69.js'
 import {valid47,key47,consecutive47} from './combo47.js?v=18.48'
-import {board50} from './board56.js?v=18.56'
+import {board50} from './board56.js?v=18.69'
 import {drawDeadline,tentativeIssue,issueContext} from './issue-context.js'
 import {sizes62} from './shape62.js'
 const modes=['analyst','veteran','trend']
@@ -43,6 +44,7 @@ export function match62(g,rows,log,health,i,now=new Date()){
   const ms=Date.parse(r.createdAt)
   if(!(ms>=drawDeadline(g,base.date)&&ms<drawDeadline(g,r.targetDate)&&ms<=now.getTime()))return null
   if(i){
+   if(current69(r)&&!checked69(r,rows,log.records))return null
    if(r.status!=='settled'||!consecutive47([base,out],g)||r.actual?.issue!==target||r.actual?.date!==out.date||!same(r.actual,out))return null
   }else{
    if(!ctx.canRecommend||r.status!=='pending'||r.actual||ctx.record!==r||tentativeIssue(r.baseIssue,r.targetDate)!==target)return null

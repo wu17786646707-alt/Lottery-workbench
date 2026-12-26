@@ -1,3 +1,4 @@
+import {RULE69} from './source69.js'
 import {decide56,explain56,text56,RULE56} from './live56.js'
 import {RULE49} from './spread49.js';
 import {shapeNames} from './global-shapes.js';
@@ -99,12 +100,13 @@ export function stagedResearch(history,game,mode,decision){
 export function researcherPlan(rows, game, mode, record, records=[]) {
   const saved = record?.picks?.find(p => p.mode === mode);
   const budget = record?.compoundPicks?.find(p => p.mode === mode);
+  if (record?.policy===RULE69 && (!saved||!budget)) throw Error('新档缺少对应单式或复式，暂停展示。')
   if (!saved) return stagedResearch(rows, game, mode,decide56(rows,game,{records}));
   function restore(p) {
     return {...p, game, mode, exclusions:record.joint?.exclusions, explain:p.explanations || [],
       summ:{text:p.summary || '开奖前留档'}, published:true};
   }
-  return {single:restore(saved), compound:budget ? {...restore(budget),independentSingle:record.policy===RULE56?!!(mode==='analyst'&&record.joint?.lab56.meta.replace):[RULE49,RULE48].includes(record.policy),single:saved.main,singleExtra:saved.extra} : null,
+  return {single:restore(saved), compound:budget ? {...restore(budget),independentSingle:record.policy===RULE69?true:record.policy===RULE56?!!(mode==='analyst'&&record.joint?.lab56.meta.replace):[RULE49,RULE48].includes(record.policy),single:saved.main,singleExtra:saved.extra} : null,
     source:record.columnSourceByMode?.[mode],gold:record.goldByMode?.[mode],stages:record.stagesByMode?.[mode]};
 }
 

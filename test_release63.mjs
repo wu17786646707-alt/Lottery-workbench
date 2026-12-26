@@ -61,7 +61,7 @@ test('63 • 新建时留档，沿用原单，不对旧档补写，结算查验�
   for(const r of log.records){
    const g=r.game
    assert.ok(r.study63,r.error63);assert.equal(verify63(r,h[g]),null)
-   assert.ok(match62(g,h[g],log,null,0,now))
+   assert.equal(Boolean(match62(g,h[g],log,null,0,now)),g==='ssq')
    const t=variant63(g,h[g].toReversed(),r)
    assert.equal(t.result.in,g==='ssq'?2:4)
    assert.match(home63(g,h[g],r),/换出/)

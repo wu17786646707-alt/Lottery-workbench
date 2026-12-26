@@ -1,3 +1,4 @@
+import {review68} from './guard68.js'
 /** V17.2: explicit, read-only draw-vs-research identity.
  * No invented official target issues; the issue after the base is an estimate.
  * Never classifies a record as a future pick when its target draw may already have occurred.
@@ -31,7 +32,7 @@ export function recordStage(rec,now=new Date()){
  if(rec.targetDate===day)return 'today';
  return 'future';
 }
-export function issueContext(game,rows=[],publicLog=null,now=new Date()){
+export function scheduleContext(game,rows=[],publicLog=null,now=new Date()){
  const latest=rows?.[0]||null,day=chinaDate(now);if(!latest)return {game,latest:null,baseIssue:null,targetDate:null,targetIssue:null,stage:'missing',canRecommend:false,day,source:'none',record:null};
  const locked=(publicLog?.records||[]).filter(r=>r.game===game&&r.status==='pending'&&r.baseIssue===latest.issue&&r.targetDate>latest.date).sort((a,b)=>a.targetDate.localeCompare(b.targetDate))[0]||null;
  const targetDate=locked?.targetDate||nextRegularDate(game,latest.date);
@@ -43,11 +44,21 @@ export function issueContext(game,rows=[],publicLog=null,now=new Date()){
   source:locked?'github-lock':'schedule-estimate',record:locked,
   issueEstimated:true};
 }
+// Historical renderers through 18.54 use the draw clock alone. Every live
+// entry point must pass the release decision as well as the draw clock.
+export function issueContext(game,rows=[],publicLog=null,now=new Date()){
+ const c=scheduleContext(game,rows,publicLog,now)
+ if(game!=='dlt'||!c.record)return c
+ const pending=publicLog.records.filter(r=>r.game===game&&r.status==='pending'&&r.baseIssue===c.baseIssue)
+ const publication68=review68(pending.length===1?c.record:null,rows)
+ return {...c,publication68,canRecommend:c.canRecommend&&!publication68.hold}
+}
 export const fmtTarget=c=>c.targetDate?`${c.targetIssue?`预计第${c.targetIssue}期`:'期号待确认'}（${c.targetDate}）`:'期次待确认';
 export const fmtBase=c=>c.latest?`第${c.baseIssue}期（${c.baseDate}，已开奖）`:'尚无已收录的历史开奖';
 export function statusText(c){
  if(c.stage==='missing')return '暂无可信历史基准，暂停下一期选号';
  if(c.stage==='overdue')return '目标开奖时间已过、但最新结果尚未同步；暂停下一期选号，请先刷新开奖数据';
+ if(c.publication68?.hold)return '本期暂停展示自动方案。'+c.publication68.reasons.join(' ')
  if(c.stage==='today')return '预计今天开奖；请在截止时间前核验官方安排';
  if(c.stage==='future')return '预计未来开奖；具体期次及日期请以官方公告为准';
  return '目标期次状态尚未确认';

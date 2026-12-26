@@ -1,9 +1,11 @@
+import {current69,evidence69,link69,method69,summary69} from './view69.js'
 // The current screen reads a single published record. Candidate pools are not entries.
 import {home63} from './state63.js'
 import {reasons61} from './reason61.js'
 import {escapeHTML as escape,pad} from './core.js?v=18.0'
+import {review68,card68,summary68} from './guard68.js'
 import {ticketShape62} from './trend62.js'
-import {preview62} from './widget62.js'
+import {preview62} from './widget62.js?v=18.68'
 const h=x=>escape(String(x))
 const keys=['main','extra']
 const display=(g,id)=>g==='dlt'&&/^20\d{5}$/.test(id)?id.slice(2):id
@@ -20,7 +22,7 @@ function notePrime(g,t,rows){
  const q=rows.slice(0,10).map(x=>count(x.main))
  return '<details class="fold61"><summary>'+red+'质合分布与近 10 期</summary><div>'+items.join('')+
  '<p>近 10 期由近到远，每期质数个数为 '+q.join('、')+'。01 单独计数。大底、精选和复式统计整个池，只有单式与一次开奖的个数相同。</p>'+
- '<p>原单只记录质合。连续形态试算会比较质合分布。'+(g==='ssq'?'历史 3,545 期中有 3,034 期含 1 至 3 个质数，占 85.59%，理论占比 85.42%。':'历史 2,965 期中，前区 1 至 3 个质数占 84.96%，理论占比 84.33%。')+'样本截至 2026 年 12 月 24 日。</p></div></details>'
+ '<p>质合分布供对照，未按质数个数设置硬门槛。'+(g==='ssq'?'历史 3,545 期中有 3,034 期含 1 至 3 个质数，占 85.59%，理论占比 85.42%。':'历史 2,965 期中，前区 1 至 3 个质数占 84.96%，理论占比 84.33%。')+'样本截至 2026 年 12 月 24 日。</p></div></details>'
 }
 const dest=(g,s,n)=>'why61-'+g+'-'+s+'-'+n
 function chips(g,s,arr,style=''){
@@ -33,13 +35,47 @@ function pool(g,t){
 function line(g,t){
  return '<div class="line61">'+chips(g,'main',t.main)+'<i>+</i>'+chips(g,'extra',t.extra)+'</div>'
 }
+export function auditCoverage67(g,comp,singles,last){
+ const k=g==='dlt'?5:6
+ function expand(nums,n){
+  const set=[]
+  function step(arr,start){
+   if(arr.length===n){set.push(arr);return}
+   for(let i=start;i<nums.length;i++)step(arr.concat(nums[i]),i+1)
+  }
+  step([],0)
+  return set
+ }
+ const mains=expand(comp.main,k),rears=expand(comp.extra,g==='dlt'?2:1)
+ const counts=Array(k+1).fill(0),parity=Array(g==='dlt'?3:2).fill(0),seen=new Set()
+ const nrep=ns=>ns.filter(n=>last.main.includes(n)).length
+ const min=Math.min(...mains.map(nrep)),max=Math.max(...mains.map(nrep))
+ for(const {main,extra} of [...mains.flatMap(main=>rears.map(extra=>({main,extra}))),...singles]){
+  counts[nrep(main)]++
+  parity[extra.filter(n=>n%2).length]++
+  seen.add([...extra].sort((a,b)=>a-b).join(','))
+ }
+ return {min,max,counts,parity,distinct:seen.size,total:counts.reduce((a,b)=>a+b,0)}
+}
+function warning67(g,comp,singles,last,rotating){
+ const q=auditCoverage67(g,comp,singles,last)
+ const label=g==='dlt'?'后区号码对':'蓝球',desc=g==='dlt'?['双偶','一奇一偶','双奇']:['偶数','奇数']
+ const all=q.parity.findIndex(n=>n===q.total)
+ const a=q.min>1?'主复式每注至少带 '+q.min+' 个上期'+(g==='dlt'?'前区号':'红球')+'。':''
+ const b=all>=0?q.total+' 注'+(g==='dlt'?'后区':'蓝球')+'全为'+desc[all]+'。':''
+ return (a||b?'<p class="warn61">组合集中提醒　'+a+b+'</p>':'')+
+ '<details class="fold61"><summary>整注覆盖 · '+q.distinct+' 种'+label+'</summary><div><p>主复式拆开后，每注含 '+q.min+' 至 '+q.max+' 个上期主区号。</p>'+
+ '<p>含三张单式，按付费注数计。与上期主区重合的个数分布</p><p>'+q.counts.map((n,i)=>i+' 个重号 '+n+' 注').join(' · ')+'</p><p>'+q.parity.map((n,i)=>desc[i]+' '+n+' 注').join(' · ')+'</p><p>这里只核对组合覆盖，不改锁单。'+(rotating?link69(g):'<a href="./equal65.html?game='+g+'">查看同额调整</a>')+'</p></div></details>'
+}
+
 function slotInfo(g,p,r){
  const repeat=p.duplicates
  const caption=repeat.length?'<p class="warn61">'+repeat.map(q=>q+(p.inside.includes(q)?' 已包含在主复式中':' 与另一单式相同')).join('，')+'。重复部分未增加不同组合数。</p>':''
  const source=r.joint.lab56?.meta?.replace?'A 来自补位精选':'A 来自主复式'
  const root=p.panel[0][1],outside=p.singles[0]
  const delta=keys.map((k,i)=>{const aa=outside[k].filter(n=>!root[k].includes(n));return aa.length?words[g][i+1]+' '+list(aa):''}).filter(Boolean)
- return '<div class="tip61">'+source+(delta.length?'，其中'+delta.join('、')+' 未进主精选':'')+'。B、C 分别沿用自己的候选池。三张单式按各自号码核对。</div>'+
+ const tip=current69(r)?'三张单式共用主区精选和副区大底，补充主复式未覆盖的'+(g==='ssq'?'蓝球。':'后区组合。'):source+(delta.length?'，其中'+delta.join('、')+' 未进主精选':'')+'。B、C 分别沿用自己的候选池。三张单式按各自号码核对。'
+ return '<div class="tip61">'+tip+'</div>'+
  p.singles.map((t,i)=>'<div class="slot61"><b>单式 '+('ABC'[i])+'</b>'+line(g,t)+'</div>'+ticketShape62(g,t)).join('')+caption+
  '<p class="fine61">按原档展开 '+p.tickets+' 注，去重后共 '+p.unique+' 种。大底与精选只展示过程，不计入注数。</p>'
 }
@@ -62,31 +98,36 @@ function why(g,r){
  }).join('')+'</section>').join('')+
  '<div class="all61"><h4>全部号码的详细依据</h4>'+keys.map((s,i)=>'<h5>'+words[g][i+1]+'</h5>'+r[s].map(f=>oneReason(g,s,f)).join('')).join('')+'</div></section>'
 }
-function current61(d,rows,rec){
- const g=d.g,p=d.lock,r=reasons61(rows,g,rec),name=words[g][0]
+function current61(d,rows,rec,report){
+ const g=d.g,p=d.lock,rotating=current69(rec),name=words[g][0]
+ const v=rotating?evidence69(rec,rows):null
+ if(rotating&&(!v||JSON.stringify(p.panel)!==JSON.stringify(rec.joint.review.panel)))return '<section class="focus61" data-ready50="paused"><p>本期记录未通过核验，请同步原档。</p></section>'
+ const r=rotating?{ok:true,...v,...method69(rec)}:reasons61(rows,g,rec)
  if(!r.ok)return '<div class="tile61"><h2>等待核对</h2><p>'+h(r.error)+'</p></div>'
  const [big,mid,c]=p.panel[0]
  const info=h(name)+' · '+h(d.id)+' 期'
- const text=[info+'　原单 '+h(d.ref),'主复式  '+plain(c),...p.singles.map((t,i)=>'单式 '+'ABC'[i]+'  '+plain(t))].join('\n')
+ const text=[info+(rotating?'　V18.69':'')+'　原单 '+h(d.ref),'主复式  '+plain(c),...p.singles.map((t,i)=>'单式 '+'ABC'[i]+'  '+plain(t))].join('\n')
  const desc='<p class="hint61">'+h(r.intro)+'</p><details class="fold61"><summary>权重、分区和换号规则</summary><div>'+r.method.map(x=>'<p>'+h(x)+'</p>').join('')+'</div></details>'
  const shapes='<details class="fold61"><summary>上期到下期 · 两区形态估计</summary>'+preview62(g,rows,rec)+'</details>'
- const path='<section class="tile61 path61"><header><h3>选号依据</h3><span>截至 '+h(display(g,d.latest.issue))+' 期</span></header>'+home63(g,rows,rec)+desc+shapes+notePrime(g,[big,mid,c,...p.singles],rows)+'</section>'
+ const path='<section class="tile61 path61"><header><h3>选号依据</h3><span>截至 '+h(display(g,d.latest.issue))+' 期</span></header>'+(rotating?'':home63(g,rows,rec))+desc+shapes+notePrime(g,[big,mid,c,...p.singles],rows)+'</section>'
  return '<div class="focus61" data-ready50="locked" data-game50="'+g+'" data-ref61="'+h(d.ref)+'">'+
- '<header class="issue61"><div><div>'+h(d.date)+'　·　原单 '+h(d.ref)+'</div><h2>'+info+'</h2></div><b>已锁定</b></header>'+
+ '<header class="issue61"><div><div>'+h(d.date)+'　·　原单 '+h(d.ref)+'</div><h2>'+info+'</h2></div><b>研究原档</b></header>'+(rotating?summary69(rec,d.latest,c,p.tickets,p.unique):summary68(report))+
  '<div class="layout61"><div class="main61">'+
  card('主大底',titleOf(big),pool(g,big)+'<p class="fine61">点号码查看入选、落选与评分依据。</p>')+
  card('主精选',titleOf(mid),pool(g,mid))+
  '<article class="tile61 tickets61" data-kind50="record"><header><h3>主复式</h3><span>'+titleOf(c)+'</span></header>'+pool(g,c)+
- '<div class="bottom50"><h4>三张单式</h4>'+slotInfo(g,p,rec)+
- '<button type="button" class="copy61" data-copy50>复制已锁定的复式和三张单式</button><textarea hidden readonly rows="6" aria-label="原单文本">'+text+'</textarea></div></article>'+path+'</div>'+
+ '<div class="bottom50"><h4>三张单式</h4>'+slotInfo(g,p,rec)+warning67(g,c,p.singles,d.latest,rotating)+
+ '<button type="button" class="copy61" data-copy50>复制研究原档（复式和三张单式）</button><textarea hidden readonly rows="6" aria-label="原单文本">'+text+'</textarea></div></article>'+path+'</div>'+
  '<div>'+why(g,r)+card('最近收录的开奖',h(display(g,d.latest.issue))+' 期','<p class="last61">'+plain(d.latest)+'</p>'+ticketShape62(g,d.latest))+'</div></div>'+
  '<p class="foot61">名次与评分用于解释这份记录，不代表中奖概率。没有需要跟随购买的试算单。</p></div>'
 }
 export function render61(d,rows,rec){
+ if(d.publication68?.hold)return card68(d.publication68)
  if(d.pause||!d.lock||!rec||d.ref!==rec.id||rec.status!=='pending'||rec.game!==d.g||rec.baseIssue!==rows[0]?.issue){
   return '<section class="focus61" data-ready50="paused"><div class="tile61"><h2>等待核对</h2><p>'+h(d.pause||'尚未取得本期公开锁定的原单。同步完成后再查看，等待期间不生成临时方案。')+'</p></div></section>'
  }
- return current61(d,rows,rec)
+ const report=review68(rec,rows)
+ return report.hold?card68(report):current61(d,rows,rec,report)
 }
 export function wire61(root){
  root.addEventListener('click',e=>{

@@ -1,7 +1,8 @@
+import {current69,checked69} from './view69.js'
 import {globalShapes} from './global-shapes.js';
 import {polygonView} from './ticket-signals.js';
 import {GAMES,mergeDraws,pad,escapeHTML as esc} from './core.js';
-import {drawDeadline,issueContext} from './issue-context.js';
+import {drawDeadline,issueContext} from './issue-context.js?v=18.68';
 import {patternPlot} from './pattern-plot.js';
 import {patternNames} from './chart-patterns.js';
 import {independentRanks,recentComparisons,pointPaths,destination} from './signal-study.js';
@@ -48,10 +49,12 @@ function selectPeriod() {
   if(!ranks) {
     el('status').textContent='连续开奖不足 30 期，暂无可比排名。';return;
   }
-  const record=(log?.records||[]).filter(r=>r.game===game && r.baseIssue===past[0].issue && r.targetDate===date && r.joint && Date.parse(r.createdAt)<drawDeadline(game,date)).sort((a,b)=>(b.revision||1)-(a.revision||1)||Date.parse(b.createdAt)-Date.parse(a.createdAt))[0];
-  if(!actual&&!ctx.canRecommend&&!record){el('status').textContent='开奖历史待同步，可切换到已开奖期查看。';return;}
+  const hide68=!actual&&(!ctx.canRecommend||!ctx.record);
+  const record=hide68?null:!actual?ctx.record:(log?.records||[]).filter(r=>r.game===game && r.baseIssue===past[0].issue && r.targetDate===date && r.joint && Date.parse(r.createdAt)<drawDeadline(game,date)).sort((a,b)=>(b.revision||1)-(a.revision||1)||Date.parse(b.createdAt)-Date.parse(a.createdAt))[0];
+  if(!actual&&!ctx.canRecommend&&!record&&!ctx.publication68?.hold){el('status').textContent='开奖历史待同步，可切换到已开奖期查看。';return;}
+  if(current69(record)&&!checked69(record,rows,log.records)){el('status').textContent='本期原档无法复核，请同步后查看。';return}
   selection={game,part,window,title,date,actual,past,ranks,plan:record?.joint,replay:recentComparisons(rows,game,part,window,Math.max(0,index))};
-  el('status').textContent='目标 '+title+' 期 · 统计截至 '+past[0].issue+' 期'+(actual?' · 实际开奖 '+numbers(actual[part]):ctx.canRecommend?' · 待开奖':' · 已过开奖时间，结果待同步')+(record?' · 已匹配开奖前原单':' · 无匹配的开奖前原单');
+  el('status').textContent='目标 '+title+' 期 · 统计截至 '+past[0].issue+' 期'+(actual?' · 实际开奖 '+numbers(actual[part]):hide68?' · 仅显示历史统计':ctx.canRecommend?' · 待开奖':' · 已过开奖时间，结果待同步')+(record?' · 已匹配开奖前原单':' · 无匹配的开奖前原单');
   el('panel').hidden=false;renderRank();renderDetail();renderReplay();
 }
 function renderRank() {

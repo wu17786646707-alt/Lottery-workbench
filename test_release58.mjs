@@ -112,7 +112,11 @@ test('58 • 只在开奖前留档，独立结算与重复执行，破坏性改�
    assert.equal(check58(r,rows),null)
    assert.ok(now58(r.game,r,saved58(r),'cross-checked').includes('独立试算'))
    const html=html50(board50(r.game,rows,first,health,t))
-   assert.ok(html.includes('data-ready50="locked"'))
+   if(r.game==='dlt'){
+    assert.match(html,/data-ready50="paused"/)
+    assert.doesNotMatch(html,/data-copy50/)
+    assert.ok(health.games.dlt.publication68.hold)
+   }else assert.ok(html.includes('data-ready50="locked"'))
    if(r.study58){
     const fake=structuredClone(r)
     fake.study58.data.repair.slots[0].main.pop()

@@ -19,8 +19,14 @@ test('61 • 当前两区只有一个锁定来源，点号可查，错期、过�
   const log=JSON.parse(read(path.join(dir,'research.json')))
   for(const g of ['ssq','dlt']){
    const rows=raw[g],d=board50(g,rows,log,null,t),rec=log.records.find(q=>q.game===g)
-   assert.equal(d.ref,rec.id)
    const html=render61(d,rows,rec)
+   if(g==='dlt'){
+    assert.deepEqual(d.publication68.flags,['repeat','parity','duplicate'])
+    assert.match(html,/data-hold68="true"/)
+    assert.doesNotMatch(html,/data-kind50|data-copy50|textarea|data-see61/)
+    for(const q of [rec.joint.stages[2],...rec.joint.review.panel.map(x=>x[3])])assert.ok(!html.includes(plain(q)))
+   }else{
+   assert.equal(d.ref,rec.id)
    assert.equal(html.match(/data-kind50=/g)?.length,1)
    assert.equal(html.match(/data-copy50/g)?.length,1)
    assert.equal(html.match(/class="reason61 /g)?.length,g==='ssq'?49:47)
@@ -33,6 +39,7 @@ test('61 • 当前两区只有一个锁定来源，点号可查，错期、过�
    for(const q of [rec.joint.stages[2],...rec.joint.review.panel.map(x=>x[3])])assert.ok(html.includes(plain(q)),g)
    const cmp=structuredClone(rec);cmp.study60={data:{plans:{J:'unpublished'}}};cmp.study57={};cmp.study58={}
    assert.equal(render61(d,rows,cmp),html)
+   }
    for(const bad of [board50(g,rows,{records:[]},null,t),board50(g,rows,log,null,new Date('2026-12-29')),board50(g,rows,log,{games:{[g]:{latestIssue:'2026999'}}},t)]){
     assert.doesNotMatch(render61(bad,rows,rec),/data-copy50|class="chips61|data-see61/)
    }

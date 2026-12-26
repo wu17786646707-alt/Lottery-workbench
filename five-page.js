@@ -1,12 +1,12 @@
-import {report62,bindQuery62} from './widget62.js'
+import {report62,bindQuery62} from './widget62.js?v=18.69'
 import {decide54,verify54,RULE54} from './live54.js'
 import {shapes51} from './audit51.js'
 import {summary49,panels49,report49} from './view49.js'
 import {metrics49} from './metrics49.js'
 import {RULE49,profile49} from './spread49.js'
-import {board50} from './board56.js?v=18.56'
+import {board50} from './board56.js?v=18.69'
 import {shapeLabels,encode,binLabel,fair48} from './dist48.js'
-import {issueContext} from './issue-context.js'
+import {issueContext} from './issue-context.js?v=18.69'
 import {decide49,prior48} from './five48.js'
 import {ticketBlock48,analysis48,verify48,game48,moves48} from './view48.js'
 import {score47,esc47,ticket47,combinations47,consecutive47} from './combo47.js?v=18.48'
@@ -17,6 +17,7 @@ let g=args.get('game')==='dlt'?'dlt':'ssq',history,log,health,rows,ctx,idx,versi
 const cache=new Map()
 function refresh(){
  ctx=issueContext(g,rows,log)
+ if(ctx.publication68?.hold&&ctx.stage!=='overdue')throw Error('本期自动方案已暂停。请在首页查看检查原因。历史仍可查阅。')
  if(!ctx.canRecommend||health?.games?.[g]?.latestIssue>rows[0].issue||ctx.baseIssue!==rows[0].issue)throw Error('已到开奖核对时间或基准滞后，暂停下期方案。请更新数据，仍可查看历史。')
 }
 // 当前期仅允许查看首页使用的同一份已核验锁档。未锁定时不在旧页面推算第二套。
@@ -114,7 +115,7 @@ function select(gm,base){
  if($('lossLink51'))$('lossLink51').href='./retention.html?game='+gm
  g=gm;version++;
  if(!snapshot){
-  $('home48').href='./index.html?game='+g+'&v=18.66'
+  $('home48').href='./index.html?game='+g+'&v=18.69'
   try{const url=new URL(location.href);url.searchParams.set('game',g);if(!base)url.searchParams.delete('base');window.history.replaceState(null,'',url.href)}catch{}
  }
  if($('shape51'))$('shape51').innerHTML=''

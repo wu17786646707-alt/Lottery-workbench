@@ -71,3 +71,11 @@ body.v50 #home a.pick66:focus-visible,body.v50 #trend a.openBoard66:focus-visibl
  body.v50 #home .quick51 a.pick66{grid-column:1/-1}
  body.v50 #trend a.openBoard66{gap:8px;padding:11px}
 }
+
+/* Static review stays accessible independently of a live draw synchronization. */
+body.v50 #review a.review67{display:flex;align-items:center;justify-content:space-between;gap:14px;border-radius:14px;border:1px solid #b6ddd0;color:#0f4d42;padding:13px 16px;margin:4px 0 15px;background:#e3f5ec;text-decoration:none;line-height:1.45}
+body.v50 #review a.review67 b{font-size:16px}
+body.v50 #review a.review67 small{display:block;margin-top:3px;font-size:12px;color:#35655c}
+body.v50 #review a.review67 i{font:500 25px/1 system-ui}
+body.v50 #review a.review67:hover,body.v50 #review a.review67:active{background:#cff0e0}
+body.v50 #review a.review67:focus-visible{outline:3px solid #b48134;outline-offset:2px}

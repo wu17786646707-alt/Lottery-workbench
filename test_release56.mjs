@@ -103,8 +103,14 @@ test('56 • both games lock once, survive settlement and reject altered archive
    assert.ok(verify56(r,z[g]))
    assert.ok(!r.studyError55)
    const b=board50(g,z[g],before,null,now)
-   assert.ok(b.current&&!b.pause)
-   assert.ok(html50(b).includes('补位精选'))
+   if(g==='dlt'){
+    assert.deepEqual(b.publication68.flags,['parity'])
+    assert.match(html50(b),/后区.*全偶/)
+    assert.doesNotMatch(html50(b),/data-copy50/)
+   }else{
+    assert.ok(b.current&&!b.pause)
+    assert.ok(html50(b).includes('补位精选'))
+   }
    assert.ok(stageFlow(r,{rows:z[g]}).includes('补位单式'))
    assert.doesNotMatch(live55(g,z[g],before,null,now),/NaN|undefined/)
    for(const change of [t=>t.joint.lab56.path[1].main.reverse(),t=>t.picks[0].main[0]=99,t=>t.study55.sources[0][0].push(999),t=>t.createdAt=finish.toISOString(),t=>t.compoundPicks[0].bets++,t=>t.policy='unknown']){

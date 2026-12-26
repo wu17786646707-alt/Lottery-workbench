@@ -13,7 +13,7 @@
       const board=find('[data-ready66]')
       if(valid(board?.dataset.ready66))return board.dataset.ready66
     }
-    if(file==='cooling-trial.html')return 'dlt'
+    if(file==='review26148.html'||file==='cooling-trial.html')return 'dlt'
     if(ssqOnly.includes(file))return 'ssq'
     if(file==='index.html')return find('.games50 button[aria-pressed="true"]')?.dataset.game||params().get('game')
     if(file==='five.html'||file==='combo47.html'){

@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import {RULE69,release69,makeRecord69,verify69} from './records69.js'
+import {review68} from './guard68.js'
 import {lock63,verify63} from './state63.js'
 import {lock62,verify62} from './model62.js'
 import {freeze60,verify60} from './method60.js'
@@ -102,6 +104,10 @@ export function run(now=new Date(),root='.'){
   for(const rec of records.filter(x=>x.game===game&&x.status==='pending')){
    const draw=rows.find(d=>d.issue>rec.baseIssue&&d.date===rec.targetDate);
    if(draw){
+    if(rec.policy===RULE69&&!verify69(rec,rows.slice(rows.indexOf(draw)+1),records)){
+     alerts.push(game+' 原始轮换记录与基期不一致，暂缓结算')
+     continue
+    }
     const outcome={};for(const p of rec.picks){outcome[p.mode]={main:hit(p.main,draw.main),extra:hit(p.extra,draw.extra)};}
     if(rec.joint)rec.jointHits=stageHits(rec.joint,draw);
     if(rec.joint?.rule===RULE52){
@@ -226,6 +232,22 @@ export function run(now=new Date(),root='.'){
    diagnostics[game].readiness='已采用当前策略和最新历史';continue;
   }
   if(rows.length<60){diagnostics[game].readiness='新建研究尚需60期连续历史';continue;}
+  // Never re-label an existing lock. Only a newly created, prior-only record
+  // goes through the replacement policy. No old-policy fallback on failure.
+  if(+now>=release69&&index<0){
+   try{
+    const rec=makeRecord69(game,rows,target,now,records)
+    if(!verify69(rec,rows,records))throw Error('未能复现轮换原档')
+    rec.shape62=lock62(rec,rows)
+    verify62(rec,rows)
+    records.push(rec);changed=true
+    diagnostics[game].readiness='已建立 V18.69 评分、缩水与轮换原档'
+   }catch(e){
+    diagnostics[game].readiness='V18.69 复核失败，本期不生成替代方案。'+e.message
+    alerts.push(game+' '+diagnostics[game].readiness)
+   }
+   continue
+  }
   const decision=modern?decide56(rows,game,{records}):decide54(rows,game,{records});
   if(!modern)check54(decision.joint,game);
   const plans=Object.fromEntries(modes.map(mode=>[mode,stagedResearch(rows,game,mode,decision)]));
@@ -335,6 +357,17 @@ export function run(now=new Date(),root='.'){
   if(!(modern?verify56(rec,rows):verify54(rec,rows)))throw Error(policy+' 新记录无法在开奖前复现')
   if(index<0)records.push(rec);else records[index]=rec;
   changed=true;diagnostics[game].readiness='新建公开候选，待工作流提交到 GitHub';
+ }
+ // Retain the exact record for subsequent settlement. Never replace a held
+ // record or expose its individual numbers in the status feed.
+ const current=records.filter(r=>r.game==='dlt'&&r.status==='pending'&&r.baseIssue===healthGames.dlt?.latestIssue)
+ if(current.length){
+  const gate=review68(current.length===1?current[0]:null,validated(history.dlt||[],'dlt'))
+  healthGames.dlt.publication68=gate
+  if(gate.hold){
+   diagnostics.dlt.readiness='仅保留研究原档，暂停当期自动方案。'+gate.reasons.join(' ')
+   alerts.push('大乐透 '+diagnostics.dlt.readiness)
+  }
  }
  // Only append true before-the-draw records, no retrospective insertion.
  existing.records=records;existing.summary=Object.fromEntries(Object.keys(GAMES).map(g=>[g,summary(existing.records,g)]));

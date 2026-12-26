@@ -88,8 +88,13 @@ test('62 • 两彩新档与原单同时锁定，旧档不补写，改号改分�
    const g=p.game,a=h[g]
    assert.ok(p.shape62,p.shapeError62)
    assert.equal(verify62(p,a),null)
-   assert.equal(match62(g,a,r,null,0,now).id,p.id)
-   assert.match(report62(g,a,r,null,0,{now}),/开奖前形态档已核对/)
+   if(g==='dlt'){
+    assert.equal(match62(g,a,r,null,0,now),null)
+    assert.match(report62(g,a,r,null,0,{now}),/已暂停本期自动方案/)
+   }else{
+    assert.equal(match62(g,a,r,null,0,now).id,p.id)
+    assert.match(report62(g,a,r,null,0,{now}),/开奖前形态档已核对/)
+   }
    assert.match(report62(g,a,r,null,0,{now:new Date('2026-12-29')}),/data-paused62/)
    const bad=structuredClone(p);bad.shape62.main.single.odd[1]++
    assert.throws(()=>verify62(bad,a))

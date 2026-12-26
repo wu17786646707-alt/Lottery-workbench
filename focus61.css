@@ -76,3 +76,11 @@
 #review .list60{padding-top:10px}
 @media(min-width:900px){.focus61 .layout61{display:grid;grid-template-columns:1fr 1fr;gap:17px;align-items:start}.focus61 .tile61{padding:19px 20px}#number61{inset:0;border-radius:18px}}
 @media(max-width:370px){.focus61 .slot61{display:block}.focus61 .pool61 .chips61,.focus61 .zone61 .chips61{gap:4px;grid-template-columns:repeat(auto-fill,minmax(29px,1fr))}.focus61 .chips61 a{width:29px;min-height:29px;font-size:14px}.focus61 .line61 a{width:27px;min-height:27px;font-size:13px}.focus61 .tile61{padding:13px 11px}}
+
+.focus61 .guard68{border:1px solid #e2c394;background:#fffaf2;color:#583e25;border-radius:16px;padding:clamp(15px,3vw,24px);margin:12px 0;font-size:15px;line-height:1.7;overflow-wrap:anywhere}
+.guard68 small{color:#81541c;letter-spacing:.06em;font-weight:650}
+.focus61 .guard68 h2{font-size:21px;color:#673506;margin:5px 0 12px}
+.guard68 ul{padding:0 0 0 1.35em;margin:0}.guard68 li{margin:8px 0}.guard68 li::marker{color:#af5812}
+.guard68 .tally68{border-block:1px solid #e9dbc9;padding:10px 0;font-weight:600}
+.focus61 .guard68 a{color:#115948;font-weight:650;text-decoration:underline;text-underline-offset:.2em;display:inline-block;padding:8px 0}
+.focus61 .summary68{background:#f4f8f6;color:#143f35;border-color:#c6dcd4}.summary68 summary{cursor:pointer;font-size:14px;font-weight:600}

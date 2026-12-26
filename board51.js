@@ -1,7 +1,7 @@
 import {RULE51,verify51,decide51} from './retain51.js'
 import {real51,short51,shapes51} from './audit51.js'
 // Read-only presentation model. Compare the same input and the same prior public record.
-import {issueContext,drawDeadline} from './issue-context.js'
+import {scheduleContext as issueContext,drawDeadline} from './issue-context.js'
 import {prior48,decide48,decide49,RULE48} from './five48.js'
 import {profile49,RULE49} from './spread49.js'
 import {valid47,key47,expand47,consecutive47} from './combo47.js?v=18.48'

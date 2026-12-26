@@ -156,6 +156,7 @@ function lockState(ticket,rows){
 }
 function block(g,i,rows,log,health,now){
  const nowCtx=i===0?issueContext(g,rows,log,now):null
+ if(nowCtx?.publication68?.hold&&nowCtx.stage!=='overdue')throw Error('已暂停本期自动方案。'+nowCtx.publication68.reasons.join(' '))
  if(nowCtx&&(!nowCtx.canRecommend||health?.games?.[g]?.latestIssue>rows[0]?.issue))throw Error('已到开奖时间或本机数据滞后，请同步。')
  const t=match62(g,rows,log,health,i,now),past=rows.slice(i),a=i?rows[i-1]:null
  if(i===0&&!t)throw Error('等待本期公开原单。可查看已开奖期次。')

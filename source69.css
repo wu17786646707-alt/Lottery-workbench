@@ -1,0 +1,41 @@
+body{margin:0;color:#192f30;background:#eff3f1;font:15px/1.64 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+.paper69,.paper69 *{box-sizing:border-box}
+.paper69{max-width:992px;margin:auto;padding:16px 16px 62px;--g:#0f6055;--a:#95451c;--l:#dce6e2;--b:#596e6c}
+.paper69 h1,.paper69 h2,.paper69 p{margin:0}.paper69 p+p{margin-top:8px}
+.paper69 header{padding:25px 26px;border-radius:18px;background:#103e39;color:white}
+.paper69 header small{color:#a8e1c8;letter-spacing:.12em;font-weight:650}
+.paper69 h1{font-size:clamp(22px,3.3vw,31px);line-height:1.35;letter-spacing:-.025em;margin:9px 0 12px}
+.paper69 header p{color:#d3e9e1;max-width:830px}
+.paper69 nav{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}
+.paper69 a{color:var(--g);text-decoration:underline;text-underline-offset:.18em}
+.paper69 nav a,.paper69 button,.paper69 select,.paper69 input{padding:10px 13px;border-radius:10px;border:1px solid #ccdcd6;background:white;color:var(--g);font:inherit;font-size:14px;min-height:43px;cursor:pointer;text-decoration:none}
+.paper69 nav a{font-weight:600}.paper69 nav a:last-child{margin-left:auto}
+.paper69 section{padding:18px 22px;background:white;border-radius:16px;border:1px solid var(--l);margin:12px 0;scroll-margin:12px}
+.paper69 h2{font-size:21px;line-height:1.45;margin-bottom:9px}.paper69 h3{font-size:16px;margin:18px 0 5px}
+.paper69 .tag69{display:block;font-size:12px;letter-spacing:.08em;color:var(--g);font-weight:670;margin:0 0 4px}
+.stats69{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:15px 0;gap:10px}
+.stats69 div{background:#edf6f1;border-radius:11px;padding:12px}
+.stats69 b{display:block;color:#105348;font-size:clamp(18px,2.4vw,24px);letter-spacing:-.025em;white-space:nowrap}
+.stats69 span{font-size:13px;color:#44605b}
+.stats69 div:last-child{background:#fbf2e9}.stats69 div:last-child b{color:#8b421a}
+.paper69 .scroll69{max-width:100%;overflow:auto;border:1px solid var(--l);border-radius:11px;margin:10px 0 12px}
+.paper69 table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;text-align:right;white-space:nowrap}
+.paper69 th,.paper69 td{padding:9px 12px;border-bottom:1px solid #e7eeea}
+.paper69 th{font-weight:600;color:#435e59;background:#edf4f1;font-size:13px}
+.paper69 td:first-child,.paper69 th:first-child{text-align:left;position:sticky;left:0;background:white}
+.paper69 th:first-child{background:#edf4f1}
+.paper69 tr:last-child td{border-bottom:0}
+.paper69 mark{color:#933515;background:#ffe9d5;border-radius:5px;font-weight:650;padding:2px}
+.paper69 .take69{padding:12px 14px;border-radius:10px;background:#f7f1e8;color:#713b18;margin:12px 0;font-size:14px}
+.paper69 .muted69{font-size:13px;color:var(--b)}
+.paper69 details{border-top:1px solid var(--l);margin-top:13px;padding:10px 0 0}
+.paper69 summary{color:var(--g);cursor:pointer;font-weight:650}
+.paper69 details p{margin-top:10px}
+.paper69 .tools69{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.paper69 input{width:142px;color:#173931;font-size:16px}
+.paper69 button[disabled]{opacity:.45}
+.paper69 .new69{color:#0e6251;background:#e3f4ec}.paper69 .old69{color:#833812;background:#fff0de}
+.paper69 .selected69 td{background:#edf6f1;font-weight:650;color:#0e5246}
+.paper69 .pips69{font-size:14px;letter-spacing:.03em}
+@media(max-width:600px){.paper69{padding:8px 9px 34px;font-size:14px}.paper69 section{padding:14px 12px}.paper69 header{padding:20px 16px}.paper69 h2{font-size:19px}.paper69 td,.paper69 th{padding:8px 7px;font-size:12.5px}.paper69 .pips69{font-size:12.5px;letter-spacing:0}.stats69{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.stats69 div{padding:10px}.stats69 div:last-child{grid-column:span 2;display:flex;align-items:center;justify-content:space-between;gap:10px}.paper69 nav a{padding:9px}.paper69 nav{gap:5px}.paper69 mark{padding:1px}}
+@media print{.paper69 nav,.tools69,#lookup{display:none}.paper69 section{break-inside:avoid}.paper69 header{color:black;background:white}.paper69 header p,.paper69 header small{color:#374943}.scroll69{overflow:visible}.paper69 td,.paper69 th{font-size:11px}}

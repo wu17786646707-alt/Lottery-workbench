@@ -1,4 +1,73 @@
+import {trace67} from './rays67.js'
 import {cfg66,shape66,fees66,draws66} from './grid66.js'
+const colors67={repeat:['重号','#08756a'],step:['等步斜连','#c06400'],skip:['隔期连线','#3376bd'],v:['V 形','#8051bf'],iv:['倒 V','#ae3c87'],box:['矩形','#078394'],par:['平行四边形','#61741a'],trap:['梯形','#b75539'],dia:['菱形','#5b58cd']}
+const categories67=Object.keys(colors67)
+const keyPoint67=t=>t.side+t.n
+const pin67=x=>x.types.length>1?'#a24d00':colors67[x.types[0]][1]
+const nextDraw67={issue:'2026148',date:'2026-12-26',main:[4,10,23,28,33],extra:[4,9]}
+export function synced67(g,source){
+ const last=source.length?source.reduce((a,b)=>a.date>b.date?a:b):null
+ const temp=g==='dlt'&&last?.date==='2026-12-23'&&String(last.issue).endsWith('26147')&&last.main.join(',')==='2,17,18,23,32'&&last.extra.join(',')==='5,12'
+ return {temp,raw:temp?source.concat([nextDraw67]):source}
+}
+export function styles67(){
+ return {on:false,base:true,special:true,arrows:true,onlyMulti:false,chosen:'',types:new Set(categories67)}
+}
+export function targets67(graph,options){
+ if(!options.on||!options.arrows)return []
+ const result=[]
+ for(const x of graph.future){
+  const types=x.types.filter(t=>options.types.has(t)),paths=x.paths.filter(p=>options.types.has(p.type))
+  if(!paths.length||options.onlyMulti&&types.length<2||options.chosen&&keyPoint67(x)!==options.chosen)continue
+  result.push({...x,types,paths})
+ }
+ return result
+}
+const line67=(points,color,w,alpha=1,dashed=false)=>'<polyline fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="'+color+'" opacity="'+alpha+'" stroke-width="'+w+'" vector-effect="non-scaling-stroke" '+(dashed?'stroke-dasharray="4 3" ':'')+'points="'+points.map(a=>a.join(',')).join(' ')+'"/>'
+export function paths67(g,rows,graph,o){
+ if(!o.on||!rows.length)return ''
+ const {N,K,E}=cfg66(g)
+ const point=(side,[n,i])=>[n-.5+(side==='main'?0:N),i+.5]
+ let h=''
+ if(o.base)for(const side of ['main','extra']){
+  const main=side==='main'
+  for(let r=0;r<(main?K:E);r++){
+   h+=line67(rows.map((t,i)=>point(side,[t[side][r],i])),main?'#567f79':'#4175b9',main?1.3:1.6,main?.39:.65)
+  }
+ }
+ if(o.special)for(const x of graph.history)if(o.types.has(x.type))h+=line67(x.pts.map(p=>point(x.side,p)),colors67[x.type][1],1.95,o.chosen?.24:.83)
+ for(const t of targets67(graph,o))for(const p of t.paths){
+  h+=line67(p.pts.slice(0,-1).map(z=>point(t.side,z)),colors67[p.type][1],o.chosen?3.2:2.15,.95)
+ }
+ return h
+}
+// Draw in actual CSS pixels. Shorten each arrow at the ring, never at the digit.
+export function arrows67(g,list,count,d,landing){
+ const {N}=cfg66(g),{cw,rh,ball}=d
+ let out=''
+ for(const t of list){
+  const pt=([n,i])=>[(n-.5+(t.side==='main'?0:N))*cw,(i+.5)*rh]
+  const tx=pt([t.n,count])[0],ty=landing
+  for(const p of t.paths){
+   const clr=colors67[p.type][1]
+   const from=[p.pts.at(-2)]
+   if(p.pts.length===4)from.push(p.pts[0])
+   for(const a of from){
+    const [sx,sy]=pt(a),len=Math.hypot(tx-sx,ty-sy)
+    if(!len)continue
+    const ux=(tx-sx)/len,uy=(ty-sy)/len,r=Math.min(ball*.52,len*.41)
+    const base=Math.min(len*.39,ball*.47),apex=Math.min(len*.43,r)
+    const px=tx-apex*ux,py=ty-apex*uy
+    const w=Math.max(2,Math.min(4,cw*.14)),edge=Math.min(7,len*.28)
+    const bx=px-edge*ux,by=py-edge*uy
+    out+=line67([[sx+ux*base,sy+uy*base],[px,py]],clr,2.3,.96,true)
+    out+='<path fill="'+clr+'" d="M'+px+' '+py+' L'+(bx-uy*w)+' '+(by+ux*w)+' L'+(bx+uy*w)+' '+(by-ux*w)+'Z"/>'
+   }
+  }
+ }
+ return out
+}
+
 const pad=n=>String(n).padStart(2,'0')
 const seq66=(n,f)=>Array.from({length:n},(_,i)=>f(i+1)).join('')
 const title66=g=>g==='ssq'?'双色球':'大乐透'
@@ -145,11 +214,159 @@ export async function init66(){
   return
  }
  const model={},memory={},undo={ssq:[],dlt:[]},end={ssq:'',dlt:''},inkStore=new Map()
- const opt={rev:false,lines:true,misses:true,fold:false}
+ const opt={rev:false,lines:false,misses:true,fold:false}
  const landscape=matchMedia('(orientation:landscape) and (max-height:540px)')
  let focus=landscape.matches,zoom=0,s,c,all,rows,dim,viewKey,drawMode='',activeStroke=null
  let local=true,dialog='',timer,timerMsg,frame
  const pick=()=>s.rows[s.idx]
+ const auto=styles67(),temps={},autoBtn=$('auto67'),tool=$('tools67')
+ auto.on=!!snap
+ let graph={history:[],future:[]},currentLand=[],keepReverse=false,keepFold=false
+ function baseDate(){
+  const shown=rows.at(-1).issue.slice(2)
+  return end[g]?'回看 '+shown+' → 下一期':shown+' → 下期'
+ }
+ function controls67(){
+  autoBtn.setAttribute('aria-pressed',auto.on)
+  autoBtn.textContent=auto.on?'连线开':'连线关'
+  tool.hidden=!auto.on
+  if(!auto.on)return
+  const sw=(id,label)=>btn('sw67',label,'','data-key="'+id+'" aria-pressed="'+auto[id]+'"')
+  tool.innerHTML=sw('base','历史')+sw('special','图形')+sw('arrows','下期指向')+
+   btn('view67','落点与图例','show67')+
+   (auto.chosen?btn('all67','取消聚焦','clear67'):'')+
+   btn('end67',baseDate(),'jump67')+
+   '<small>虚线落点 · 双圈为多类汇合</small>'
+ }
+ function autoGraph(){
+  auto.chosen=''
+  graph=auto.on?trace67(g,rows):{history:[],future:[]}
+  controls67()
+ }
+ function syncDots(){
+  if(!auto.on)return
+  currentLand=targets67(graph,auto)
+  const t=$('bank')
+  for(const el of t.querySelectorAll('.landing67')){
+   el.classList.remove('landing67','double67')
+   el.style.removeProperty('--tint')
+   el.removeAttribute('title')
+  }
+  for(const item of currentLand){
+   const el=t.querySelector('.active66 [data-side="'+item.side+'"][data-n="'+item.n+'"]')
+   if(!el)continue
+   el.classList.add('landing67')
+   if(item.types.length>1)el.classList.add('double67')
+   el.style.setProperty('--tint',pin67(item))
+   el.title=item.types.map(t=>colors67[t][0]).join('、')+' · 点选或取消'
+  }
+ }
+ function position67(){
+  if(!auto.on||!dim)return
+  const overlay=$('reach67')
+  if(!overlay)return
+  const drift=chart.scrollHeight-chart.clientHeight-chart.scrollTop
+  overlay.style.visibility=drift>2?'hidden':'visible'
+  overlay.style.clipPath='inset(0 0 0 '+Math.max(0,chart.scrollLeft)+'px)'
+  const jump=tool.querySelector('.jump67')
+  if(jump)jump.textContent=drift>2?'↓ 回到落点':baseDate()
+ }
+ function aim67(){
+  const svg=$('reach67')
+  if(!auto.on||!svg||!dim)return
+  if(!currentLand.length||opt.fold){svg.innerHTML='';return}
+  const actual=$('bank').querySelector('.active66')
+  if(!actual)return
+  const hist=$('hist'),paper=$('paper')
+  // The sticky bank can already be pinned. Offset from its natural bottom
+  // instead of the visible position while scrolling through an older period.
+  const height=paper.getBoundingClientRect().height-hist.offsetTop-$('bank').getBoundingClientRect().height
+  const landing=height+actual.offsetTop+dim.rh/2
+  svg.style.top=hist.offsetTop+'px'
+  svg.style.height=(landing+dim.rh/2)+'px'
+  svg.innerHTML=arrows67(g,currentLand,rows.length,dim,landing)
+  position67()
+ }
+ function layer67(snapToBottom=false){
+  controls67()
+  if(auto.on){
+   $('track66').innerHTML=paths67(g,rows,graph,auto)
+   if(auto.arrows&&opt.fold){opt.fold=false;foot()}
+   syncDots()
+  }
+  resize(snapToBottom)
+ }
+ function switch67(){
+  auto.on=!auto.on
+  if(auto.on){
+   keepReverse=opt.rev;keepFold=opt.fold;opt.rev=false
+   if(auto.arrows)opt.fold=false
+  }else{opt.rev=keepReverse;opt.fold=keepFold}
+  render()
+  if(auto.on)msg('历史实线，下一期用虚线指向当前组。点圈内号码才会选入')
+ }
+ function badge67(t){return '<i class="key67" style="background:'+colors67[t][1]+'"></i>'+colors67[t][0]}
+ function inspect67(keep=false){
+  const opts={...auto,arrows:true,chosen:''},items=targets67(graph,opts)
+  const visiblePaths=p=>p.pts.map(([n,j])=>(j===rows.length?'下期':rows[j].issue.slice(2))+'·'+pad(n)).join(' → ')
+  const selected=pick()
+  let h='<p><b>'+baseDate()+'　·　第 '+(s.idx+1)+' 组</b><br>实线连接已开号码，虚线箭头指到当前选号行。双圈代表至少两类图形汇合。颜色表示图形种类，不能换算成中奖概率。</p>'+
+   '<div class="tools">'+btn('back67','前一页')+btn('forward67','后一页','',end[g]?'':'disabled')+btn('latest','回到最新')+'</div>'+
+   '<div class="tools">'+btn('multi67',auto.onlyMulti?'显示所有落点':'只看多类汇合',auto.onlyMulti?'primary':'')+btn('reset67','恢复九类')+'</div>'+
+   '<div class="types67">'+categories67.map(t=>btn('type67',badge67(t),'','data-type="'+t+'" aria-pressed="'+auto.types.has(t)+'"')).join('')+'</div>'+
+   '<small>点图例可隐藏或显示。历史线按每期从小到大的位置分别相连，主区为灰绿，副区为蓝。'+(auto.arrows?'':'当前下期指向已关闭，点「看路径」可开启。')+'</small>'
+  for(const side of ['main','extra']){
+   const hits=items.filter(t=>t.side===side)
+   h+='<h3>'+c[side]+'　'+hits.length+' 个落点</h3>'
+   if(!hits.length)h+='<p class="status66">当前条件下无落点，不补号。</p>'
+   for(const item of hits){
+    const k=keyPoint67(item),on=selected[side].includes(item.n)
+    h+='<div class="item67"><div class="split"><b style="color:'+pin67(item)+'">'+pad(item.n)+'</b><span>'+item.types.map(badge67).join(' ')+'</span>'+
+    btn('locate67','看路径','', 'data-point="'+k+'"')+btn('put67',on?'取消':'选入',on?'':'primary','data-point="'+k+'"')+'</div>'+
+    '<details><summary>'+item.paths.length+' 条路径 · 查看期号和号码</summary>'+item.paths.map(p=>'<p>'+badge67(p.type)+'　'+visiblePaths(p)+'</p>').join('')+'</details></div>'
+   }
+  }
+  h+='<details class="notes67"><summary>图形的判定与局限</summary><p>同号连出两期后向下延长。相邻期号码差 1 至 3 格，等步延长或等幅折返。隔期线每隔一期取一个点，步长 0 至 3。四边形用局部固定模板匹配矩形、平行四边形、梯形与菱形。只有已知三个顶点且仅缺下一期一个顶点时才补画。</p><p>列表按图形类别数、路径数、路径涉及的历史距离排列，同分按号码升序。线索共享历史号码，并非独立证据。点击期号回看时只读当时及此前的开奖。历史测试未显示稳定预测优势。</p></details>'
+  show('view67','落点与图例',h,keep)
+ }
+ function do67(a,data){
+  if(a==='auto67')return switch67()
+  if(a==='view67')return inspect67()
+  if(a==='back67'||a==='forward67'){
+   const k=all.findIndex(x=>x.issue===rows.at(-1).issue),number=Number($('range66').value)
+   if(a==='back67'&&rows[0].issue===all[0].issue)return msg('已经是最早一页')
+   const u=a==='back67'?Math.max(0,k-number):Math.min(all.length-1,k+number)
+   end[g]=u===all.length-1?'':all[u].issue;close();render();return
+  }
+  if(a==='sw67'){
+   const k=data.key
+   if(!['base','special','arrows'].includes(k))return
+   auto[k]=!auto[k]
+   if(k==='arrows')auto.chosen=''
+   layer67(k==='arrows'&&auto.arrows);return
+  }
+  if(a==='all67'){auto.chosen='';layer67(true);return}
+  if(a==='end67'){auto.arrows=true;layer67(true);return}
+  if(a==='multi67'||a==='type67'||a==='reset67'){
+   if(a==='multi67')auto.onlyMulti=!auto.onlyMulti
+   if(a==='reset67'){auto.types=new Set(categories67);auto.onlyMulti=false}
+   if(a==='type67'&&categories67.includes(data.type)){
+    if(auto.types.has(data.type))auto.types.delete(data.type)
+    else auto.types.add(data.type)
+   }
+   auto.chosen='';layer67(true);inspect67(true);return
+  }
+  const item=graph.future.find(t=>keyPoint67(t)===data.point)
+  if(!item)return
+  if(a==='locate67'){
+   close();auto.chosen=data.point;auto.arrows=true;layer67(true)
+   const x=(item.side==='main'?0:c.N)+item.n-.5
+   chart.scrollLeft=Math.max(0,x*dim.cw-(chart.clientWidth-dim.gut)/2)
+   msg(c[item.side]+pad(item.n)+' · '+item.types.filter(t=>auto.types.has(t)).map(t=>colors67[t][0]).join('、')+'　点落点可选入')
+  }
+  if(a==='put67'){change('toggle',s.idx,item.side,item.n);inspect67(true)}
+ }
+
  const msg=txt=>{
   if(sheet.open&&$('dialogmsg')){
    $('dialogmsg').textContent=txt;clearTimeout(timerMsg)
@@ -165,7 +382,8 @@ export async function init66(){
  }
  function setGame(next){
   try{
-   const data=model[next]||(model[next]=draws66(next,source[next]))
+   const patch=synced67(next,source[next]);temps[next]=patch.temp
+   const data=model[next]||(model[next]=draws66(next,patch.raw))
    if(!data.length)throw Error('没有历史数据')
    all=data
   }catch(err){
@@ -209,6 +427,7 @@ export async function init66(){
   else if(old&&old.rh!==dim.rh)chart.scrollTop=y/old.rh*dim.rh
   $('zoom66').textContent=['自适应','紧凑','放大'][zoom]
   indicate()
+  if(auto.on)aim67()
  }
  function later(){
   cancelAnimationFrame(frame)
@@ -216,6 +435,7 @@ export async function init66(){
  }
  function jumps(){return [0,...c.bounds,c.N,c.N+c.B]}
  function indicate(){
+  if(auto.on)position67()
   if(!dim)return
   const x=chart.scrollLeft/dim.cw,offsets=jumps()
   let idx=offsets.reduce((r,t,i)=>x>=t-.4?i:r,0)
@@ -232,8 +452,13 @@ export async function init66(){
   for(const item of $('range66').options)item.textContent=end[g]?end[g].slice(2)+' · '+item.value:'近'+item.value+'期'
   viewKey=[g,rows[0].issue,rows.at(-1).issue,opt.rev].join('/')
   activeStroke=null
-  chart.innerHTML=renderMarkup66(g,rows,s,opt)
-  $('legend').innerHTML='<b>'+rows[0].issue.slice(2)+' – '+rows.at(-1).issue.slice(2)+' 期</b>'+
+  autoGraph()
+  chart.innerHTML=renderMarkup66(g,rows,s,auto.on?{...opt,lines:false}:opt)
+  if(auto.on){
+   $('track66').innerHTML=paths67(g,rows,graph,auto)
+   $('paper').insertAdjacentHTML('beforeend','<svg id="reach67" aria-hidden="true"></svg>')
+  }
+  $('legend').innerHTML=(temps[g]?'<span>已补录 26148</span>':'')+'<b>'+rows[0].issue.slice(2)+' – '+rows.at(-1).issue.slice(2)+' 期</b>'+
    (end[g]?btn('latest','回到最新'):'')+'<span><i style="background:#f24849"></i>'+c.main+'</span><span><i style="background:#b7282d"></i>连开 ≥ 3 期</span><span><i style="background:#5681d4"></i>'+c.extra+'</span>'+
    (opt.misses?'<span>空格数字为遗漏期数</span>':'')+'<span class="hint">点号码列选入当前组，左右滑动看完整形态</span>'
   // Pre-index columns once. A tap only changes the affected highlights and the draft strip.
@@ -252,6 +477,7 @@ export async function init66(){
  function foot(updateBank=true){
   const p=pick(),k=s.idx+1
   if(updateBank)$('bank').innerHTML=bank66(g,s,opt.fold)
+  if(auto.on){syncDots();if(updateBank)aim67()}
   const desired=new Set(['main','extra'].flatMap(side=>p[side].map(n=>side+n)))
   for(const key of new Set([...marked,...desired])){
    if(desired.has(key)!==marked.has(key)){
@@ -338,11 +564,11 @@ export async function init66(){
  function settings(){
   show('settings','走势设置 · '+title66(g),
    '<label class="field">显示遗漏期数<input type="checkbox" id="miss66" '+(opt.misses?'checked':'')+'></label>'+
-   '<label class="field">显示'+c.extra+'连线<input type="checkbox" id="line66" '+(opt.lines?'checked':'')+'></label>'+
-   '<label class="field">最新一期在上方<input type="checkbox" id="rev66" '+(opt.rev?'checked':'')+'></label>'+
+   '<label class="field">常规模式显示'+c.extra+'连线<input type="checkbox" id="line66" '+(opt.lines?'checked':'')+'></label>'+
+   '<label class="field">最新一期在上方（将关闭自动连线）<input type="checkbox" id="rev66" '+(opt.rev?'checked':'')+'></label>'+
    '<label class="field">截止期号<input type="text" id="end66" inputmode="numeric" maxlength="7" value="'+end[g]+'" placeholder="'+all.at(-1).issue.slice(2)+'"></label>'+
    '<div class="tools">'+btn('apply','应用设置','primary')+btn('latest','回到最新')+'</div>'+
-   '<p>数据从 '+all[0].issue+' 到 '+all.at(-1).issue+' 期，共 '+all.length+' 期。输入 5 位或 7 位期号可以回看。点图中期号查看该期开奖。</p>'+
+   (temps[g]?'<p>工作台尚未同步 26148，图中已用 500 开奖页与新浪核对的 04 10 23 28 33 + 04 09 临时补齐，仅用于此图。</p>':'')+'<p>数据从 '+all[0].issue+' 到 '+all.at(-1).issue+' 期，共 '+all.length+' 期。输入 5 位或 7 位期号可以回看。点图中期号查看该期开奖。</p>'+
    '<p>灰白行是历史开奖，浅粉行可自选。深红球表示前后连开至少三期的整段记录。遗漏从历史首期累计。'+c.extra+'折线按每期从小到大依次连接，再连往下一期。</p>'+
    '<p>右侧统计按'+c.main+'计算。'+c.big+' 及以上为大号。质合一分别统计质数、合数、01。012 路按除以 3 的余数分类。复式行按所选号码池整体统计。</p>'+
    '<small>数据来自工作台历史库'+(snap?'的离线快照，后续开奖请在工作台查看':'')+'。走势仅供记录和研究，开奖结果以官方公布为准。</small>')
@@ -401,6 +627,7 @@ export async function init66(){
   const {n,side,row,a,issue}=el.dataset,i=Number(el.dataset.i)
   if(a==='ssq'||a==='dlt'){if(g!==a||!s)setGame(a);return}
   if(!s)return
+  if(a&&a.endsWith('67'))return do67(a,el.dataset)
   if(n){
    if(change('toggle',row===undefined?s.idx:+row,side,+n)&&sheet.open&&dialog==='expand')expand(true)
    return
@@ -414,8 +641,8 @@ export async function init66(){
    }break
    case 'focus':setFocus(!focus);resize();break
    case 'zoom':zoom=(zoom+1)%3;resize();break
-   case 'sort':opt.rev=!opt.rev;render();break
-   case 'fold':opt.fold=!opt.fold;foot();resize();break
+   case 'sort':if(auto.on){auto.on=false;opt.fold=keepFold;msg('倒序查看已关闭连线，开启后恢复由旧到新')}opt.rev=!opt.rev;render();break
+   case 'fold':opt.fold=!opt.fold;if(auto.on){auto.arrows=!opt.fold;keepFold=opt.fold;controls67();$('track66').innerHTML=paths67(g,rows,graph,auto)}foot();resize();break
    case 'groups':groups();break
    case 'more':more();break
    case 'expand':expand();break
@@ -428,6 +655,7 @@ export async function init66(){
     if(/^\d{5}$/.test(v))v='20'+v
     if(v&&!all.some(r=>r.issue===v))return msg('历史库内找不到此期，请核对期号')
     end[g]=v===all.at(-1).issue?'':v
+    if(auto.on&&$('rev66').checked){auto.on=false;opt.fold=keepFold}
     opt.rev=$('rev66').checked;opt.misses=$('miss66').checked;opt.lines=$('line66').checked
     close();render();break
    }

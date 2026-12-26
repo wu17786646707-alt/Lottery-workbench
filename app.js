@@ -1,15 +1,17 @@
+import {current69,link69} from './view69.js'
+import {audit68} from './guard68.js';
 import {mountTrend62} from './trend62.js';
-import {render61,wire61} from './focus61.js?v=18.66';
-import {board50,copy50} from './board56.js?v=18.56';
-import {mountPatterns} from './pattern-ui.js';
+import {render61,wire61} from './focus61.js?v=18.69';
+import {board50,copy50} from './board56.js?v=18.69';
+import {mountPatterns} from './pattern-ui.js?v=18.69';
 import {wideTrend} from './wide-trend.js';
-import {stageFlow} from './stage-flow.js?v=18.56';
-import {jointCard} from './joint-view.js?v=18.62';
-import {researcherPlan} from './selection-engine.js?v=18.56';
+import {stageFlow} from './stage-flow.js?v=18.69';
+import {jointCard} from './joint-view.js?v=18.69';
+import {researcherPlan} from './selection-engine.js?v=18.69';
 import {VERSION,POLICY,GAMES,pad,numsText,escapeHTML as E,hash,loadState,saveState,storageName,mergeDraws,auditIssues,parseCSV,parseBackup,fullBackup,downloadFile,syncData,syncLocalHistoryFirst,safeTicket,safeRecord,safeCompound,normalizeDraw} from './core.js?v=18.0';
 import {pick,stats,shape,classifyKill,rollingBacktest,evaluateKills,sensitivity,scoreLabel,hit,nextDraw,summarizePred,makeCompound,compoundHit,rollingCompoundBacktest,historicPatterns,repeatAndAdjacent} from './engine.js?v=18.0';
 import {pickV15,makeCompoundV15,backtestV15} from './multiwindow.js?v=18.0';
-import {issueContext,fmtTarget,fmtBase,statusText,tentativeIssue,recordStage} from './issue-context.js?v=18.0';
+import {issueContext,fmtTarget,fmtBase,statusText,tentativeIssue,recordStage} from './issue-context.js?v=18.69';
 import {selectCompound,validateCompound,COMPOUND_TYPES} from './decision-engine.js?v=18.49';
 import {exactCoverage} from './evidence.js?v=18.0';
 const el=id=>document.getElementById(id);const gameNames=Object.keys(GAMES);
@@ -18,10 +20,24 @@ let persisting=Promise.resolve(),alertTimer=null,suppressOrb=false,pressTimer=nu
 // 只向覆盖页暴露已用真实历史数据生成的候选；不会自动下注或修改研究档案。
 window.getResearchPicksForCoverage=()=>{if(!ui.state||getRows().length<30||!currentIssue().canRecommend)return[];ensureCandidates();return ui.researchCandidates.map(p=>({mode:p.mode,main:[...p.main],extra:[...p.extra]}))};
 const getRows=()=>ui.state?.draws?.[ui.game]??[];
-const currentIssue=()=>issueContext(ui.game,getRows(),ui.publicLog);
+// A local history snapshot can arrive before research.json. Only the board that
+// verified this exact draw and lock may release either game's candidates to secondary views.
+function currentIssue(){
+ const rows=getRows(),c=issueContext(ui.game,rows,ui.publicLog);
+ if(!['today','future'].includes(c.stage))return c;
+ const latest=ui.health?.games?.[c.game]?.latestIssue;
+ const canManual68=!(latest>c.baseIssue);
+ const verified=c.record&&key50?.g===c.game&&key50.rows===rows&&key50.log===ui.publicLog&&
+  key50.base===c.baseIssue&&key50.status===latest&&key50.verifiedId===c.record.id&&!!c.record.id;
+ const canRecommend=!!(canManual68&&verified&&c.canRecommend);
+ const message68=!canManual68?'本机开奖记录落后，请同步。':c.publication68?.hold?
+  '本期自动方案未通过发布检查，已暂停展示、复制和导出。可在首页查看原因。':
+  !canRecommend?'等待本期公开原档核验，不临时生成自动方案。':'';
+ return {...c,canRecommend,canManual68,message68};
+}
 window.getLotteryIssueContext=()=>currentIssue();
-window.getV15Context=()=>({game:ui.game,rows:ui.state?.draws?.[ui.game]||[],version:VERSION,source:ui.state?.meta?.provenance?.[ui.game]||{},publicLog:ui.publicLog,health:ui.health});
-window.useV17PrimaryCompound=(p)=>{if(!requireFreshPrediction())throw Error('目标期次已过或最新数据未同步');if(!validateCompound(ui.game,p))throw Error('复式结构、注数或成本校验失败');if(p.snapshot?.baseIssue!==getRows()[0]?.issue)throw Error('历史基准期号已改变，请重新生成');ui.compound=compound60(getRows(),ui.game,p,p.main.length+'+'+p.extra.length);const t=`${p.main.length}+${p.extra.length}`;if(el('compoundTemplate'))el('compoundTemplate').value=t;if(el('compoundMode'))el('compoundMode').value=p.mode;setPage('compound');renderCompound();};
+window.getV15Context=()=>({game:ui.game,issue68:currentIssue(),rows:ui.state?.draws?.[ui.game]||[],version:VERSION,source:ui.state?.meta?.provenance?.[ui.game]||{},publicLog:ui.publicLog,health:ui.health});
+window.useV17PrimaryCompound=(p)=>{if(!requireFreshPrediction())throw Error('目标期次已过或最新数据未同步');if(!validateCompound(ui.game,p))throw Error('复式结构、注数或成本校验失败');if(p.snapshot?.baseIssue!==getRows()[0]?.issue)throw Error('历史基准期号已改变，请重新生成');ui.compound=checkedCompound68(p,p.main.length+'+'+p.extra.length);const t=`${p.main.length}+${p.extra.length}`;if(el('compoundTemplate'))el('compoundTemplate').value=t;if(el('compoundMode'))el('compoundMode').value=p.mode;setPage('compound');renderCompound();};
 const gameRule=()=>GAMES[ui.game];
 function renderIssueBanner(){
  const node=el('issueContextPanel');if(!node||!ui.state)return;const c=currentIssue();
@@ -29,9 +45,13 @@ function renderIssueBanner(){
  const h=ui.health?.games?.[ui.game];const behind=h?.latestIssue&&h.latestIssue>c.baseIssue;
  const ready=c.canRecommend&&!behind;if(!ready)el('basis51').open=true;
  node.className='issue-context '+(ready?'issue-ready':'issue-attention');
+ if(c.message68){
+  node.innerHTML='<strong>'+E(fmtBase(c))+'</strong><p class="issue-status">'+E(c.message68)+'</p><button type="button" data-issue-jump="home">查看工作台</button>';
+  return;
+ }
  node.innerHTML=`<div class="issue-grid"><div><span class="issue-tag">历史依据 · 已开奖</span><strong>${E(fmtBase(c))}</strong></div><div><span class="issue-tag">${c.canRecommend?'研究目标 · 待开奖（预计）':'历史目标 · 到期待核对'}</span><strong>${E(fmtTarget(c))}</strong></div></div><p class="issue-status">${E(statusText(c))}${c.source==='github-lock'?' · 本期研究员正式单式与公开记录使用同一组号码。':' · 当前仅按常规开奖日程推算，未找到与最新基准一致的公开锁定档案。'}${behind?` · ⚠ 后台已收录第${E(h.latestIssue)}期，本机历史落后，请同步。`:''}</p><div class="issue-actions"><button type="button" data-issue-jump="${ready?'insights':'data'}">${ready?'查看下一期即时研究':'先同步最新开奖'}</button><button type="button" data-issue-jump="research">查看 GitHub 提前锁定号码</button><button type="button" data-issue-jump="review">查看已开奖复盘</button></div>`;
 }
-function requireFreshPrediction(){const c=currentIssue(),h=ui.health?.games?.[ui.game];if(!c.canRecommend||(h?.latestIssue&&h.latestIssue>c.baseIssue)){notify('当前研究目标可能已开奖或本机数据过期，请先点右上角“同步”，再生成下一期号码。',true);return false;}return true;}
+function requireFreshPrediction(){const c=currentIssue(),h=ui.health?.games?.[ui.game];if(!c.canRecommend||(h?.latestIssue&&h.latestIssue>c.baseIssue)){notify(c.message68||'当前研究目标可能已开奖或本机数据过期，请先点右上角“同步”，再生成下一期号码。',true);return false;}return true;}
 
 function notify(msg,error=false){const x=el('alert');x.textContent=msg;
  if(ui.page==='trend'&&!error&&msg.length>70){
@@ -143,7 +163,8 @@ async function loadHealth(){
   if(request!==healthRequest60)return;ui.health=obj;ui.healthStatus=obj.generatedAt?'已读取后台健康状态':'后台状态尚未实际生成';
  }catch(e){if(request!==healthRequest60)return;ui.health=null;ui.healthStatus='暂时不能读取后台 health.json：'+e.message;}
  renderHealth();if(ui.state){renderToday50();ensureCandidates();renderIssueBanner();const card=researchCardsHTML();el('homeCandidateList').innerHTML=card;for(const panel of document.querySelectorAll('[data-joint-panel]'))panel.innerHTML=card;}
- if(ui.page==='trend'&&ui.state)mountTrend62(el('trend62'),ui.game,getRows(),ui.publicLog,ui.health);
+ if(ui.state&&!currentIssue().canRecommend)renderPage();
+ else if(ui.page==='trend'&&ui.state)mountTrend62(el('trend62'),ui.game,getRows(),ui.publicLog,ui.health);
  if(ui.page==='review'&&window.renderV17Review)window.renderV17Review();
 }
 function renderHealth(){
@@ -182,6 +203,7 @@ function researchCardsHTML(){
  const c=currentIssue();
  const path='./selection.html?game='+ui.game;
  el('flowHistory').href=path;
+ if(c.message68)return '<p>'+E(c.message68)+'</p><a href="'+path+'">查看往期选号过程</a>';
  if(!c.record&&c.canRecommend&&getRows().length>=60&&(!ui.health?.games?.[ui.game]?.latestIssue||ui.health.games[ui.game].latestIssue<=c.baseIssue))return '<p>等待本期公开锁定。<a href="./five.html?game='+ui.game+'">查看五层统计与逐期回测 ›</a></p>';
  return c.canRecommend&&(!ui.health?.games?.[ui.game]?.latestIssue||ui.health.games[ui.game].latestIssue<=c.baseIssue)?jointCard(c.record,getRows(),c.record?stageFlow(c.record,{rows:getRows()}):''):'<p>请同步最新开奖，核对目标期后显示本期记录。</p><a href="'+path+'">查看往期选号过程</a>';
 }
@@ -238,6 +260,7 @@ function homeStatus60(c){
  let note=''
  if(!c.latest)note=ui.busy?'正在同步开奖…':'点右上角同步，或在数据中心导入历史开奖。'
  else if(behind)note='后台已至 '+period(h.latestIssue)+' 期，请同步本机。'
+ else if(c.message68)note=c.message68;
  else if(!c.canRecommend)note=(c.targetDate?c.targetDate.slice(5)+' 目标已到期，':'')+'等待新开奖核对。同步后仍未更新，可在数据中心查进度。'
  else if(remoteBehind)note='本机记录领先后台。后台收录至 '+period(h.latestIssue)+' 期，公开复盘可能尚未更新。'
  node.innerHTML='<strong>'+E(text)+'</strong>'+(warn?action:'<small>'+E(check)+'</small>')+
@@ -248,12 +271,15 @@ function renderToday50(){
  if(!ui.state)return;
  const slot=el('focus61'),g=ui.game;
  try{
-  const rows=getRows(), c=currentIssue(), status=ui.health?.games?.[g]?.latestIssue;
-  homeStatus60(c)
-  if(key50&&key50.g===g&&key50.rows===rows&&key50.log===ui.publicLog&&key50.allow===c.canRecommend&&key50.status===status&&key50.base===c.baseIssue)return;
+  const rows=getRows(), c=issueContext(g,rows,ui.publicLog), status=ui.health?.games?.[g]?.latestIssue;
+  if(key50&&key50.g===g&&key50.rows===rows&&key50.log===ui.publicLog&&key50.allow===c.canRecommend&&key50.status===status&&key50.base===c.baseIssue&&key50.stage===c.stage){
+   homeStatus60(currentIssue());return;
+  }
   const v=board50(g,rows,ui.publicLog,ui.health);
-  key50={g,rows,log:ui.publicLog,allow:c.canRecommend,status,base:c.baseIssue};
   const markup=render61(v,rows,c.record);
+  const verifiedId=!v.pause&&v.lock&&markup.includes('data-ready50="locked"')?v.ref:null;
+  key50={g,rows,log:ui.publicLog,allow:c.canRecommend,status,base:c.baseIssue,stage:c.stage,verifiedId};
+  homeStatus60(currentIssue());
   const note58=el('state58');
   if(note58)note58.textContent=!v.pause&&v.lock?'原单 '+v.lock.tickets+' 注 · '+v.lock.unique+' 种 · '+(v.lock.tickets>v.lock.unique?'核对 '+(v.lock.tickets-v.lock.unique)+' 注重复':'逐层查漏号'):'回算与提前留档分开核对';
   if(markup!==lastBoard50){if(el('number61')?.open)el('number61').close();slot.innerHTML=markup;lastBoard50=markup}
@@ -264,7 +290,7 @@ function renderAll(){gameBar50();renderHealth();renderToday50();const nav48=el('
  renderIssueBanner();el('homeCandidateList').innerHTML=researchCardsHTML();el('freshnessStatus').textContent=rows.length&&meta.stale?'⚠ 最近记录可能滞后，请到数据中心核验官方开奖':rows.length?'依据已收录真实数据生成':'请先同步历史开奖记录';
  const done=records.map(rec=>({rec,draw:nextDraw(ui.state.draws[rec.game],rec.baseIssue)}));const matched=done.filter(x=>x.draw).length;el('homeResearch').innerHTML=`<p><strong>下一目标：${E(fmtTarget(currentIssue()))}</strong>。以下本机锁定与 GitHub 公开提前研究档案彼此独立。</p><p><strong>${records.length}</strong> 份本机研究快照，<strong>${matched}</strong> 份已可核对下一期开奖。</p><p class="sub">本机时间锁定不可作第三方防篡改证明；历史模拟战绩不会混进实盘成绩。</p>`;
  el('boardMainLabel').textContent=r.mainName+'（选'+r.mainCount+'个）';el('boardExtraLabel').textContent=r.extraName+'（选'+r.extraCount+'个）';el('storeLabel').textContent=storageName();el('storageNotice').textContent=`当前持久化方式：${storageName()}。请定期导出完整备份。更新网页前先备份；清除 Safari 网站数据可能丢失本机研究档案。`;
- renderPublicLog();el('syncSummary').textContent=ui.state.meta.status||'尚未同步';el('versionInfo').textContent=`站点 V18.66 / 主单规则 V18.56 / 自选走势、全形态与同额验单 / ${storageName()}；前端同步为打开网页后尝试。`;renderPage();}
+ renderPublicLog();el('syncSummary').textContent=ui.state.meta.status||'尚未同步';el('versionInfo').textContent=`站点 V18.69 / 新建原档 V18.69，旧档保留当期规则 / 走势连线与整注核验 / ${storageName()}；前端同步为打开网页后尝试。`;renderPage();}
 function renderPatternStats(){
  const rows=getRows();if(!el('patternStats'))return;
  if(rows.length<31){el('patternStats').textContent='至少需要31期才能比较重号和连号';return}
@@ -312,6 +338,13 @@ function replayCompound60(rows,g,mode,type,windowSize){
   randomExpected:{main:m*r.mainCount/r.mainMax,extra:e*r.extraCount/r.extraMax},cost:cost.cost,
   disclaimer:'按 V15 方法和所选结构回放。每期只用此前 300 期中的数据，仅比较这组复式，不含三张单式。'}
 }
+// Check the actual converted template. Historical replay uses compound60 unchanged.
+function checkedCompound68(base,type){
+ const p=compound60(getRows(),ui.game,base,type);
+ const check=audit68(ui.game,getRows()[0],p);
+ if(check.hold)throw Error(check.reasons.join(' ')+' 本次试算已暂停。');
+ return p;
+}
 function generateCompound(){
  if(!requireFreshPrediction())return;
  if(getRows().length<30){notify('历史数据不足30期，请先同步',true);return}
@@ -319,9 +352,9 @@ function generateCompound(){
   const mode=el('compoundMode').value,windowSize=Number(el('compoundWindow').value)||60;
   const base=mode==='random'?makeCompoundV15(getRows(),ui.game,mode,{window:windowSize}):researcherPlan(getRows(),ui.game,mode,currentIssue().record).compound;
   if(!base)throw Error('该期公开档案只保存了单式。');
-  const type=el('compoundTemplate').value;ui.compound=compound60(getRows(),ui.game,base,type);renderCompound();
+  const type=el('compoundTemplate').value;ui.compound=checkedCompound68(base,type);renderCompound();
   notify(`${GAMES[ui.game].name} 已生成${type}复式 ${ui.compound.bets}注／${ui.compound.cost}元；只展示这一组`);
- }catch(e){notify('复式生成失败：'+e.message,true)}
+ }catch(e){ui.compound=null;renderCompound();notify('复式生成失败：'+e.message,true)}
 }
 function compoundLine(p){return `目标${fmtTarget(currentIssue())}；历史依据第${p.snapshot.baseIssue}期 · ${GAMES[p.game].name} ${p.main.length}+${p.extra.length}复式 · ${scoreLabel[p.mode]} · ${numsText(p.main)} + ${numsText(p.extra)} · ${p.bets}注/${p.cost}元基本投注 · 本机即时研究，未自动公开锁定`}
 function saveCompound(){
@@ -340,13 +373,14 @@ function renderCompound(){
  el('compoundPageSub').textContent=`${GAMES[ui.game].name}：可切换 ${types.join(' / ')}。所选结构为${expected.bets}注，每注2元，基本投注${expected.cost}元；只展示一组，不自动购票。`;
  el('compoundCostHint').textContent=`当前选择 ${wanted}：${expected.bets}注 × 2元 = ${expected.cost}元（大乐透不含追加）。`;
  if(ui.compound&&(ui.compound.snapshot?.baseIssue!==getRows()[0]?.issue||!currentIssue().canRecommend)){
-  ui.compound=null;notify('上一期复式已结束研究，最新数据需要重新选号',true);
+  ui.compound=null;notify(currentIssue().message68||'上一期复式已结束研究，最新数据需要重新选号',true);
  }
  const x=ui.compound;
  if(x){const pat=historicPatterns(getRows(),ui.game,x.snapshot.window||120),typeNow=`${x.main.length}+${x.extra.length}`;
  const examples=(x.explain||[]).map(item=>`<div class="explain-item"><strong>${item.kind==='main'?GAMES[ui.game].mainName:GAMES[ui.game].extraName} ${pad(item.number)}</strong><p>近期出现${E(item.observed??'—')}次 / 均匀随机期望${E(item.expected??'—')}次，遗漏${E(item.miss??'—')}期。</p><p>${E(item.reason)}</p></div>`).join('');
  el('compoundResult').innerHTML=`<div class="compound-result"><div class="row wrap"><h3>${E(scoreLabel[x.mode])} · ${typeNow}复式候选</h3><span class="tag">目标${E(fmtTarget(currentIssue()))} · 基准${E(x.snapshot.baseIssue)}期</span></div>${coloredBalls(x.main,x.extra)}<div class="row wrap"><span class="compound-pill">重号 ${x.pattern.repeat}个</span><span class="compound-pill">连号对 ${x.pattern.adjacent}组</span><span class="compound-pill">组合展开 ${x.bets}注</span><span class="compound-pill">基本投注 ${x.cost}元</span></div><p class="small">最近${pat.sample}期单式历史均值：重号${pat.meanRepeat.toFixed(2)}个、连号对${pat.meanAdjacent.toFixed(2)}组；复式选球更多，不能直接比较。</p><p class="small">${E(x.origin||'研究员候选')}；本次仅一组，本机保存不等于购票或GitHub公开锁定。</p><details><summary>展开${x.main.length+x.extra.length}个球的选择依据</summary><div class="explain-list">${examples}</div></details><p class="footnote">策略版本${E(x.snapshot.policy)} · 历史指纹${E(x.snapshot.hash)}。候选结构可在上方切换，切换后必须重新生成，不会偷偷沿用旧号码。</p></div>`;
- }else el('compoundResult').innerHTML='<p class="sub">请先选择研究员和复式结构，再点击“生成一组复式候选”。</p>';
+ }else if(currentIssue().message68)el('compoundResult').textContent=currentIssue().message68;
+ else el('compoundResult').innerHTML='<p class="sub">请先选择研究员和复式结构，再点击“生成一组复式候选”。</p>';
  const records=(ui.state?.compounds?.[ui.game]||[]).slice(0,30);
  el('compoundSaved').innerHTML=records.length?records.map(t=>{
   const tt=`${t.main.length}+${t.extra.length}`,bx=exactCoverage(ui.game,t.main.length,t.extra.length);
@@ -355,7 +389,7 @@ function renderCompound(){
  }).join(''):'<p class="sub">尚未保存复式方案；生成并核对后可保存到本机。</p>';
 }
 
-function renderPage(){if(ui.lastKill&&ui.lastKill.items.at(-1)?.issue!==getRows()[0]?.issue)ui.lastKill=null;if(ui.page==='trend')renderTrend();if(ui.page==='pick'){renderPicks();renderBoard();renderTickets()}if(ui.page==='compound'){renderCompound()}if(ui.page==='kill'){renderKill()}if(ui.page==='research'){renderResearch()}if(ui.page==='history'){renderHistory()}if(ui.page==='data'){renderQuality()}if(ui.page==='insights'&&window.renderV15Research)window.renderV15Research();if(ui.page==='shape'&&window.renderV17Shape)window.renderV17Shape();if(ui.page==='decision'&&window.renderV18Decision)window.renderV18Decision()}
+function renderPage(){if(ui.lastKill&&ui.lastKill.items.at(-1)?.issue!==getRows()[0]?.issue)ui.lastKill=null;if(ui.page==='coverage')window.renderCoverage68?.();if(ui.page==='trend')renderTrend();if(ui.page==='pick'){renderPicks();renderBoard();renderTickets()}if(ui.page==='compound'){renderCompound()}if(ui.page==='kill'){renderKill()}if(ui.page==='research'){renderResearch()}if(ui.page==='history'){renderHistory()}if(ui.page==='data'){renderQuality()}if(ui.page==='insights'&&window.renderV15Research)window.renderV15Research();if(ui.page==='shape'&&window.renderV17Shape)window.renderV17Shape();if(ui.page==='decision'&&window.renderV18Decision)window.renderV18Decision()}
 function renderQuality(){const g=ui.game,rows=getRows(),p=ui.state.meta.provenance[g]||{},a=auditIssues(rows),qc=ui.state.meta.quarantine.filter(x=>x.game===g),verified=rows.filter(x=>x.verification==='cross-checked').length;el('qualityGrid').innerHTML=`<div class="item"><div class="row"><strong>${E(GAMES[g].name)} · ${rows.length} 期</strong><span class="tag">双源已核验 ${verified} 期</span></div><p class="small">最新期号：${E(rows[0]?.issue||'—')}，来源：${E(p.source||'旧版本机数据 / 手动导入')}</p><p class="small">校验说明：${E(p.verification||'尚未标注独立验证')}。上次同步：${E(ui.state.meta.lastSync||'无')}</p><p class="small">疑似断号：${a.suspectedGaps} 处（节假日及停开不等同缺失）；冲突隔离：${qc.length} 条。</p>${qc.length?'<details><summary>查看冲突记录</summary><p class="small">'+qc.slice(-15).map(x=>E(x.issue+' '+x.reason)).join('；')+'</p></details>':''}</div><div class="item"><h4>数据来源纪律</h4><p class="small">① 静态 JSON 快照优先；② 缺少快照时尝试第三方历史库的 CDN 和 raw 两条网络线路（同一来源，不构成双源）；③ 独立官方结果核验由自动采集工作流负责。任何数据冲突都保留旧记录并隔离，不静默覆盖。</p></div>`}
 function syncOutcome60(c,h,received){
  if(!received)return 'offline'
@@ -390,7 +424,7 @@ async function performSync(){
     syncLabel.textContent='已读取'
     syncNotice60=setTimeout(()=>{syncLabel.textContent='同步';el('syncTop').removeAttribute('aria-label')},2600)
    }else if(badge==='offline')notify(GAMES[g].name+'远程数据未读到，已保留本机已有历史。',true)
-   else if(badge==='wait')notify(GAMES[g].name+'已读取数据，新开奖仍待核对。可在数据中心检查收录期次。',true)
+   else if(badge==='wait')notify(c.message68||GAMES[g].name+'已读取数据，新开奖仍待核对。可在数据中心检查收录期次。',true)
    else notify(report||GAMES[g].name+'已完成同步')
   }else notify('未取得新数据，仍可查看已经加载的历史；请检查数据中心。',true);
   renderAll();loadPublicLog();loadHealth();
@@ -402,8 +436,13 @@ async function performSync(){
 const selectedWindow=()=>Number(el('pickWindow').value)||60;
 function buildPicks(modes=['analyst','veteran','trend']){if(!requireFreshPrediction())return;const rows=getRows();if(rows.length<30){setPage('data');notify('历史数据不足30期，请先同步',true);return}
  try{ui.generated=createCandidates(modes);ui.autoPreview=false;setPage('pick');renderPicks();notify(`目标${fmtTarget(currentIssue())}，依据第${rows[0].issue}期；已显示${modes.length}注${ui.generated.every(p=>p.published)?"公开留档":"本机候选"}`)}catch(e){notify(e.message,true)}}
-function renderPicks(){const rows=getRows();if(!ui.generated.length){el('pickResults').innerHTML='<div class="panel"><p class="sub">'+(!currentIssue().canRecommend?'⚠ 目标开奖时间已过或数据尚未同步：先更新历史开奖，禁止把旧号码误认为下一期。':'尚未选号。可以生成 A+B+C 三组，也可以单独点击“只按走势图生成一注”。')+'</p></div>';el('pickLockStatus').textContent='尚未生成研究候选';return}
- el('pickResults').innerHTML=ui.generated.map((p,i)=>{const q=p.snapshot,ex=p.explain,ident=p.mode==='trend'?'trend':'';return `<article class="result-card ${ident}"><div class="result-head"><h3>${E(scoreLabel[p.mode])}</h3><span class="tag">目标${E(fmtTarget(currentIssue()))} / 基准${E(q.baseIssue)}期 / ${q.window}期窗口</span></div>${coloredBalls(p.main,p.extra)}<p>${E(p.summ.text)}</p><div class="inline-actions"><button data-copy-pick="${i}">复制这注</button><button data-save-pick="${i}">保存守号</button><button data-download-pick="${i}">导出 CSV</button></div><details><summary>为什么选择这些号码？逐球量化解释</summary><div class="explain-list">${ex.map(x=>`<div class="explain-item"><strong>${x.kind==='main'?E(GAMES[ui.game].mainName):E(GAMES[ui.game].extraName)} ${pad(x.number)}</strong><div>历史出现 ${x.observed} / 理论期望 ${x.expected}</div><div>当前遗漏 ${x.lowerBound?'至少':''}${x.miss} 期；近窗 ${x.recent} / 前窗 ${x.previous}</div><div>${E(x.reason)}</div></div>`).join('')}</div><p class="footnote">这是算法评分解释，不等于该号码的真实概率大于其他号码。指纹：${E(q.hash)} · 策略 ${E(q.policy)}。杀号排除 ${p.bans.main.length}+${p.bans.extra.length} 个${p.killContext?`（${E(p.killContext.method)} / ${p.killContext.window}期）`:''}。</p></details></article>`}).join('');
+function renderPicks(){const rows=getRows(),c=currentIssue();
+ if(c.message68){
+  el('pickResults').textContent=c.message68;el('pickLockStatus').textContent='自动方案暂停';
+  el('researchCompare').textContent='';return;
+ }
+ if(!ui.generated.length){el('pickResults').innerHTML='<div class="panel"><p class="sub">'+(!currentIssue().canRecommend?'⚠ 目标开奖时间已过或数据尚未同步：先更新历史开奖，禁止把旧号码误认为下一期。':'尚未选号。可以生成 A+B+C 三组，也可以单独点击“只按走势图生成一注”。')+'</p></div>';el('pickLockStatus').textContent='尚未生成研究候选';return}
+ el('pickResults').innerHTML=ui.generated.map((p,i)=>{const q=p.snapshot,ex=p.explain,ident=p.mode==='trend'?'trend':'';return `<article class="result-card ${ident}"><div class="result-head"><h3>${E(scoreLabel[p.mode])}</h3><span class="tag">目标${E(fmtTarget(currentIssue()))} / 基准${E(q.baseIssue)}期 / ${q.window}期窗口</span></div>${coloredBalls(p.main,p.extra)}<p>${E(p.summ.text)}</p><div class="inline-actions"><button data-copy-pick="${i}">复制这注</button><button data-save-pick="${i}">保存守号</button><button data-download-pick="${i}">导出 CSV</button></div><details><summary>为什么选择这些号码？逐球量化解释</summary><div class="explain-list">${ex.map(x=>`<div class="explain-item"><strong>${x.kind==='main'?E(GAMES[ui.game].mainName):E(GAMES[ui.game].extraName)} ${pad(x.number)}</strong><div>历史出现 ${x.observed??'—'} / 理论期望 ${x.expected??'—'}</div><div>当前遗漏 ${x.lowerBound?'至少':''}${x.miss} 期；近窗 ${x.recent??'—'} / 前窗 ${x.previous??'—'}</div><div>${E(x.reason)}</div></div>`).join('')}</div><p class="footnote">这是算法评分解释，不等于该号码的真实概率大于其他号码。指纹：${E(q.hash)} · 策略 ${E(q.policy)}。杀号排除 ${p.bans.main.length}+${p.bans.extra.length} 个${p.killContext?`（${E(p.killContext.method??'原档排除清单')} / ${p.killContext.window??30}期）`:''}。</p></details></article>`}).join('');
  el('pickLockStatus').textContent=`目标：${fmtTarget(currentIssue())}；历史基准期号：${ui.generated[0].snapshot.baseIssue}。调整窗口不会改变已生成号码及其锁定解释。`;
  const cmp=(ui.generated||[]).map(p=>`${scoreLabel[p.mode]}：${numsText(p.main)} + ${numsText(p.extra)}`).join('；');el('researchCompare').textContent='当前研究员候选：'+cmp;
 }
@@ -483,7 +522,11 @@ function paintTrend(canvas,rows,max,kind){const w=Math.max(620,rows.length*25+65
 function paintMatrix(all,visible,kind,max){if(!visible.length){el('omissionMatrix').innerHTML='<p class="sub">请先同步开奖记录。</p>';return}const ascending=[...all].reverse(),since=Array(max).fill(0),map=new Map();for(const row of ascending){const seen=new Set(row[kind]);for(let i=0;i<max;i++){if(seen.has(i+1))since[i]=0;else since[i]++}map.set(row.issue,[...since])}
  const header=Array.from({length:max},(_,i)=>`<th>${pad(i+1)}</th>`).join('');el('omissionMatrix').innerHTML=`<table class="matrix-table"><thead><tr><th>期号</th>${header}</tr></thead><tbody>${visible.map(row=>{const omission=map.get(row.issue),seen=new Set(row[kind]);return `<tr><td>${E(row.issue.slice(-5))}</td>${omission.map((v,i)=>`<td class="${seen.has(i+1)?'matrix-hit':'matrix-omit'}">${seen.has(i+1)?'●':v}</td>`).join('')}</tr>`}).join('')}</tbody></table>`}
 function renderCharts(rows){const back=ui.game==='ssq'?'蓝球':'后区',titles=['主区和值','主区跨度','奇数个数','主区连号对','三区覆盖数','相邻开奖重号',back+'和值',back+'遗漏峰值'],values=chartMetrics(rows,ui.game);el('charts').innerHTML=titles.map((t,i)=>`<div class="chart-card"><h4>${E(t)}</h4><canvas id="chart${i}" width="320" height="95" aria-label="${E(t)}"></canvas><div class="mini">最近 ${values[i].length} 期，末值 ${values[i].at(-1)??'—'}</div></div>`).join('');titles.forEach((_,i)=>drawSpark(el('chart'+i),values[i]));}
-function renderSensitivity(rows){if(rows.length<30){el('sensitivity').textContent='需要至少30期历史数据';return}const sets=sensitivity(rows,ui.game,'trend');const ref=sets.find(x=>x.window===60)||sets[0];el('sensitivity').innerHTML=sets.map(x=>`<div class="item"><strong>走势窗口 ${x.window} 期</strong><p class="small">${E(numsText(x.main))} + ${E(numsText(x.extra))}</p><p class="small">相较 ${ref.window} 期：主区改选 ${E(numsText(x.main.filter(n=>!ref.main.includes(n))))||'无'}；后区改选 ${E(numsText(x.extra.filter(n=>!ref.extra.includes(n))))||'无'}。</p></div>`).join('')+'<p class="footnote">短窗与长窗的出现次数不同会改变走势评分和结果；这说明参数敏感性，不是确定的走势规律。</p>'}
+function renderSensitivity(rows){
+ const c=currentIssue();
+ if(!c.canRecommend){el('sensitivity').textContent=c.message68||'本期原档待核对。';return}
+ if(current69(c.record)){el('sensitivity').innerHTML='<p>本期已按三个 10 期窗口和主复式历史统一评分。参数对照只看历史，避免显示第二套本期号码。</p>'+link69(c.game);return}
+ if(rows.length<30){el('sensitivity').textContent='需要至少30期历史数据';return}const sets=sensitivity(rows,ui.game,'trend');const ref=sets.find(x=>x.window===60)||sets[0];el('sensitivity').innerHTML=sets.map(x=>`<div class="item"><strong>走势窗口 ${x.window} 期</strong><p class="small">${E(numsText(x.main))} + ${E(numsText(x.extra))}</p><p class="small">相较 ${ref.window} 期：主区改选 ${E(numsText(x.main.filter(n=>!ref.main.includes(n))))||'无'}；后区改选 ${E(numsText(x.extra.filter(n=>!ref.extra.includes(n))))||'无'}。</p></div>`).join('')+'<p class="footnote">短窗与长窗的出现次数不同会改变走势评分和结果；这说明参数敏感性，不是确定的走势规律。</p>'}
 function renderCompare(){const p=ui.generated;if(p.length<2)return;const common=p[0].main.filter(n=>p[1].main.includes(n));el('researchCompare').innerHTML=`<div class="item"><h4>本期研究员分歧</h4><p class="small">A 与 B 主区共同选择：${common.length?numsText(common):'无'}；不同选择分别是 ${numsText(p[0].main.filter(n=>!common.includes(n)))} 和 ${numsText(p[1].main.filter(n=>!common.includes(n)))}。</p><p class="small">A 强调统计评分，B 强调组合结构；意见一致不代表概率提升。</p></div>`}
 async function importCsvText(text){try{if(text.length>6e6)throw Error('CSV 超过6MB，请分批导入');const parsed=parseCSV(text);const out=[];for(const g of gameNames){const m=mergeDraws(ui.state.draws[g],parsed.out[g],g,{source:'手动 CSV'});ui.state.draws[g]=m.rows;ui.state.meta.quarantine.push(...m.quarantine);out.push(`${GAMES[g].name} 新增${m.report.added}条、冲突${m.report.conflicts}条`)}ui.state.meta.quarantine=ui.state.meta.quarantine.slice(-150);await persist();renderAll();el('csvImportResult').textContent=out.join('；')+`；格式异常 ${parsed.errors.length} 条。`+parsed.errors.slice(0,4).join('；');notify('导入处理完毕，冲突数据不会覆盖现有开奖记录')}catch(e){notify('导入失败：'+e.message,true)}}
 function backupCSV(){const header='game,issue,date,main,extra,verification,sources';const lines=[header];for(const g of gameNames)for(const x of ui.state.draws[g])lines.push([g,x.issue,x.date,'"'+numsText(x.main)+'"','"'+numsText(x.extra)+'"',x.verification,'"'+(x.sources||[]).join(';').replaceAll('"','')+'"'].join(','));downloadFile('双彩历史数据_v13.csv','\uFEFF'+lines.join('\n'),'text/csv;charset=utf-8')}
@@ -502,11 +545,11 @@ function attach(){
  el('today50').addEventListener('click',e=>{
   const button=e.target.closest('[data-copy50]');if(!button)return;
   const c=currentIssue();
-  if(!c.canRecommend||ui.health?.games?.[ui.game]?.latestIssue>c.baseIssue){renderToday50();return}
+  if(!c.canRecommend||!c.record?.id||button.closest('[data-ref61]')?.dataset.ref61!==c.record?.id||ui.health?.games?.[ui.game]?.latestIssue>c.baseIssue){renderToday50();return}
   copy50(button,navigator.clipboard)
  });
  el('issueContextPanel')?.addEventListener('click',e=>{const button=e.target.closest('[data-issue-jump]');if(!button)return;setPage(button.dataset.issueJump);if(button.dataset.issueJump==='data'&&!ui.busy)performSync();});document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.page)));document.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>setGame(b.dataset.game)));
- el('researchGenerate').addEventListener('click',async()=>{await loadPublicLog();if(ui.state){renderResearch();notify(currentIssue().record?'已核对公开记录，原单不变':'本期等待锁定或同步')}});
+ el('researchGenerate').addEventListener('click',async()=>{await loadPublicLog();if(ui.state){renderResearch();notify(currentIssue().message68||(currentIssue().record?'已核对公开记录，原单不变':'本期等待锁定或同步'))}});
  document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.action;if(a==='go-pick'){if(getRows().length>=30&&!ui.generated.length)ensureCandidates();setPage('pick')}else if(a==='go-decision')setPage('decision');else if(a==='go-research')setPage('research');else if(a==='go-data')setPage('data');else if(a==='go-compound')setPage('compound');else if(a==='trend-generate'){buildPicks(['trend']);} }));
  for(const id of ['syncTop','syncData'])el(id).addEventListener('click',()=>{if(ui.state){loadPublicLog();loadHealth();performSync()}});
  el('generateCompound').onclick=generateCompound;
@@ -515,15 +558,15 @@ function attach(){
   el('compoundBacktestResult').textContent='已更改参数，请按所选结构重新回放。'
   renderCompound()
  }
- el('compoundCopy').onclick=()=>ui.compound?copyText(compoundLine(ui.compound)):notify('请先生成复式号码',true);
+ el('compoundCopy').onclick=()=>{if(!requireFreshPrediction())return;ui.compound?copyText(compoundLine(ui.compound)):notify('请先生成复式号码',true)};
  el('compoundBacktest').onclick=()=>{try{const type=el('compoundTemplate').value,data=replayCompound60(getRows(),ui.game,el('compoundMode').value,type,Number(el('compoundWindow').value)||120);
   el('compoundBacktestResult').innerHTML=`<div class="item"><strong>${E(scoreLabel[data.mode])} · V15 结构回放 ${data.periods}期 · ${E(type)} · 每期 ${data.cost} 元</strong><p class="small">历史平均主区覆盖 ${data.averages.main.toFixed(2)}（等量随机理论 ${data.randomExpected.main.toFixed(2)}），后区 ${data.averages.extra.toFixed(2)}（随机理论 ${data.randomExpected.extra.toFixed(2)}）。</p><p class="small">最近${Math.min(8,data.items.length)}期：${data.items.slice(-8).map(x=>E(x.issue)+'：'+x.main+'+'+x.extra).join('；')}</p><p class="footnote">${E(data.disclaimer)} 只核对号码，不推算盈利。</p></div>`;
  }catch(e){notify(e.message,true)}};
  el('compoundSave').onclick=saveCompound;
- el('compoundExport').onclick=()=>{if(!ui.compound){notify('请先生成复式号码',true);return}downloadFile('双彩复式研究_'+ui.game+'.json',JSON.stringify({type:'research-compound-v13',game:ui.game,generatedAt:new Date().toISOString(),ticket:ui.compound,disclaimer:'这是研究候选，不是实际彩票'},null,2))};
+ el('compoundExport').onclick=()=>{if(!requireFreshPrediction())return;if(!ui.compound){notify('请先生成复式号码',true);return}downloadFile('双彩复式研究_'+ui.game+'.json',JSON.stringify({type:'research-compound-v13',game:ui.game,generatedAt:new Date().toISOString(),ticket:ui.compound,disclaimer:'这是研究候选，不是实际彩票'},null,2))};
  el('compoundSaved').addEventListener('click',e=>{const b=e.target.closest('button[data-remove-compound]');if(!b||!window.confirm('确认删除这条本机复式记录？'))return;ui.state.compounds[ui.game]=ui.state.compounds[ui.game].filter(x=>x.id!==b.dataset.removeCompound);persist();renderCompound()});
  el('generateAll').onclick=()=>buildPicks();el('generateTrend').onclick=()=>buildPicks(['trend']);el('lockPicks').onclick=lockCurrent;
- el('pickResults').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=ui.generated[Number(b.dataset.copyPick??b.dataset.savePick??b.dataset.downloadPick)];if(!p)return;if('copyPick'in b.dataset)copyText(pickLine(p));else if('savePick'in b.dataset)savePick(p);else if('downloadPick'in b.dataset)downloadFile('研究选号_'+p.game+'_'+p.mode+'.csv','game,mode,baseIssue,main,extra\n'+`${p.game},${p.mode},${p.snapshot.baseIssue},"${numsText(p.main)}","${numsText(p.extra)}"`,'text/csv')});
+ el('pickResults').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!requireFreshPrediction())return;const p=ui.generated[Number(b.dataset.copyPick??b.dataset.savePick??b.dataset.downloadPick)];if(!p)return;if('copyPick'in b.dataset)copyText(pickLine(p));else if('savePick'in b.dataset)savePick(p);else if('downloadPick'in b.dataset)downloadFile('研究选号_'+p.game+'_'+p.mode+'.csv','game,mode,baseIssue,main,extra\n'+`${p.game},${p.mode},${p.snapshot.baseIssue},"${numsText(p.main)}","${numsText(p.extra)}"`,'text/csv')});
  const boardHandler=e=>{const b=e.target.closest('button[data-n]');if(b&&b.closest('.ballboard')){if(suppressOrb){suppressOrb=false;return}toggleOrb(b.dataset.kind,Number(b.dataset.n))}};el('boardMain').addEventListener('click',boardHandler);el('boardExtra').addEventListener('click',boardHandler);
  for(const id of ['boardMain','boardExtra']){const root=el(id);root.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-n]');if(!b)return;clearTimeout(pressTimer);const kind=b.dataset.kind,n=Number(b.dataset.n);pressTimer=setTimeout(()=>{suppressOrb=true;toggleOrb(kind,n,true);if(navigator.vibrate)navigator.vibrate(20)},560)});for(const t of ['pointerup','pointerleave','pointercancel','pointermove'])root.addEventListener(t,()=>clearTimeout(pressTimer))}
  el('boardSave').onclick=saveBoard;el('boardClear').onclick=()=>{for(const x of Object.values(ui.board[ui.game]))x.clear();renderBoard()};el('ticketList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.ticketToggle||b.dataset.ticketDelete;if(!id)return;const t=ui.state.tickets[ui.game].find(x=>x.id===id);if(!t)return;if('ticketToggle'in b.dataset)t.active=!t.active;else if(window.confirm('确认删除这组守号？该操作不可撤销。'))ui.state.tickets[ui.game]=ui.state.tickets[ui.game].filter(x=>x.id!==id);persist();renderTickets()});
@@ -555,13 +598,13 @@ async function init(){
   persist();
   const last=ui.state.meta.lastSync?Date.parse(ui.state.meta.lastSync):0;
   loadPublicLog();loadHealth();
-  if(!getRows().length||!last||Date.now()-last>20*60e3||!currentIssue().canRecommend)performSync();
+  if(!getRows().length||!last||Date.now()-last>20*60e3||currentIssue().stage==='overdue')performSync();
  }catch(e){
   console.error('V18 初始化失败',e);
   if(!ui.state)ui.state={draws:{ssq:[],dlt:[]},tickets:{ssq:[],dlt:[]},compounds:{ssq:[],dlt:[]},records:[],meta:{provenance:{},quarantine:[]},settings:{}};
   try{renderAll()}catch(renderError){console.error('启动备用界面也失败',renderError)}
   notify('页面初始化异常，请尝试“同步”；原有 GitHub 开奖文件未删除。'+e.message,true);
  }
- if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js?v=18.66').catch(()=>{});
+ if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js?v=18.69').catch(()=>{});
 }
 init();

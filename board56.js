@@ -1,3 +1,4 @@
+import {current69,checked69,link69} from './view69.js'
 import {decide56,verify56,RULE56,reason56,text56} from './live56.js'
 import {RULE54,verify54,decide54,reason54,text54} from './live54.js'
 import {decide51,verify51,RULE51} from './retain51.js'
@@ -5,7 +6,7 @@ import {compact52} from './gate52.js'
 import {RULE52,verify52,decide52} from './live52.js'
 import {real51,short51,shapes51} from './audit51.js'
 // Read-only presentation model. Compare the same input and the same prior public record.
-import {issueContext,drawDeadline} from './issue-context.js'
+import {issueContext,drawDeadline} from './issue-context.js?v=18.68'
 import {prior48,decide48,decide49,RULE48} from './five48.js'
 import {profile49,RULE49} from './spread49.js'
 import {valid47,key47,expand47,consecutive47} from './combo47.js?v=18.48'
@@ -18,7 +19,7 @@ const partNames=['23 码大底','15 码精选','主复式','单式']
 const different=(a,b)=>key47(a)!==key47(b)
 const removed=(a,b)=>a.filter(v=>!b.includes(v))
 const line=t=>nums(t.main)+' + '+nums(t.extra)
-const version=j=>j.rule===RULE56?'V18.56':j.rule===RULE54?'V18.54':j.rule===RULE52?'V18.52':j.rule===RULE51?'V18.51':j.rule===RULE49?'V18.49':j.rule===RULE48?'V18.48':j.rule==='research-v18.44-lead'?'V18.44':'原版'
+const version=j=>current69({joint:j})?'V18.69':j.rule===RULE56?'V18.56':j.rule===RULE54?'V18.54':j.rule===RULE52?'V18.52':j.rule===RULE51?'V18.51':j.rule===RULE49?'V18.49':j.rule===RULE48?'V18.48':j.rule==='research-v18.44-lead'?'V18.44':'原版'
 const require50=(ok,msg)=>{if(!ok)throw Error(msg)}
 export const issue50=(g,id)=>g==='dlt'&&/^20\d{5}$/.test(id)?id.slice(2):id
 function summarize(j,g,rec){
@@ -44,12 +45,21 @@ export function board50(g,rows,log,health,now=new Date()){
  const base={g,latest:c.latest,id:issue50(g,c.targetIssue),date:c.targetDate,count:rows.length}
  const pause=msg=>({...base,pause:msg})
  if(!c.latest)return pause('正在读取开奖数据。若长时间没有显示，请点同步。')
+ if(c.publication68?.hold&&c.stage!=='overdue'&&!(h?.latestIssue>c.baseIssue))return {...pause('本期暂停展示自动方案。'+c.publication68.reasons.join(' ')),publication68:c.publication68}
  if(!c.canRecommend||h?.latestIssue>c.baseIssue||!c.targetIssue||!Number.isFinite(drawDeadline(g,c.targetDate)))return pause('上一目标时间已过或数据落后。同步最新开奖后再显示下期号码。')
  if(!Array.isArray(log?.records))return pause('公开记录暂未读取，正在等待核对。可点同步重试。')
  if(rows.length<60||!consecutive47(rows.slice(0,60).reverse(),g))return pause('最近 60 期不完整，请在数据中心核对。')
  if(log.records.filter(x=>x.game===g&&x.status==='pending'&&x.baseIssue===c.baseIssue).length>1||
     log.records.some(x=>x.game===g&&(x.baseIssue>c.baseIssue||x.actual?.issue>c.baseIssue)))return pause('公开档案和本机开奖进度不一致，请同步后再核对。')
  try{
+  if(current69(rec)){
+   require50(Date.parse(rec.createdAt)<=now.getTime()&&log.records.filter(x=>x.id===rec.id).length===1,'原档时间或编号异常')
+   const engine=checked69(rec,rows,log.records)
+   require50(engine,'主复式、三张单式或历史依据无法复现')
+   const lock=summarize(rec.joint,g,rec)
+   require50(lock.tickets===lock.unique,'整注重复')
+   return {...base,ref:rec.id,lock,engine,current:true,j:rec.joint,b:lock}
+  }
   const prev=prior48(log.records,g,c.latest)
   if(rec){
    require50(rec.targetDate===c.targetDate&&Date.parse(rec.createdAt)<drawDeadline(g,c.targetDate),'档案时间异常')
@@ -95,7 +105,7 @@ function sheet(d,p,locked,archive){
  p.singles.map((t,i)=>'<div class="row50"><strong>'+names[i]+'</strong>'+numBalls(t,g)+'</div>').join('')+
  '<div class="count50">展开 '+p.tickets+' 注<span>·</span>去重 '+p.unique+' 种<span>·</span>'+identity[g][2]+(g==='ssq'?' ':'组合 ')+p.pairs+' 种</div>'+overlap54+warning+extraCopy+
  '<textarea aria-label="手动复制当前方案" class="manual50" rows="6" hidden readonly>'+esc(copy)+'</textarea>'+
- '<details class="pools50"><summary>A 方案的大底与缩水</summary>'+p.panel[0].slice(0,2).map((q,i)=>'<h4>'+partNames[i]+'</h4><div>'+compact(q)+'</div>').join('')+(p.version==='V18.56'?'<p>'+text56(d.engine.z)+'补位小池只生成单式，界面仅列一组正式复式。</p>':'<p>三注单式来自各自的候选池。</p>')+'</details></div></article>'
+ '<details class="pools50"><summary>A 方案的大底与缩水</summary>'+p.panel[0].slice(0,2).map((q,i)=>'<h4>'+partNames[i]+'</h4><div>'+compact(q)+'</div>').join('')+(p.version==='V18.56'?'<p>'+text56(d.engine.z)+'补位小池只生成单式，界面仅列一组正式复式。</p>':p.version==='V18.69'?'<p>三张单式共用主区精选和副区大底。</p>':'<p>三注单式来自各自的候选池。</p>')+'</details></div></article>'
 }
 const displayChanges=(a,b,g)=>'<div class="list50">'+
  [a.comp,...a.singles].map((s,i)=>{
@@ -149,6 +159,7 @@ export function html50(d,{archive=false,root='./'}={}){
  const {g,latest:t,lock,current}=d
  const previous=t?'<section class="paper50 latest50"><div class="line50"><h3>上期开奖</h3><span>第 '+esc(issue50(g,t.issue))+' 期 · '+esc(t.date)+'</span></div>'+numBalls(t,g)+'</section>':''
  if(d.pause)return '<div class="board50" data-ready50="paused"><section class="paper50"><h3>等待核对</h3><p>'+esc(d.pause)+'</p></section>'+previous+'</div>'
+ if(current69({joint:d.j})&&lock)return '<div class="board50" data-ready50="locked" data-game50="'+g+'" data-ref61="'+esc(d.ref)+'">'+sheet(d,lock,true,archive)+link69(g)+previous+'</div>'
  const dual=lock&&!current
  const message=dual?'<p class="explain50">本期已按 '+lock.version+' 锁定，复盘沿用原档。新版试算的主复式'+(different(lock.comp,d.b.comp)?'调整了':'')+moves50(lock.comp,d.b.comp,g)+'。</p>':!lock?'<p class="explain50">本期尚无公开锁定记录，当前显示 V18.56 试算。</p>':''
  const group='scheme50-'+g

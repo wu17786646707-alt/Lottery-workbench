@@ -36,14 +36,17 @@ const ui={game:'ssq',tickets:{ssq:[],dlt:[]},baseIssues:{ssq:null,dlt:null},lock
 const money=g=>Number($('oddsBudget')?.value||GAME_CONFIG[g].defaultBudget);
 function getGame(){return document.querySelector('[data-game].active')?.dataset.game||'ssq'}
 function issue(){const c=typeof window.getLotteryIssueContext==='function'?window.getLotteryIssueContext():null;return c?.game===getGame()?c:null}
-function safeBasket(){const c=issue(),g=getGame();return !!c?.canRecommend&&(!ui.baseIssues[g]||ui.baseIssues[g]===c.baseIssue)}
+// Manual entries remain independent of the automatic research card.
+const allowManual68=c=>c?.canManual68??c?.canRecommend;
+function safeBasket(){const c=issue(),g=getGame();return !!allowManual68(c)&&(!ui.baseIssues[g]||ui.baseIssues[g]===c.baseIssue)}
 function tagBasket(){const c=issue();if(c)ui.baseIssues[getGame()]=c.baseIssue}
 
 function render(){if(!$('oddsSummary'))return;ui.game=getGame();const g=ui.game,c=GAME_CONFIG[g],p=ticketUniverse(g),n=ui.tickets[g].length,b=Math.min(500,Math.max(0,money(g))),goal=Math.floor(b/2),compound=choose(c.compoundMain,c.mainSize)*choose(c.compoundExtra,c.extraSize);const exact=probability(g,n);
- const target=issue(),oldBase=ui.baseIssues[g],mismatch=!!oldBase&&target?.baseIssue!==oldBase,blocked=!target?.canRecommend||mismatch;
- const msg=!target?.latest?'尚未取得有效历史基准，先同步开奖数据。':mismatch?`此篮子来自历史基准第${oldBase}期，当前已经更新到第${target.baseIssue}期。旧号码不会自动转成新一期推荐。可在清单中长按复制旧数据保存，之后点击“清空本页篮子”重新生成。`:!target.canRecommend?'目标开奖时间可能已过，必须先同步开奖后再为下一期准备组合。':`研究目标：预计第${target.targetIssue||'待确认'}期（${target.targetDate}）；历史基准：第${target.baseIssue}期。本页只是模拟清单，不是GitHub赛前锁定档案。`;
+ const target=issue(),oldBase=ui.baseIssues[g],mismatch=!!oldBase&&target?.baseIssue!==oldBase,blocked=!allowManual68(target)||mismatch;
+ const msg=!target?.latest?'尚未取得有效历史基准，先同步开奖数据。':mismatch?`此篮子来自历史基准第${oldBase}期，当前已经更新到第${target.baseIssue}期。旧号码不会自动转成新一期推荐。可在清单中长按复制旧数据保存，之后点击“清空本页篮子”重新生成。`:target.message68&&allowManual68(target)?target.message68+' 仍可手动录入自选组合。':!target.canRecommend?'目标开奖时间可能已过，必须先同步开奖后再为下一期准备组合。':`研究目标：预计第${target.targetIssue||'待确认'}期（${target.targetDate}）；历史基准：第${target.baseIssue}期。本页只是模拟清单，不是GitHub赛前锁定档案。`;
  if($('oddsTargetStatus')){$('oddsTargetStatus').textContent=msg;$('oddsTargetStatus').className='issue-budget-note'+(blocked?' outdated':'');}
- for(const id of ['oddsResearchers','oddsImport','oddsFill','oddsCopy','oddsExport'])if($(id))$(id).disabled=blocked;
+ if($('oddsResearchers'))$('oddsResearchers').disabled=blocked||!target?.canRecommend;
+ for(const id of ['oddsImport','oddsFill','oddsCopy','oddsExport'])if($(id))$(id).disabled=blocked;
  $('oddsGameTitle').textContent=c.name+` · 一等奖覆盖 ${p.toLocaleString('zh-CN')} 种开奖结果`;
  $('oddsComboHint').textContent=`${c.compoundMain}+${c.compoundExtra} 复式 = ${compound}注 = ${compound*2}元；相同的${compound}注不同单式具有相同一等奖概率。`;
  $('oddsBudgetLabel').textContent=`￥${b.toFixed(0)}，最多 ${goal} 注不重复单式`;
@@ -52,7 +55,7 @@ function render(){if(!$('oddsSummary'))return;ui.game=getGame();const g=ui.game,
  $('oddsStatus').textContent=ui.lastMessage||'只生成研究清单，不会自动购买彩票。';
 }
 function setMessage(msg){ui.lastMessage=msg;render()}
-function captureMix(){if(!safeBasket()){setMessage('旧号码或目标时间不符合当前下一期开奖，请同步/清空后重新生成');return}const g=getGame(),getter=window.getResearchPicksForCoverage;const picks=typeof getter==='function'?getter():[];
+function captureMix(){if(!issue()?.canRecommend){setMessage(issue()?.message68||'暂无可用的本期原档。');return}if(!safeBasket()){setMessage('旧号码或目标时间不符合当前下一期开奖，请同步/清空后重新生成');return}const g=getGame(),getter=window.getResearchPicksForCoverage;const picks=typeof getter==='function'?getter():[];
  if(!picks.length){setMessage('A/B/C 尚无可用号码。请先同步至少30期真实历史数据，或直接生成不重复组合。');return;}
  const next=uniqueTickets(g,[...ui.tickets[g],...picks.map(p=>single(g,p.main,p.extra,'研究员 '+(p.mode==='analyst'?'A':p.mode==='veteran'?'B':'C')))]);
  ui.tickets[g]=next.valid;tagBasket();setMessage(`已加入${picks.length}组研究员候选；本次合并剔除${next.duplicates.length}组重复组合。研究员号码与其他不重复组合的一等奖概率相同。`)
@@ -73,5 +76,6 @@ function init(){if(!$('oddsBudget'))return;
  $('oddsClear').addEventListener('click',()=>{ui.tickets[getGame()]=[];ui.baseIssues[getGame()]=null;ui.lastMessage='已清空本页研究篮子，不影响守号或公开研究档案。';render()});
  $('oddsCopy').addEventListener('click',copy);
  $('oddsExport').addEventListener('click',exportCsv);
+ window.renderCoverage68=render;
  render();}
 if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()}

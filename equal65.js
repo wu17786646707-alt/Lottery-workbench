@@ -1,7 +1,9 @@
+import {current69,link69} from './view69.js'
+import {audit68} from './guard68.js'
 import {tracker,design,discountedD,combos,omit} from './design65.js'
 import {study65} from './summary65.js'
 import {decide56,verify56} from './live56.js'
-import {match62} from './match62.js'
+import {match62} from './match62.js?v=18.69'
 import {consecutive47} from './combo47.js?v=18.48'
 const embedded=globalThis.off65, $=n=>document.getElementById(n)
 const menus={sum:'同额结果',plan:'下期验单',review:'逐期复盘'}, games={ssq:'双色球',dlt:'大乐透'}
@@ -65,12 +67,14 @@ function compare(g,h,step,cut=false){
  if(!last||!original.length)throw Error('未收录所选期')
  let x,date,issue
  if(embedded){
+  if(latest&&g==='dlt')throw Error('离线快照只用于已开奖复盘，无法核实本期原档。')
   x=replay65(g,original,embedded.inputs[g][step])
   date=draw?.date||(g==='ssq'?'2026-12-27':'2026-12-26')
   issue=draw?.issue||String(Number(last.issue)+1)
  }else if(latest){
   const desc=original.slice().reverse(),ref=match62(g,desc,log,health,0)
   if(!ref)throw Error('未找到可用的当期原单，或开奖时间已过。请刷新数据。')
+  if(current69(ref.rec))return {release69:ref}
   const run=verify56(ref.rec,desc)
   if(!run)throw Error('原单未通过核对，暂停给出调整。')
   x=dataFrom(g,run);date=ref.date;issue=ref.target
@@ -120,11 +124,16 @@ function decision(latest){
  let start=''
  if(!latest){
   const items=h.slice(60).map((r,i)=>[i,label(r.issue)+' · '+r.date]).reverse()
-  start=card('逐期复盘',select('index','目标期 · 统一原单规则重放',items)+choices(button('prev',1,'上一期',false,step<=0),button('next',1,'下一期',false,step>=h.length-61))+
+  start=card('逐期复盘',select('index','目标期 · 旧版 V18.56 规则重放',items)+choices(button('prev',1,'上一期',false,step<=0),button('next',1,'下一期',false,step>=h.length-61))+
     (!isRed?select('budget','单期预算',{normal:'132 元 · 完整主复式',cap:'118 元 · 扣除七注'}):''))
  }
  let d
  try{d=compare(g,h,step,cut)}catch(e){return start+card('暂时无法核对',box(esc(e.message),true)+note('为避免混用期次，本页没有显示旧方案。'))}
+ if(d.release69){
+  const ref=d.release69
+  return card('V18.69 · 本期原档',note('本期已采用新评分、缩水和整注分配。下方与首页一致，旧规则换号仅供历史对照。')+
+   planLine('主复式',ref.comp)+ref.singles.map((t,i)=>planLine('单式 '+'ABC'[i],t)).join('')+link69(g))
+ }
  const m=q.method,{V:v,[m]:a}=d.metrics,orig=d.plans.V,alt=d.plans[m],newly=[...a.pool].filter(t=>!v.pool.has(t)),removed=[...v.pool].filter(t=>!a.pool.has(t))
  const f=latest?'基期 '+label(d.base)+' · 预计 '+label(d.issue)+' 期':'基期 '+label(d.base)+' · 目标 '+label(d.issue)+' 期'
  const pre=card(f,note(d.date+' · '+(latest?(embedded?'留档快照，仅对当时下一期有效':'按当前留档只读核验'):'历史模拟，不代表实际购买')+' · '+2*v.total+' 元')+
@@ -137,6 +146,10 @@ function decision(latest){
  const show=(t,c)=>tr([t,v[c],a[c]])
  const result=d.draw?card('逐注命中对照',table('口径 原方案 调整后',[show(cut?'原池包含的主副号':'复式最高组合','split'),show('单注主区最高','best'),tr(['副全中时主区最高',v.full<0?'—':v.full,a.full<0?'—':a.full]),show('常规中奖注数','wins'),...['A','B','C'].map((v0,i)=>tr(['单式 '+v0,v.single[i],a.single[i]]))])+
  note('横线表示没有同一注副区全中。'+(cut?'原池主副区命中只描述包含哪些号码，实际中奖判定已剔除七注。':''))):''
+ if(latest&&g==='dlt'){
+  const check=audit68(g,h.at(-1),alt.comp,alt.singles)
+  if(check.hold)return start+pre+card('试算方案暂停展示',box(esc(check.reasons.join(' ')),true))
+ }
  const texts=[alt.comp,...alt.singles].map(display)
  const plans=card('试算后的复式与三组单式',planLine(cut?'原池 · 已删七注':'主复式',alt.comp,orig.comp)+alt.singles.map((a,i)=>planLine('单式 '+'ABC'[i],a,orig.singles[i])).join('')+
   (cut?more('查看扣除的七注',a.omitted.map(t=>note(t.replaceAll(',',' '))).join('')):more('查看可复制号码','<textarea readonly aria-label="当前方案号码">'+texts.join('\n')+'</textarea>'))+

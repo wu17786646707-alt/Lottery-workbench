@@ -1,6 +1,7 @@
+import {current69,checked69} from './view69.js'
 import {trackPanel,forPlan} from './rear-track-view.js';
 import {GAMES,pad,escapeHTML} from './core.js';
-import {issueContext} from './issue-context.js';
+import {issueContext} from './issue-context.js?v=18.68';
 import {decide52} from './live52.js';
 import {acceptedFactor} from './joint-config.js';
 import {rearStudy,rearNames} from './rear-methods.js';
@@ -48,19 +49,21 @@ function paint(state){
   const target=read('target').value,index=target==='next'?-1:rows.findIndex(r=>r.issue===target);
   const actual=index>=0?rows[index]:null,past=rows.slice(index+1);
   const ctx=issueContext(game,past,actual?null:log);
-  if(!actual&&!ctx.canRecommend){out.textContent='开奖数据待同步，仍可切换到历史期复盘。';return;}
+  const hide68=!actual&&(!ctx.canRecommend||!ctx.record);
+  if(!actual&&!ctx.canRecommend&&!ctx.publication68?.hold){out.textContent='开奖数据待同步，仍可切换到历史期复盘。';return;}
   if(!consecutive(past,(kind==='turn'||kind==='line')?2*gap:gap,actual)){out.textContent='这段历史缺少连续期次，无法画出所选路径。';return;}
   const title=String(actual?.issue??ctx.targetIssue??'下一期'),focus=+read('focus').value;
   const {html,paths,marks}=patternPlot({past,actual,title,part,max,kind,step,gap,windowSize:+read('window').value,historyLines:read('lines').checked,zoom:read('zoom').checked,focus});
   const date=actual?.date??ctx.targetDate;
-  if(!state.cached||state.cached.target!==title){
-    const rec=log?.records?.filter(r=>r.game===game&&r.baseIssue===past[0].issue&&r.targetDate===date&&r.joint).sort((a,b)=>(b.revision??0)-(a.revision??0))[0];
+  if(!state.cached||state.cached.target!==title||state.cached.hide68!==hide68){
+    const rec=!actual?ctx.record:log?.records?.filter(r=>r.game===game&&r.baseIssue===past[0].issue&&r.targetDate===date&&r.joint).sort((a,b)=>(b.revision??0)-(a.revision??0))[0];
+    if(!hide68&&current69(rec)&&!checked69(rec,rows,log.records)){out.textContent='本期原档无法复核，请同步后查看。';return}
     const ready=consecutive(past,30,actual);
-    state.cached={target:title,rows,log,plan:rec?.joint??(ready&&past.length>=60?decide52(past,game,{records:log?.records}).joint:null),saved:Boolean(rec),rear:ready?rearStudy(past,game):null};
+    state.cached={target:title,rows,log,hide68,plan:hide68?null:rec?.joint??(ready&&past.length>=60?decide52(past,game,{records:log?.records}).joint:null),saved:!hide68&&Boolean(rec),rear:!hide68&&!current69(rec)&&ready?rearStudy(past,game):null};
   }
   const {plan,saved,rear}=state.cached;
-  const trial=part==='extra'&&plan?(saved?forPlan(game,past,plan):rear?.trial):null;
-  const rearChart=part==='extra'?trackPanel(game,past,trial,actual,title,+read('window').value,saved):'';
+  const trial=part==='extra'&&plan&&!current69({joint:plan})?(saved?forPlan(game,past,plan):rear?.trial):null;
+  const rearChart=part==='extra'&&current69({joint:plan})?'<p>主复式副区 '+balls(plan.stages[2].extra)+'。三张单式从副区大底单独补位。</p>':part==='extra'?trackPanel(game,past,trial,actual,title,+read('window').value,saved):'';
   const status=actual?'已开奖复盘':'下期推演';
   const intro='<p><b>'+status+' · '+escapeHTML(title)+'</b>　基准 '+escapeHTML(past[0].issue)+'。'+effects[kind]+'</p>';
   const legend='<p>每行一期，越靠下越新。白点为开奖，绿色实线为已完成的历史图形，金色虚线延到目标期，空心圈为候选。</p>';
@@ -69,7 +72,7 @@ function paint(state){
   let stage='';
   if(plan){
     const stages=plan.stages;
-    const groups=[['正式排除',plan.exclusions?.[part]?.map(x=>x.number)??[]],['保留至单式',stages[3][part]],['止于复式',stages[2][part]],['止于第二层',stages[1][part]],['止于大底',stages[0][part]]];
+    const groups=[['正式排除',plan.exclusions?.[part]?.map(x=>x.number)??[]],['保留至单式',current69({joint:plan})?[...new Set(plan.review.panel.flatMap(a=>a[3][part]))]:stages[3][part]],['止于复式',stages[2][part]],['止于第二层',stages[1][part]],['止于大底',stages[0][part]]];
     const remains=new Set(marks);const destinations=[];
     for(const [label,ns] of groups){
       const used=ns.filter(n=>remains.delete(n));if(used.length)destinations.push([label,balls(used)]);

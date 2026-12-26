@@ -1,16 +1,18 @@
-import {researcherPlan} from './selection-engine.js?v=18.49';
+import {current69} from './view69.js'
+import {audit68} from './guard68.js';
+import {researcherPlan} from './selection-engine.js?v=18.69';
 /** V18 next-draw decision screen: one explicit target, 30/120/300 fact evidence,
  * analyst-generated tickets, single-budget compound choice and no post hoc editing.
  */
 import {pickV15,makeCompoundV15,MODE_LABELS} from './multiwindow.js?v=18.0';
 import {GAMES,pad,escapeHTML as escape,hash} from './core.js?v=18.0';
-import {issueContext,fmtBase,fmtTarget,statusText} from './issue-context.js?v=18.0';
+import {issueContext,fmtBase,fmtTarget,statusText} from './issue-context.js?v=18.68';
 import {ballFacts,rolling30,selectCompound,validateCompound,COMPOUND_TYPES} from './decision-engine.js?v=18.49';
 const $=id=>document.getElementById(id);
 const fmt=arr=>(arr||[]).map(pad).join(' ');
 const balls=(main,extra)=>`<div class="balls">${main.map(n=>`<span class="ball">${pad(n)}</span>`).join('')}${extra.map(n=>`<span class="ball extra">${pad(n)}</span>`).join('')}</div>`;
 function context(){return window.getV15Context?.()||{game:'ssq',rows:[],publicLog:null}}
-function stage(c){return issueContext(c.game,c.rows,c.publicLog)}
+function stage(c){return c.issue68??issueContext(c.game,c.rows,c.publicLog)}
 let lastGame=null,cached=null,cacheKey='';let currentPlan=null;
 function showStatus(message,isError=false){const node=$('v18Status');node.textContent=message;node.className=isError?'v18-error':'footnote'}
 function screen(){
@@ -18,10 +20,12 @@ function screen(){
  const c=context(),g=c.game,t=stage(c);
  if(lastGame!==g){lastGame=g;$('v18Template').innerHTML=COMPOUND_TYPES[g].map((x,i)=>'<option value="'+x+'">'+x+(i?'（单独试算）':'（默认）')+'</option>').join('');$('v18Template').value=COMPOUND_TYPES[g][0];$('v18Budget').value=g==='ssq'?112:126;currentPlan=null;cached=null;cacheKey='';}
  $('v18Status').textContent=c.rows.length?`${fmtBase(t)} → 研究目标：${fmtTarget(t)}。${statusText(t)} 研究员正式单式优先采用本期公开记录。`:'没有已收录的真实开奖，请先到“数据与备份”同步。';
+ if(t.message68)showStatus(t.message68,true);
  $('v18Run').disabled=!t.canRecommend||c.rows.length<30;
  if(currentPlan&&(currentPlan.game!==g||currentPlan.baseIssue!==c.rows[0]?.issue||currentPlan.lockId!==(t.record?.id||null)||!t.canRecommend)){
   currentPlan=null;$('v18Copy').disabled=true;$('v18Picks').innerHTML='<p class="sub">当前研究期次或彩种已经改变。旧号码已停止作为下一期候选显示；请先同步并重新生成。</p>';
  }
+ if(t.message68){$('v18Picks').textContent=t.message68;$('v18Copy').disabled=true;}
  $('v18ToCompound').disabled=!currentPlan||Number($('v18Budget').value)<currentPlan?.compound?.cost;
  renderFrequency(c);
 }
@@ -50,22 +54,24 @@ const modeLabel48=m=>m==='analyst'?'主复式':'个人对照池'
 function renderCandidate(){if(!currentPlan)return;const c=context(),x=currentPlan,t=stage(c),budget=Math.max(0,Number($('v18Budget').value)||0),eligible=budget>=x.compound.cost;
  const s=x.single,b=x.compound;
  const plan=s.shapePlan?.target;
- $('v18Picks').innerHTML=`<div class="v18-ticket"><p class="small"><strong>研究目标：${escape(fmtTarget(t))}</strong>；仅使用已开奖第${escape(x.baseIssue)}期及之前的数据。研究员：${escape(MODE_LABELS[x.mode])}，${s.published?'单式采用目标期公开留档。':'正式选号流程预览，等待公开锁定。'}</p><h3>单式候选（研究，不等于购彩）</h3>${balls(s.main,s.extra)}<p class="small">${escape(s.summ?.text||s.shapePlan?.reason||'历史统计与形态实验')}</p><h3>${modeLabel48(x.mode)} · ${b.main.length}+${b.extra.length}</h3>${balls(b.main,b.extra)}<p class="small">${b.bets}注／基本投注${b.cost}元；${escape(b.origin||'同预算复式')}。本区仅计算这组复式，不叠加其他试算。</p><p class="${eligible?'footnote':'v18-error'}">${eligible?`当前预算${budget}元，候选基本金额${b.cost}元，剩余不会自动用于加注。`:`预算${budget}元不足${b.cost}元，复式选择已禁用，不建议加预算。`}</p>${plan?`<p class="small">提前研究的形态区间：三区${escape(plan.zones.join(':'))}、龙头${escape(plan.headBand.join('～'))}、凤尾${escape(plan.tailBand.join('～'))}、和值${escape(plan.sumBand.join('～'))}。允许实际方案偏离区间。</p>`:''}<details open><summary>展开本组选球依据：近30／120／300期与遗漏</summary><div class="table-scroll"><table class="v18-table"><thead><tr><th>号码</th><th>30期</th><th>120期</th><th>300期</th><th>遗漏</th><th>为什么选</th></tr></thead><tbody>${explain(c,b)}</tbody></table></div></details><p class="footnote">此报告不宣称任一号码真实开出概率更大；数据库标记 ${escape(c.rows[0].verification||'未独立核验')}。${['main','extra'].every(k=>s[k].every(n=>b[k].includes(n)))?'单式在此复式内，请勿重复计数。':'单式为独立分支。'}实际购彩仅以销售系统确认的票据为准。</p></div>`;
+ $('v18Picks').innerHTML=`<div class="v18-ticket"><p class="small"><strong>研究目标：${escape(fmtTarget(t))}</strong>；仅使用已开奖第${escape(x.baseIssue)}期及之前的数据。研究员：${escape(MODE_LABELS[x.mode])}，${s.published?'单式采用目标期公开留档。':'正式选号流程预览，等待公开锁定。'}</p><h3>单式候选（研究，不等于购彩）</h3>${balls(s.main,s.extra)}<p class="small">${escape(s.summ?.text||s.shapePlan?.reason||'历史统计与形态实验')}</p><h3>${current69(t.record)?'共用主复式':modeLabel48(x.mode)} · ${b.main.length}+${b.extra.length}</h3>${balls(b.main,b.extra)}<p class="small">${b.bets}注／基本投注${b.cost}元；${escape(b.origin||'同预算复式')}。本区仅计算这组复式，不叠加其他试算。</p><p class="${eligible?'footnote':'v18-error'}">${eligible?`当前预算${budget}元，候选基本金额${b.cost}元，剩余不会自动用于加注。`:`预算${budget}元不足${b.cost}元，复式选择已禁用，不建议加预算。`}</p>${plan?`<p class="small">提前研究的形态区间：三区${escape(plan.zones.join(':'))}、龙头${escape(plan.headBand.join('～'))}、凤尾${escape(plan.tailBand.join('～'))}、和值${escape(plan.sumBand.join('～'))}。允许实际方案偏离区间。</p>`:''}<details open><summary>展开本组选球依据：近30／120／300期与遗漏</summary><div class="table-scroll"><table class="v18-table"><thead><tr><th>号码</th><th>30期</th><th>120期</th><th>300期</th><th>遗漏</th><th>为什么选</th></tr></thead><tbody>${explain(c,b)}</tbody></table></div></details><p class="footnote">此报告不宣称任一号码真实开出概率更大；数据库标记 ${escape(c.rows[0].verification||'未独立核验')}。${['main','extra'].every(k=>s[k].every(n=>b[k].includes(n)))?'单式在此复式内，请勿重复计数。':'单式为独立分支。'}实际购彩仅以销售系统确认的票据为准。</p></div>`;
  $('v18ToCompound').disabled=!eligible;$('v18Copy').disabled=false;$('v18Facts').innerHTML=fullTables(c,'main',s.main)+fullTables(c,'extra',s.extra);
 }
-function compute(){const c=context(),t=stage(c);if(!t.canRecommend||c.rows.length<30){showStatus('目标期开奖可能已过，或真实历史数据不足；请先同步，不允许把上一期号码当成下一期。',true);return}
+function compute(){const c=context(),t=stage(c);if(!t.canRecommend||c.rows.length<30){showStatus(t.message68||'目标期开奖可能已过，或真实历史数据不足；请先同步，不允许把上一期号码当成下一期。',true);return}
  try{
  const mode=$('v18Mode').value,template=$('v18Template').value,win=Number($('v18Window').value)||120;
  const {single,compound:primary}=researcherPlan(c.rows,c.game,mode,t.record,c.publicLog?.records);
  if(!primary)throw Error("该期公开档案只保存了单式。");
  const compound=selectCompound(c.rows,c.game,primary,template);
+ const check=audit68(c.game,c.rows[0],compound);
+ if(check.hold)throw Error(check.reasons.join(' ')+' 本次试算已暂停。');
  if(!validateCompound(c.game,compound)||compound.main.length+'+'+compound.extra.length!==template)throw Error('复式格式或金额异常');
  const same=template===primary.main.length+'+'+primary.extra.length;
- compound.origin=same?'研究员原始结构':'按所选结构转换的独立试算，未改动原单';
+ compound.origin=same?(current69(t.record)?'V18.69 三张单式共用同一主复式':'研究员原始结构'):'按所选结构转换的独立试算，未改动原单';
  const correct=single.main.every(n=>compound.main.includes(n))&&single.extra.every(n=>compound.extra.includes(n));if(!correct&&!primary.independentSingle)throw Error('原版复式与单式不一致');
  const sig=hash(JSON.stringify(c.rows.slice(0,300).map(x=>[x.issue,x.date,x.main,x.extra])));
  currentPlan={lockId:t.record?.id||null,game:c.game,baseIssue:c.rows[0].issue,mode,window:single.snapshot.window,template,single,compound,signature:sig};
- showStatus(`${fmtBase(t)} → 目标${fmtTarget(t)}；只形成一组${template}复式；${correct?'本单式已在此复式内。':'本单式为精选池独立分支。'}`);
+ showStatus(`${fmtBase(t)} → 目标${fmtTarget(t)}；只形成一组${template}复式；${correct?'本单式已在此复式内。':'本单式独立补位。'}`);
  renderCandidate();
  }catch(e){currentPlan=null;$('v18ToCompound').disabled=true;$('v18Copy').disabled=true;$('v18Picks').textContent='生成失败：'+e.message;showStatus(e.message,true)}
 }

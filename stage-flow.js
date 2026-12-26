@@ -1,3 +1,4 @@
+import {current69,checked69,evidence69,reason69} from './view69.js'
 import {RULE56,verify56,reason56} from './live56.js'
 import {RULE54,verify54,reason54} from './live54.js'
 import {RULE52,verify52} from './live52.js'
@@ -50,7 +51,7 @@ function numberButton(part,n,label,matched,dropped){
 function stageView(ticket,index,entry,actual,zoneNames,maxima) {
   const {chain,primary} = entry;
   const label = [ticket.main.length+' 码大底',ticket.main.length+' 码精选',
-    primary ? '主复式' : '个人复式池',entry.side?'补位单式':entry.branch?'精选分支 · 独立单式':'最终单式'][index];
+    primary||entry.shared69 ? '主复式' : '个人复式池',entry.shared69?'独立补位单式':entry.side?'补位单式':entry.branch?'精选分支 · 独立单式':'最终单式'][index];
   const size = ticket.main.length+'＋'+ticket.extra.length;
   const hits = actual ? parts.map(k=>ticket[k].filter(n=>actual[k].includes(n)).length) : null;
   const summary = hits ? (index===3?'命中 ':'覆盖 ')+hits.join('＋') : '';
@@ -59,7 +60,7 @@ function stageView(ticket,index,entry,actual,zoneNames,maxima) {
     return '<div class="flow-zone" data-zone="'+k+'"><span>'+zoneNames[j]+'</span><div>'+balls.join('')+'</div></div>';
   });
   const dropped=parts.map((k,j)=>{
-    const prior=entry.side&&index===3?entry.side[1][k]:index?chain[entry.branch&&index===3?1:index-1][k]:Array.from({length:maxima[j]},(_,i)=>i+1);
+    const prior=entry.shared69&&index===3?chain[k==='main'?1:0][k]:entry.side&&index===3?entry.side[1][k]:index?chain[entry.branch&&index===3?1:index-1][k]:Array.from({length:maxima[j]},(_,i)=>i+1);
     const lost=prior.filter(n=>!ticket[k].includes(n));
     if(!lost.length)return '';
     const buttons=lost.map(n=>numberButton(k,n,zoneNames[j],actual?.[k].includes(n),true));
@@ -76,7 +77,10 @@ export function stageFlow(record,{archive=false,rows=[],activeMode=null}={}) {
   if (!lists.length) return archive ?
     '<p class="flow-missing">该期没有完整的四层原始记录，下方展示当时已保存的内容。</p>' : '';
   const {actual,game} = record;
-  if(record.joint?.lab56){
+  if(current69(record)){
+    if(!checked69(record,rows))return '<p class="flow-missing">本期记录未通过复核，暂停显示选号过程。</p>'
+    for(const [i,entry] of lists.entries()){entry.shared69=true;entry.name='主复式与单式 '+'ABC'[i]}
+  }else if(record.joint?.lab56){
     const z=record.joint.lab56
     if(z.meta.replace)lists[0].side=z.path
   }else if(record.joint?.five)for(const entry of lists)entry.branch=true;
@@ -108,7 +112,7 @@ function openReason(button){
   const j=parts.indexOf(part);
   let number=Number(button.dataset.number);
   if(source.plans===undefined){
-    try{source.plans=record.joint?.rule===RULE56?verify56(record,rows):record.joint?.rule===RULE54?verify54(record,rows):record.joint?.rule===RULE52?verify52(record,rows):record.joint?.rule===RULE51?verify51(record,rows):record.joint?.five?verify48(record,rows):verifyTrace(record,lists,rows);}
+    try{source.plans=current69(record)?evidence69(record,rows):record.joint?.rule===RULE56?verify56(record,rows):record.joint?.rule===RULE54?verify54(record,rows):record.joint?.rule===RULE52?verify52(record,rows):record.joint?.rule===RULE51?verify51(record,rows):record.joint?.five?verify48(record,rows):verifyTrace(record,lists,rows);}
     catch{source.plans=null;}
   }
   const plan=source.plans?.[entry.mode];
@@ -126,7 +130,7 @@ function openReason(button){
     const result=record.actual?.[part].includes(n)?' · 已开出':'';
     dialog.querySelector('h3').textContent=zoneNames[j]+' '+pad(n)+' 的取舍依据'+result;
     const note=plan?'按 V18.'+plan.version+' 规则复核，数据截至 '+record.baseIssue+' 期，四层号码与归档一致。分值仅用于排序。':'';
-    body.innerHTML=record.joint?.rule===RULE56?reason56(record.joint,lists.indexOf(entry),part,n,source.plans):record.joint?.rule===RULE54?reason54(record.joint,lists.indexOf(entry),part,n,source.plans):record.joint?.rule===RULE52?reason52(record.joint,lists.indexOf(entry),part,n,source.plans):record.joint?.rule===RULE51?reason51(record.joint,lists.indexOf(entry),part,n,source.plans):record.joint?.five?reason48(record.joint,lists.indexOf(entry),part,n,source.plans):reasonBody(entry,plan,part,n)+'<small>'+escapeHTML(note)+'</small>';
+    body.innerHTML=current69(record)?reason69(record,rows,source.plans,part,n):record.joint?.rule===RULE56?reason56(record.joint,lists.indexOf(entry),part,n,source.plans):record.joint?.rule===RULE54?reason54(record.joint,lists.indexOf(entry),part,n,source.plans):record.joint?.rule===RULE52?reason52(record.joint,lists.indexOf(entry),part,n,source.plans):record.joint?.rule===RULE51?reason51(record.joint,lists.indexOf(entry),part,n,source.plans):record.joint?.five?reason48(record.joint,lists.indexOf(entry),part,n,source.plans):reasonBody(entry,plan,part,n)+'<small>'+escapeHTML(note)+'</small>';
     body.scrollTop=0;
     prev.disabled=n===1;
     next.disabled=n===maxima[j];

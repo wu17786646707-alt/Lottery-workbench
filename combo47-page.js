@@ -1,5 +1,7 @@
+import {current69,checked69,link69} from './view69.js'
+import {match62} from './match62.js?v=18.69'
 import {jointPlan} from './joint-rule.js'
-import {issueContext,tentativeIssue} from './issue-context.js'
+import {issueContext,tentativeIssue} from './issue-context.js?v=18.68'
 import {inspect47,expand47,types47,packText47,pad47,nums47,ticket47,score47,esc47,label47,flow47,reason47,consecutive47} from './combo47.js?v=18.48'
 const $=id=>document.getElementById(id),title={ssq:'双色球',dlt:'大乐透'},note=(s,w=false)=>'<div class="note'+(w?' warn':'')+'">'+s+'</div>',fold=(s,x)=>'<details><summary>'+s+'</summary>'+x+'</details>'
 const table=(header,rows)=>'<div class="tbl"><table><thead><tr>'+header.split(' ').map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(v=>'<tr>'+v.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
@@ -9,7 +11,12 @@ const cache=new Map()
 let game=params.get('game')==='dlt'?'dlt':'ssq',H,log,health,seq,idx,ctx,results
 const snap=typeof SNAPSHOT!=='undefined'
 function get(i){
- if(i===seq.length&&!issueContext(game,seq.slice().reverse(),log).canRecommend)throw Error('已到开奖核对时间，请刷新同步。')
+ if(i===seq.length){
+  const rows=seq.slice().reverse(),current=issueContext(game,rows,log)
+  if(current.publication68?.hold)throw Error('本期自动方案未通过发布检查。请在首页查看原因，或选择已开奖期次复盘。')
+  if(!current.canRecommend)throw Error('已到开奖核对时间，请刷新同步。')
+  if((!current.record||current.record!==results.get(current.baseIssue)||!match62(game,rows,log,health,0)))throw Error('暂无可核验的当期原档。可选择已开奖期次复盘。')
+ }
  const key=game+'-'+i
  if(cache.has(key))return cache.get(key)
  const h=seq.slice(i-60,i),base=h.at(-1),d=seq[i],r=results.get(base.issue)
@@ -17,7 +24,9 @@ function get(i){
  if(!d&&(!issueContext(game,seq.slice().reverse(),log).canRecommend||health?.games?.[game]?.latestIssue>base.issue))throw Error('目标开奖已到期或数据滞后，等待同步。')
  const rec=r?.joint?.lead==='analyst'?r:null
  const j=rec?.joint||jointPlan(h.slice().reverse(),game)
- const s=inspect47(game,h,j,rec?.combo47)
+ const live69=current69(rec)
+ if(live69&&!checked69(rec,seq.slice().reverse(),log.records))throw Error('原始前瞻记录无法核对。')
+ const s=live69?{trial:{pool:j.stages[2].main},fixed:j.review.panel.map(p=>p[3])}:inspect47(game,h,j,rec?.combo47)
  const x={h,base,d,j,s,rec,id:d?.issue||ctx.targetIssue||'待确认'}
  if(cache.size>90)cache.clear()
  cache.set(key,x);return x
@@ -144,7 +153,11 @@ function paint(i){
  try{
   let x=get(i)
   $('date47').innerHTML='<b>'+(x.d?'已开奖 '+x.id+' 期':'预计 '+esc47(x.id)+' 期')+'</b> · 基准 '+x.base.issue+' 期 · '+x.base.date+(x.d?'<br>实际　'+ticket47(x.d):'')+'<br>'+(x.rec?'原版来自工作台存档':'原版为历史规则模拟')+(snap?' · 离线快照，未联网更新':'')+(!log?' · 暂未取得公开档案':'')
-  $('display').innerHTML=picks(x)+rise(x)+shape(x)+losses(x);$('query47').hidden=false;lookupPanel()
+  if(current69(x.rec)){
+    $('display').innerHTML='<section><h2>V18.69 · 整注核验</h2>'+note('本期主复式与三张单式均已去重。新规则不做第二次替换。')+
+     x.j.stages.slice(0,3).map((t,i)=>entry(['主大底','主精选','主复式'][i],t,x.d)).join('')+
+     x.s.fixed.map((t,i)=>entry('单式 '+'ABC'[i],t,x.d)).join('')+link69(game)+'</section>'
+  }else $('display').innerHTML=picks(x)+rise(x)+shape(x)+losses(x);$('query47').hidden=false;lookupPanel()
  }catch(err){$('date47').innerHTML=note(esc47(err.message),true)}
 }
 let serial=0
@@ -160,7 +173,7 @@ async function rolling(){
    if(s.trial.enter)changed++
    if(rec?.combo47)locked++
    if(delta>0)w++;if(delta<0)l++
-   rows.push(['<button data-jump="'+i+'">'+id+'</button>',hit(j.stages[0]),hit(j.stages[1]),hit(a),hit(b),s.fixed.map(hit).join(' / ')])
+   rows.push(['<button data-jump="'+i+'">'+id+'</button>',hit(j.stages[0]),hit(j.stages[1]),hit(a),current69(rec)?'已去重':hit(b),s.fixed.map(hit).join(' / ')])
   }catch{rows.push([seq[i].issue,'—','—','—','—','资料待核'])}
   if(i%3===0)await new Promise(r=>setTimeout(r,0))
  }
