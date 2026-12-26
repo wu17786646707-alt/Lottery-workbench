@@ -114,7 +114,7 @@ function select(gm,base){
  if($('lossLink51'))$('lossLink51').href='./retention.html?game='+gm
  g=gm;version++;
  if(!snapshot){
-  $('home48').href='./index.html?game='+g+'&v=18.65'
+  $('home48').href='./index.html?game='+g+'&v=18.66'
   try{const url=new URL(location.href);url.searchParams.set('game',g);if(!base)url.searchParams.delete('base');window.history.replaceState(null,'',url.href)}catch{}
  }
  if($('shape51'))$('shape51').innerHTML=''

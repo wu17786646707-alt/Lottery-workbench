@@ -9,6 +9,10 @@
   const params=()=>new URLSearchParams(location.search)
   const ssqOnly=['ssq139-review.html','ssq148.html','ssq-shrink-study.html','blue-retention.html','spaced-study.html']
   function game(){
+    if(file==='board66.html'){
+      const board=find('[data-ready66]')
+      if(valid(board?.dataset.ready66))return board.dataset.ready66
+    }
     if(file==='cooling-trial.html')return 'dlt'
     if(ssqOnly.includes(file))return 'ssq'
     if(file==='index.html')return find('.games50 button[aria-pressed="true"]')?.dataset.game||params().get('game')
@@ -84,6 +88,7 @@
     const n=document.getElementById(id)
     if(n)observer.observe(n,{childList:true})
   }
+  if(file==='board66.html')observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['data-ready66']})
   document.addEventListener('change',later)
   document.addEventListener('click',e=>{
     if(e.target.closest('a[data-jump63]'))refresh()

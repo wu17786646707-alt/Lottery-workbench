@@ -55,3 +55,19 @@ body.v50 #home a.entryRun63:focus-visible,body.lab48 a.entryRun63:focus-visible,
 @media(max-width:280px){#release63>div>a{font-size:12px;padding:0 1px}}
 body.v50 #home a.entryRun63.equal65{margin-bottom:5px;background:#155c52}
 body.v50 #home a.entryRun63.equal65 + a.entryRun63{margin-top:5px}
+
+/* Two direct links to manual selection, retaining every existing chart. */
+body.v50 #home .quick51{grid-template-columns:repeat(5,minmax(0,1fr))}
+body.v50 #home .quick51 a.pick66{background:#116454;color:#fff;border-color:#116454;font-weight:700}
+body.v50 #trend a.openBoard66{display:flex;align-items:center;gap:12px;max-width:100%;padding:13px 16px;margin:4px 0 16px;border:1px solid #97d8bf;border-radius:16px;background:#dcf5e8;color:#0a493d;text-decoration:none;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;touch-action:manipulation}
+body.v50 #trend a.openBoard66 svg{width:38px;height:38px;flex:none}
+body.v50 #trend a.openBoard66 b{display:block;font-size:17px;line-height:1.45;font-weight:700;color:#0a493d}
+body.v50 #trend a.openBoard66 small{display:block;margin-top:2px;color:#285e54;font-size:13px;line-height:1.45}
+body.v50 #trend a.openBoard66 i{font:500 28px/1 system-ui;margin-left:auto}
+body.v50 #trend a.openBoard66:hover,body.v50 #trend a.openBoard66:active{background:#c3efdc}
+body.v50 #home a.pick66:focus-visible,body.v50 #trend a.openBoard66:focus-visible{outline:3px solid #c68821;outline-offset:2px}
+@media(max-width:335px){
+ body.v50 #home .quick51{grid-template-columns:repeat(4,minmax(0,1fr))}
+ body.v50 #home .quick51 a.pick66{grid-column:1/-1}
+ body.v50 #trend a.openBoard66{gap:8px;padding:11px}
+}
