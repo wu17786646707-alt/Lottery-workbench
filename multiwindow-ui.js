@@ -1,10 +1,10 @@
 import {current69,link69} from './view69.js'
 import {audit68} from './guard68.js';
-import {researcherPlan} from './selection-engine.js?v=18.69';
+import {researcherPlan} from './selection-engine.js?v=18.70';
 /* V15 mobile multi-window research report UI. No purchase functionality. */
 import {factTable,patterns,pickV15,makeCompoundV15,backtestV15,WINDOWS,MODE_LABELS,MW_POLICY} from './multiwindow.js?v=18.0';
 import {GAMES,pad,hash,escapeHTML as E} from './core.js?v=18.0';
-import {issueContext,fmtTarget,fmtBase,statusText} from './issue-context.js?v=18.68';
+import {issueContext,fmtTarget,fmtBase,statusText} from './issue-context.js?v=18.70';
 const $=id=>document.getElementById(id);
 let report=null,oldKey='',lastBacktest=null;
 function stage(c){return c.issue68??issueContext(c.game,c.rows,c.publicLog)}

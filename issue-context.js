@@ -1,3 +1,4 @@
+import {RULE69,release69} from './source69.js'
 import {review68} from './guard68.js'
 /** V17.2: explicit, read-only draw-vs-research identity.
  * No invented official target issues; the issue after the base is an estimate.
@@ -48,6 +49,12 @@ export function scheduleContext(game,rows=[],publicLog=null,now=new Date()){
 // entry point must pass the release decision as well as the draw clock.
 export function issueContext(game,rows=[],publicLog=null,now=new Date()){
  const c=scheduleContext(game,rows,publicLog,now)
+ // Old schedules are still replayable. Never present a stale local plan as the active policy.
+ if(+now>=release69&&c.canRecommend&&c.record&&
+   (c.record.policy!==RULE69||c.record.joint?.rule!==RULE69||Date.parse(c.record.createdAt)>+now||
+    c.targetDate!==nextRegularDate(game,c.baseDate))){
+  return {...c,canRecommend:false,record:null,update70:'本期尚未同步到当前选号规则。请点同步，旧档仅供核对。'}
+ }
  if(game!=='dlt'||!c.record)return c
  const pending=publicLog.records.filter(r=>r.game===game&&r.status==='pending'&&r.baseIssue===c.baseIssue)
  const publication68=review68(pending.length===1?c.record:null,rows)
@@ -58,6 +65,7 @@ export const fmtBase=c=>c.latest?`第${c.baseIssue}期（${c.baseDate}，已开�
 export function statusText(c){
  if(c.stage==='missing')return '暂无可信历史基准，暂停下一期选号';
  if(c.stage==='overdue')return '目标开奖时间已过、但最新结果尚未同步；暂停下一期选号，请先刷新开奖数据';
+ if(c.update70)return c.update70
  if(c.publication68?.hold)return '本期暂停展示自动方案。'+c.publication68.reasons.join(' ')
  if(c.stage==='today')return '预计今天开奖；请在截止时间前核验官方安排';
  if(c.stage==='future')return '预计未来开奖；具体期次及日期请以官方公告为准';

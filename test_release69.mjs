@@ -118,6 +118,8 @@ for(const g of games){
 test('69 • 旧版原始锁档在切换时保留，按真实 26148 开奖结算，下一份采用新规则',()=>temp(({dir,save,load})=>{
  // Pull genuine pre-release records by id even after the deployed site has settled them.
  const old=structuredClone(original)
+ old.records.push(...(old.superseded||[]))
+ delete old.superseded
  old.records=old.records.filter(t=>Date.parse(t.createdAt)<=Date.parse('2026-12-25T12:00:00+08:00'))
  const pending={}
  for(const [g,id] of [['dlt','7d730e17'],['ssq','98d179df']]){
@@ -146,7 +148,11 @@ test('69 • 旧版原始锁档在切换时保留，按真实 26148 开奖结算
  assert.deepEqual(legacy.joint,pending.dlt.joint)
  assert.ok(verify56(legacy,baseline.dlt))
  assert.equal(match62('dlt',baseline.dlt,log,null,1,stamp)?.id,legacy.id)
- assert.deepEqual(log.records.find(r=>r.id===pending.ssq.id),pending.ssq)
+ assert.deepEqual(log.superseded,[pending.ssq])
+ assert.equal(log.records.some(r=>r.id===pending.ssq.id),false)
+ const upgraded=log.records.find(r=>r.game==='ssq'&&r.status==='pending')
+ assert.equal(upgraded.replaces.id,pending.ssq.id)
+ assert.ok(verify69(upgraded,baseline.ssq,log.records))
  const d=log.records.find(r=>r.game==='dlt'&&r.status==='pending')
  assert.equal(d?.policy,RULE69)
  assert.deepEqual(d.memory69.map(x=>x.issue),['2026148','2026147','2026146'])

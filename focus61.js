@@ -98,6 +98,16 @@ function why(g,r){
  }).join('')+'</section>').join('')+
  '<div class="all61"><h4>全部号码的详细依据</h4>'+keys.map((s,i)=>'<h5>'+words[g][i+1]+'</h5>'+r[s].map(f=>oneReason(g,s,f)).join('')).join('')+'</div></section>'
 }
+function version70(d,rec){
+ const clock=new Date(Date.parse(rec.createdAt)+8*3600000).toISOString().slice(5,16).replace('T',' ')
+ const prev=d.former,rep=rec.replaces
+ const archived=rep&&prev?'<details class="fold61" data-archive70><summary>升级前的记录 · '+h(prev.version)+' · 仅供核对</summary><div>'+
+  '<p>旧编号 '+h(rep.id)+' 已归档，不再计入当期统计。已保存或已购买的号码不会改变。</p>'+
+  [...prev.panel[0].slice(0,3),...prev.singles].map((t,i)=>'<p><b>'+['原大底','原精选','原复式','原单式 A','原单式 B','原单式 C'][i]+'</b>　'+h(plain(t))+'</p>').join('')+'</div></details>':''
+ return '<section class="tile61 version70" data-policy70="'+h(rec.policy)+'"><header><h3>选号规则 '+h(d.lock.version)+'</h3><span>'+(rep?'升级后已重算':'已按当前规则生成')+'</span></header>'+
+  '<p class="fine61">基于 '+h(display(d.g,rec.baseIssue))+' 期 · 北京时间 '+h(clock)+' 生成 · 编号 '+h(rec.id)+'</p>'+
+  (rep?'<p class="fine61">现在展示的是新版结果。旧单单独保留，已购票以票面为准。</p>':'')+archived+'</section>'
+}
 function current61(d,rows,rec,report){
  const g=d.g,p=d.lock,rotating=current69(rec),name=words[g][0]
  const v=rotating?evidence69(rec,rows):null
@@ -111,13 +121,13 @@ function current61(d,rows,rec,report){
  const shapes='<details class="fold61"><summary>上期到下期 · 两区形态估计</summary>'+preview62(g,rows,rec)+'</details>'
  const path='<section class="tile61 path61"><header><h3>选号依据</h3><span>截至 '+h(display(g,d.latest.issue))+' 期</span></header>'+(rotating?'':home63(g,rows,rec))+desc+shapes+notePrime(g,[big,mid,c,...p.singles],rows)+'</section>'
  return '<div class="focus61" data-ready50="locked" data-game50="'+g+'" data-ref61="'+h(d.ref)+'">'+
- '<header class="issue61"><div><div>'+h(d.date)+'　·　原单 '+h(d.ref)+'</div><h2>'+info+'</h2></div><b>研究原档</b></header>'+(rotating?summary69(rec,d.latest,c,p.tickets,p.unique):summary68(report))+
+ '<header class="issue61"><div><div>'+h(d.date)+'　·　'+(rotating?'工作台 V18.70':'原单 '+h(d.ref))+'</div><h2>'+info+'</h2></div><b>'+(rotating?'本期已核验':'研究原档')+'</b></header>'+(rotating?version70(d,rec)+summary69(rec,d.latest,c,p.tickets,p.unique):summary68(report))+
  '<div class="layout61"><div class="main61">'+
  card('主大底',titleOf(big),pool(g,big)+'<p class="fine61">点号码查看入选、落选与评分依据。</p>')+
  card('主精选',titleOf(mid),pool(g,mid))+
  '<article class="tile61 tickets61" data-kind50="record"><header><h3>主复式</h3><span>'+titleOf(c)+'</span></header>'+pool(g,c)+
  '<div class="bottom50"><h4>三张单式</h4>'+slotInfo(g,p,rec)+warning67(g,c,p.singles,d.latest,rotating)+
- '<button type="button" class="copy61" data-copy50>复制研究原档（复式和三张单式）</button><textarea hidden readonly rows="6" aria-label="原单文本">'+text+'</textarea></div></article>'+path+'</div>'+
+ '<button type="button" class="copy61" data-copy50>'+(rotating?'复制本期方案':'复制研究原档')+'（复式和三张单式）</button><textarea hidden readonly rows="6" aria-label="原单文本">'+text+'</textarea></div></article>'+path+'</div>'+
  '<div>'+why(g,r)+card('最近收录的开奖',h(display(g,d.latest.issue))+' 期','<p class="last61">'+plain(d.latest)+'</p>'+ticketShape62(g,d.latest))+'</div></div>'+
  '<p class="foot61">名次与评分用于解释这份记录，不代表中奖概率。没有需要跟随购买的试算单。</p></div>'
 }

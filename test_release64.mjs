@@ -103,3 +103,23 @@ test('64 • 原复选号留档只读，形态总表按各自截止时的连长�
  }
  assert.equal(baseline,JSON.stringify(source))
 })
+test('70 • 总表末行以真实结算状态判定，不能拿本页截断位置充当未开奖标记',()=>{
+ const {ui,nodes}=start()
+ const source=JSON.parse(read('research.json')).records
+ for(const g of ['ssq','dlt']){
+  ui.change('g',g)
+  const base=ui.db[g].at(-1).issue
+  const record=source.find(r=>r.game===g&&r.baseIssue===base)
+  assert.ok(record)
+  const k=g+'/'+base
+  ui.addRecords([{...record,status:'pending'}])
+  assert.equal(ui.records[k],undefined)
+  const result={...record,status:'settled',actual:{issue:String(+base+1),date:record.targetDate}}
+  ui.addRecords([{...result,actual:{...result.actual,date:'1900-01-01'}}])
+  assert.equal(ui.records[k],undefined)
+  ui.addRecords([result])
+  assert.deepEqual(ui.records[k].main,record.joint.stages[2].main)
+  ui.change('tab','pool')
+  assert.match(nodes.panel.innerHTML,/主研究员原复式/)
+ }
+})

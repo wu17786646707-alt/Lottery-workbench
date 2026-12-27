@@ -1,17 +1,17 @@
 import {current69,link69} from './view69.js'
 import {audit68} from './guard68.js';
 import {mountTrend62} from './trend62.js';
-import {render61,wire61} from './focus61.js?v=18.69';
-import {board50,copy50} from './board56.js?v=18.69';
-import {mountPatterns} from './pattern-ui.js?v=18.69';
+import {render61,wire61} from './focus61.js?v=18.70';
+import {board50,copy50} from './board56.js?v=18.70';
+import {mountPatterns} from './pattern-ui.js?v=18.70';
 import {wideTrend} from './wide-trend.js';
-import {stageFlow} from './stage-flow.js?v=18.69';
-import {jointCard} from './joint-view.js?v=18.69';
-import {researcherPlan} from './selection-engine.js?v=18.69';
+import {stageFlow} from './stage-flow.js?v=18.70';
+import {jointCard} from './joint-view.js?v=18.70';
+import {researcherPlan} from './selection-engine.js?v=18.70';
 import {VERSION,POLICY,GAMES,pad,numsText,escapeHTML as E,hash,loadState,saveState,storageName,mergeDraws,auditIssues,parseCSV,parseBackup,fullBackup,downloadFile,syncData,syncLocalHistoryFirst,safeTicket,safeRecord,safeCompound,normalizeDraw} from './core.js?v=18.0';
 import {pick,stats,shape,classifyKill,rollingBacktest,evaluateKills,sensitivity,scoreLabel,hit,nextDraw,summarizePred,makeCompound,compoundHit,rollingCompoundBacktest,historicPatterns,repeatAndAdjacent} from './engine.js?v=18.0';
 import {pickV15,makeCompoundV15,backtestV15} from './multiwindow.js?v=18.0';
-import {issueContext,fmtTarget,fmtBase,statusText,tentativeIssue,recordStage} from './issue-context.js?v=18.69';
+import {issueContext,fmtTarget,fmtBase,statusText,tentativeIssue,recordStage} from './issue-context.js?v=18.70';
 import {selectCompound,validateCompound,COMPOUND_TYPES} from './decision-engine.js?v=18.49';
 import {exactCoverage} from './evidence.js?v=18.0';
 const el=id=>document.getElementById(id);const gameNames=Object.keys(GAMES);
@@ -30,7 +30,7 @@ function currentIssue(){
  const verified=c.record&&key50?.g===c.game&&key50.rows===rows&&key50.log===ui.publicLog&&
   key50.base===c.baseIssue&&key50.status===latest&&key50.verifiedId===c.record.id&&!!c.record.id;
  const canRecommend=!!(canManual68&&verified&&c.canRecommend);
- const message68=!canManual68?'本机开奖记录落后，请同步。':c.publication68?.hold?
+ const message68=c.update70?c.update70:!canManual68?'本机开奖记录落后，请同步。':c.publication68?.hold?
   '本期自动方案未通过发布检查，已暂停展示、复制和导出。可在首页查看原因。':
   !canRecommend?'等待本期公开原档核验，不临时生成自动方案。':'';
  return {...c,canRecommend,canManual68,message68};
@@ -148,7 +148,14 @@ async function loadPublicLog(){
   if(!response.ok)throw Error('HTTP '+response.status);
   const obj=await response.json();if(obj?.schema!=='lottery-public-research-v1'||!Array.isArray(obj.records)||obj.records.length>10000)throw Error('公开记录格式异常');
   if(request!==logRequest60)return
+  const pendingKey=log=>log?.records?.filter(r=>r.game===ui.game&&r.status==='pending')
+   .map(r=>[r.id,r.policy,r.revisionKey,r.createdAt].join('/')).join('|')
+  const previous=pendingKey(ui.publicLog)
   ui.publicLog={...obj,records:obj.records.filter(isPublicRecord)};
+  if(previous!==pendingKey(ui.publicLog)){
+   // Invalidate only transient output. Never touch a user's saved picks or drafts.
+   ui.generated=[];ui.compound=null;ui.autoPreview=true;ui.researchSignature='';ui.researchCandidates=[]
+  }
   ui.publicStatus=obj.generatedAt?'后台记录最近写入 '+new Date(obj.generatedAt).toLocaleString('zh-CN'):'公开记录已就绪，但尚未有定时采集提交';
  }catch(e){if(request!==logRequest60)return;ui.publicLog=null;ui.publicStatus='公开记录暂不可用：'+e.message+'。请检查 Actions 是否已安装并完成第一次运行。'}
  if(ui.state)renderAll();else renderPublicLog();renderIssueBanner();if(window.renderV18Decision)window.renderV18Decision();if(window.renderV17Review)window.renderV17Review();
@@ -290,7 +297,7 @@ function renderAll(){gameBar50();renderHealth();renderToday50();const nav48=el('
  renderIssueBanner();el('homeCandidateList').innerHTML=researchCardsHTML();el('freshnessStatus').textContent=rows.length&&meta.stale?'⚠ 最近记录可能滞后，请到数据中心核验官方开奖':rows.length?'依据已收录真实数据生成':'请先同步历史开奖记录';
  const done=records.map(rec=>({rec,draw:nextDraw(ui.state.draws[rec.game],rec.baseIssue)}));const matched=done.filter(x=>x.draw).length;el('homeResearch').innerHTML=`<p><strong>下一目标：${E(fmtTarget(currentIssue()))}</strong>。以下本机锁定与 GitHub 公开提前研究档案彼此独立。</p><p><strong>${records.length}</strong> 份本机研究快照，<strong>${matched}</strong> 份已可核对下一期开奖。</p><p class="sub">本机时间锁定不可作第三方防篡改证明；历史模拟战绩不会混进实盘成绩。</p>`;
  el('boardMainLabel').textContent=r.mainName+'（选'+r.mainCount+'个）';el('boardExtraLabel').textContent=r.extraName+'（选'+r.extraCount+'个）';el('storeLabel').textContent=storageName();el('storageNotice').textContent=`当前持久化方式：${storageName()}。请定期导出完整备份。更新网页前先备份；清除 Safari 网站数据可能丢失本机研究档案。`;
- renderPublicLog();el('syncSummary').textContent=ui.state.meta.status||'尚未同步';el('versionInfo').textContent=`站点 V18.69 / 新建原档 V18.69，旧档保留当期规则 / 走势连线与整注核验 / ${storageName()}；前端同步为打开网页后尝试。`;renderPage();}
+ renderPublicLog();el('syncSummary').textContent=ui.state.meta.status||'尚未同步';el('versionInfo').textContent=`工作台 V18.70 / 选号规则 V18.69，开奖前按当前规则生成，已开奖记录保持原样 / 走势连线与整注核验 / ${storageName()}；前端同步为打开网页后尝试。`;renderPage();}
 function renderPatternStats(){
  const rows=getRows();if(!el('patternStats'))return;
  if(rows.length<31){el('patternStats').textContent='至少需要31期才能比较重号和连号';return}
@@ -549,7 +556,7 @@ function attach(){
   copy50(button,navigator.clipboard)
  });
  el('issueContextPanel')?.addEventListener('click',e=>{const button=e.target.closest('[data-issue-jump]');if(!button)return;setPage(button.dataset.issueJump);if(button.dataset.issueJump==='data'&&!ui.busy)performSync();});document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.page)));document.querySelectorAll('[data-game]').forEach(b=>b.addEventListener('click',()=>setGame(b.dataset.game)));
- el('researchGenerate').addEventListener('click',async()=>{await loadPublicLog();if(ui.state){renderResearch();notify(currentIssue().message68||(currentIssue().record?'已核对公开记录，原单不变':'本期等待锁定或同步'))}});
+ el('researchGenerate').addEventListener('click',async()=>{await loadPublicLog();if(ui.state){renderResearch();notify(currentIssue().message68||(currentIssue().record?'已核对本期选号规则和记录编号':'本期等待锁定或同步'))}});
  document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.action;if(a==='go-pick'){if(getRows().length>=30&&!ui.generated.length)ensureCandidates();setPage('pick')}else if(a==='go-decision')setPage('decision');else if(a==='go-research')setPage('research');else if(a==='go-data')setPage('data');else if(a==='go-compound')setPage('compound');else if(a==='trend-generate'){buildPicks(['trend']);} }));
  for(const id of ['syncTop','syncData'])el(id).addEventListener('click',()=>{if(ui.state){loadPublicLog();loadHealth();performSync()}});
  el('generateCompound').onclick=generateCompound;
@@ -585,6 +592,9 @@ function attach(){
   if(prev?.allowed&&prev.base===c.baseIssue&&c.stage==='overdue'&&!ui.busy)performSync()
  }
  setInterval(checkSchedule60,15000)
+ window.addEventListener('pageshow',e=>{
+  if(e.persisted&&ui.state){checkSchedule60();loadPublicLog();loadHealth()}
+ })
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ui.state){checkSchedule60();renderToday50();loadPublicLog();loadHealth();const last=ui.state.meta.lastSync?Date.parse(ui.state.meta.lastSync):0;if(!ui.busy&&(!last||Date.now()-last>20*60e3||currentIssue().stage==='overdue'))performSync();else renderIssueBanner();}});
  }
 async function init(){
@@ -605,6 +615,6 @@ async function init(){
   try{renderAll()}catch(renderError){console.error('启动备用界面也失败',renderError)}
   notify('页面初始化异常，请尝试“同步”；原有 GitHub 开奖文件未删除。'+e.message,true);
  }
- if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js?v=18.69').catch(()=>{});
+ if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js?v=18.70').catch(()=>{});
 }
 init();

@@ -2,6 +2,7 @@
 // rows are newest first. memory holds this arm's own preceding compounds.
 import {officialExclusions} from './engine.js'
 export const RULE69='research-v18.69-rotation'
+export const release69=Date.parse('2026-12-27T00:00:00+08:00')
 const check=(ok,msg)=>{if(!ok)throw Error(msg)}
 const by=(a,b)=>b.score-a.score||a.tie-b.tie||a.n-b.n
 const sorted=v=>[...v].sort((a,b)=>a-b)

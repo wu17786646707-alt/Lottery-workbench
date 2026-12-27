@@ -123,7 +123,7 @@ function tickets(arr,k){
 }
 function actual(fields){
  const base=R.at(-1),ticket=records[g+'/'+base.issue]
- if(g==='dlt'&&base.issue===db[g].at(-1).issue)return hint('本页仅核对已开奖期次的原复式。配额试算和历史回放仍可使用。')
+ if(!ticket&&base.issue===db[g].at(-1).issue)return hint('本页仅核对已开奖期次的原复式。配额试算和历史回放仍可使用。')
  if(!ticket)return hint('该基期没有可核对的主研究员复式记录。上方仍可试算规格和配额。')
  const numbers=ticket[s],other=s==='main'?'extra':'main'
  const mult=comb(ticket[other].length,D.cfg[g][other][1])
@@ -141,7 +141,10 @@ function actual(fields){
 }
 function addRecords(arr){
  for(let r of arr||[]){
-  if(r.game==='dlt'&&(r.status!=='settled'||!r.actual))continue
+  // This atlas may stop earlier than the live log. Its final base can
+  // already have a real result. Determine completion from the actual draw.
+  if(r.status!=='settled'||!r.actual||r.actual.date!==r.targetDate||
+     !(r.actual.issue>r.baseIssue)||!(Date.parse(r.createdAt)<Date.parse(r.targetDate+'T'+(r.game==='ssq'?'21:15':'21:25')+':00+08:00')))continue
   let g=r.game,key=g+'/'+r.baseIssue,p=r.compoundPicks?.find(a=>a.mode===r.primaryCompoundMode),last=r.joint?.stages?.[2]
   if(!p||!last||!['ssq','dlt'].includes(g))continue
   if(!['main','extra'].every(s=>{

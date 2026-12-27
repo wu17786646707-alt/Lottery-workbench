@@ -3,7 +3,7 @@ import {audit68} from './guard68.js'
 import {tracker,design,discountedD,combos,omit} from './design65.js'
 import {study65} from './summary65.js'
 import {decide56,verify56} from './live56.js'
-import {match62} from './match62.js?v=18.69'
+import {match62} from './match62.js?v=18.70'
 import {consecutive47} from './combo47.js?v=18.48'
 const embedded=globalThis.off65, $=n=>document.getElementById(n)
 const menus={sum:'同额结果',plan:'下期验单',review:'逐期复盘'}, games={ssq:'双色球',dlt:'大乐透'}

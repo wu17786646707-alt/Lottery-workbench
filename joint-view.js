@@ -10,7 +10,7 @@ import {poolReview} from './pool-review.js';
 import {outerAudit} from './outer-audit.js';
 import {traceHTML,rearRationale,removalDiagnosis,compoundComparison} from './shrink-audit.js';
 import {escapeHTML} from './core.js';
-import {tentativeIssue,recordStage} from './issue-context.js?v=18.68';
+import {tentativeIssue,recordStage} from './issue-context.js?v=18.70';
 const esc=x=>escapeHTML(String(x));
 const nums=a=>a.map(n=>String(n).padStart(2,'0')).join(' ')||'—';
 const ticket=p=>nums(p.main)+' ＋ '+nums(p.extra);

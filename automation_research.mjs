@@ -80,7 +80,9 @@ export function run(now=new Date(),root='.'){
  let existing={schema:'lottery-public-research-v1',generatedAt:null,records:[],summary:{}};
  if(fs.existsSync(outputPath)){
   const old=JSON.parse(fs.readFileSync(outputPath,'utf8'));
-  if(old?.schema==='lottery-public-research-v1'&&Array.isArray(old.records))existing=old;
+  if(old?.schema!=='lottery-public-research-v1'||!Array.isArray(old.records)||
+     (old.superseded!==undefined&&!Array.isArray(old.superseded)))throw Error('研究档案格式异常，拒绝覆盖')
+  existing=old;
  }
  const records=existing.records;
  let previousHealth=null;try{previousHealth=JSON.parse(fs.readFileSync(root+'/'+HEALTH,'utf8'))}catch{}
@@ -104,7 +106,8 @@ export function run(now=new Date(),root='.'){
   for(const rec of records.filter(x=>x.game===game&&x.status==='pending')){
    const draw=rows.find(d=>d.issue>rec.baseIssue&&d.date===rec.targetDate);
    if(draw){
-    if(rec.policy===RULE69&&!verify69(rec,rows.slice(rows.indexOf(draw)+1),records)){
+    if((rec.policy===RULE69||rec.joint?.rule===RULE69)&&
+       (rows[rows.indexOf(draw)+1]?.issue!==rec.baseIssue||!verify69(rec,rows.slice(rows.indexOf(draw)+1),records))){
      alerts.push(game+' 原始轮换记录与基期不一致，暂缓结算')
      continue
     }
@@ -219,7 +222,50 @@ export function run(now=new Date(),root='.'){
   const index=records.findIndex(r=>r.game===game&&r.targetDate===target);
   const priorRecord=records[index];
   if(priorRecord&&(priorRecord.status!=='pending'||Date.parse(priorRecord.createdAt)>now.getTime()))continue;
-  // A version change never replaces an already published lock.
+  // New and migrated records must take exactly the same path. Only replace
+  // a verified, older, pending plan for the current pre-draw window. Keep the
+  // original byte-for-byte (as JSON) apart from active and settled records.
+  if(+now>=release69){
+   const key=diagnostics[game]
+   try{
+    const pending=records.filter(r=>r.game===game&&r.status==='pending')
+    if(pending.length!==(priorRecord?1:0)||pending[0]!==priorRecord||
+       records.filter(r=>r.game===game&&r.targetDate===target).length>1)
+      throw Error('同彩种有冲突或逾期待核对的记录')
+    if(rows.length<60||+now>=drawDeadline(game,target)||rows.some(d=>d.date>=target))throw Error('日期或历史数据不符')
+    if(priorRecord){
+     const r=priorRecord
+     if(r.baseIssue!==latest.issue||r.actual||r.outcome||r.firstSettledAt||!(Date.parse(r.createdAt)<=+now)||
+        !r.id||records.filter(t=>t.id===r.id).length!==1)throw Error('原记录时间、基期或编号异常')
+     if(r.policy===RULE69||r.joint?.rule===RULE69){
+      if(!verify69(r,rows,records))throw Error('当前版本已有记录未通过核验')
+      verify62(r,rows)
+      key.readiness='已核对当前规则，同期不重复生成'
+      health.activePlan={id:r.id,rule:r.policy,baseIssue:r.baseIssue,targetDate:target,createdAt:r.createdAt}
+      continue
+     }
+     if(r.policy!==RULE56||!verify56(r,rows)||(existing.superseded||[]).some(t=>t.id===r.id))
+       throw Error('无法确认旧版原档，保留待核对')
+    }
+    const fresh=makeRecord69(game,rows,target,now,records)
+    if(!verify69(fresh,rows,records)||records.some(r=>r.id===fresh.id))throw Error('新记录无法独立复算或编号重复')
+    fresh.shape62=lock62(fresh,rows)
+    verify62(fresh,rows)
+    if(priorRecord){
+     fresh.replaces={id:priorRecord.id,policy:priorRecord.policy,createdAt:priorRecord.createdAt}
+     ;(existing.superseded??=[]).push(priorRecord)
+     records[index]=fresh
+    }else records.push(fresh)
+    changed=true
+    health.activePlan={id:fresh.id,rule:fresh.policy,baseIssue:fresh.baseIssue,targetDate:target,createdAt:fresh.createdAt}
+    key.readiness=priorRecord?'开奖前已按 V18.69 重算，旧版另存':'已按 V18.69 生成本期方案'
+   }catch(e){
+    key.readiness='本期未能核对，保留历史，不回退旧规则。'+e.message
+    alerts.push(game+' '+key.readiness)
+   }
+   continue
+  }
+  // Replay the historical policy only at historical timestamps.
   if(priorRecord?.revisionKey&&priorRecord.joint?.stages&&priorRecord.stagesByMode){
    diagnostics[game].readiness='已有开奖前锁定，保留原版';continue;
   }
@@ -232,22 +278,6 @@ export function run(now=new Date(),root='.'){
    diagnostics[game].readiness='已采用当前策略和最新历史';continue;
   }
   if(rows.length<60){diagnostics[game].readiness='新建研究尚需60期连续历史';continue;}
-  // Never re-label an existing lock. Only a newly created, prior-only record
-  // goes through the replacement policy. No old-policy fallback on failure.
-  if(+now>=release69&&index<0){
-   try{
-    const rec=makeRecord69(game,rows,target,now,records)
-    if(!verify69(rec,rows,records))throw Error('未能复现轮换原档')
-    rec.shape62=lock62(rec,rows)
-    verify62(rec,rows)
-    records.push(rec);changed=true
-    diagnostics[game].readiness='已建立 V18.69 评分、缩水与轮换原档'
-   }catch(e){
-    diagnostics[game].readiness='V18.69 复核失败，本期不生成替代方案。'+e.message
-    alerts.push(game+' '+diagnostics[game].readiness)
-   }
-   continue
-  }
   const decision=modern?decide56(rows,game,{records}):decide54(rows,game,{records});
   if(!modern)check54(decision.joint,game);
   const plans=Object.fromEntries(modes.map(mode=>[mode,stagedResearch(rows,game,mode,decision)]));

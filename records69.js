@@ -1,11 +1,10 @@
-import {RULE69,build69} from './source69.js'
+import {RULE69,build69,release69} from './source69.js'
 import {GAMES,hash} from './core.js'
 import {scoreLabel,repeatAndAdjacent,historicPatterns,hit,compoundHit} from './engine.js'
 import {drawDeadline,nextRegularDate} from './issue-context.js'
 import {consecutive47,valid47} from './combo47.js'
 import {review68} from './guard68.js'
-export {RULE69}
-export const release69=Date.parse('2026-12-27T00:00:00+08:00')
+export {RULE69,release69}
 const modes=['analyst','veteran','trend']
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 const insist=(ok,err='原档与基期不一致')=>{if(!ok)throw Error(err)}
@@ -26,7 +25,7 @@ export function memory69(records,g,base,asOf){
  return list
 }
 // A deterministic control retained only to support the old four-column scorecard.
-function control(g,revisionKey,exclusions){
+function control(g,revisionKey,exclusions,compound=false){
  let state=parseInt(revisionKey,16)>>>0
  const result={}
  for(const s of ['main','extra']){
@@ -35,11 +34,11 @@ function control(g,revisionKey,exclusions){
    state=(Math.imul(state,1664525)+1013904223)>>>0
    const i=state%(j+1);[pool[i],pool[j]]=[pool[j],pool[i]]
   }
-  result[s]=pool.slice(0,GAMES[g][s+'Count']).sort((a,b)=>a-b)
+  result[s]=pool.slice(0,GAMES[g][s+'Count']+(compound?(s==='main'?2:1):0)).sort((a,b)=>a-b)
  }
  return result
 }
-function create(g,rows,targetDate,createdAt,memory){
+function create(g,rows,targetDate,createdAt,memory,format70=true){
  const time=Date.parse(createdAt),base=rows[0],baseIssue=base.issue
  insist(time>=release69&&time>=drawDeadline(g,base.date)&&time<drawDeadline(g,targetDate)&&targetDate===nextRegularDate(g,base.date),'原档生成时点无效')
  insist(rows.length>=60&&consecutive47(rows.slice(0,60).reverse(),g),'近 60 期不完整')
@@ -73,6 +72,16 @@ function create(g,rows,targetDate,createdAt,memory){
   compoundPicks:modes.map(m=>pick(comp,m,true)),
   featureSnapshot:{previousIssue:baseIssue,policy:RULE69,patternHistory:historicPatterns(rows,g,60),method:'V18.69 分段评分、分区缩水、跨期轮换和副区补位。'},
   origin:'GitHub Actions public automation; no private device records'}
+ // The legacy scheduled workflow appends a smaller, unseeded control unless
+ // mode=random exists. Freeze a reproducible equal-cost control in the same
+ // transaction. It never participates in the three displayed tickets.
+ if(format70){
+  const bets=g==='ssq'?56:63
+  rec.format70=1
+  rec.origin='Public pre-draw workbench record; no private device records'
+  rec.compoundPicks.push({mode:'random',...control(g,hash('control70|'+revisionKey),{main:[],extra:[]},true),
+   bets,cost:bets*2,policy:'seeded-compound-control-v1',createdAt})
+ }
  insist(!review68(rec,rows).hold,'发布检查未通过')
  return {rec,run}
 }
@@ -86,7 +95,8 @@ export function verify69(r,rows,records=null){
   const past=rows.slice(i,i+r.window)
   insist(past.length===r.window)
   if(records)insist(same(r.memory69,memory69(records,g,past[0],Date.parse(r.createdAt))))
-  const {rec,run}=create(g,past,r.targetDate,r.createdAt,r.memory69)
+  insist(r.format70===undefined||r.format70===1)
+  const {rec,run}=create(g,past,r.targetDate,r.createdAt,r.memory69,r.format70===1)
   for(const k of Object.keys(rec))if(k!=='status')insist(same(rec[k],r[k]))
   if(r.status==='settled'){
    const draw=r.actual

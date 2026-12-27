@@ -1,3 +1,4 @@
+import {release69} from './source69.js'
 import {current69,checked69,link69} from './view69.js'
 import {decide56,verify56,RULE56,reason56,text56} from './live56.js'
 import {RULE54,verify54,decide54,reason54,text54} from './live54.js'
@@ -6,7 +7,7 @@ import {compact52} from './gate52.js'
 import {RULE52,verify52,decide52} from './live52.js'
 import {real51,short51,shapes51} from './audit51.js'
 // Read-only presentation model. Compare the same input and the same prior public record.
-import {issueContext,drawDeadline} from './issue-context.js?v=18.68'
+import {issueContext,drawDeadline} from './issue-context.js?v=18.70'
 import {prior48,decide48,decide49,RULE48} from './five48.js'
 import {profile49,RULE49} from './spread49.js'
 import {valid47,key47,expand47,consecutive47} from './combo47.js?v=18.48'
@@ -45,6 +46,13 @@ export function board50(g,rows,log,health,now=new Date()){
  const base={g,latest:c.latest,id:issue50(g,c.targetIssue),date:c.targetDate,count:rows.length}
  const pause=msg=>({...base,pause:msg})
  if(!c.latest)return pause('正在读取开奖数据。若长时间没有显示，请点同步。')
+ if(c.update70)return pause(c.update70)
+ if(c.canRecommend&&+now>=release69){
+  if(!rec)return pause('等待后台发布本期方案。同步后将按最新规则核对。')
+  const active=h?.activePlan
+  if(active&&(active.id!==rec.id||active.rule!==rec.policy||active.baseIssue!==c.baseIssue||
+     active.targetDate!==rec.targetDate||active.createdAt!==rec.createdAt))return pause('后台与本机记录版本不一致，请点同步。')
+ }
  if(c.publication68?.hold&&c.stage!=='overdue'&&!(h?.latestIssue>c.baseIssue))return {...pause('本期暂停展示自动方案。'+c.publication68.reasons.join(' ')),publication68:c.publication68}
  if(!c.canRecommend||h?.latestIssue>c.baseIssue||!c.targetIssue||!Number.isFinite(drawDeadline(g,c.targetDate)))return pause('上一目标时间已过或数据落后。同步最新开奖后再显示下期号码。')
  if(!Array.isArray(log?.records))return pause('公开记录暂未读取，正在等待核对。可点同步重试。')
@@ -58,7 +66,11 @@ export function board50(g,rows,log,health,now=new Date()){
    require50(engine,'主复式、三张单式或历史依据无法复现')
    const lock=summarize(rec.joint,g,rec)
    require50(lock.tickets===lock.unique,'整注重复')
-   return {...base,ref:rec.id,lock,engine,current:true,j:rec.joint,b:lock}
+   const original=Array.isArray(log.superseded)&&rec.replaces&&log.superseded.find(r=>
+    r.id===rec.replaces.id&&r.game===g&&r.baseIssue===rec.baseIssue&&r.targetDate===rec.targetDate&&
+    r.policy===rec.replaces.policy&&r.createdAt===rec.replaces.createdAt&&r.status==='pending')
+   const former=original&&verify56(original,rows)?summarize(original.joint,g,original):null
+   return {...base,ref:rec.id,lock,engine,current:true,j:rec.joint,b:lock,former}
   }
   const prev=prior48(log.records,g,c.latest)
   if(rec){
