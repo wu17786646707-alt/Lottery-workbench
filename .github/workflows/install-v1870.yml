@@ -1,0 +1,449 @@
+name: Install V18.70 - refresh active plans and preserve originals
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/install-v1870*.yml']
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: lottery-data-and-research
+  cancel-in-progress: false
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.pages.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify V18.69 source and apply V18.70
+        run: |
+          set -euo pipefail
+          python - <<'PATCH'
+          import json,hashlib,base64,gzip
+          from pathlib import Path
+          def sha(b):return hashlib.sha256(b).hexdigest() if b is not None else 'missing'
+          def read(name):
+              p=Path(name)
+              if p.name!=name or p.is_symlink() or (p.exists() and not p.is_file()):raise SystemExit('Unsafe file path')
+              return p.read_bytes() if p.exists() else None
+          for wf in sorted(Path('.github/workflows').glob('install-v1870*.yml')):
+              if not wf.is_file() or wf.is_symlink():continue
+              try:
+                  encoded=''.join(line[6:] for line in wf.read_text().splitlines() if line.startswith('# V70 '))
+                  payload=gzip.decompress(base64.b64decode(encoded,validate=True))
+              except Exception:continue
+              if sha(payload)=='0f31011318575ae925bba8417e13cee4d0d006822213d51fc08684fd0bf33361':break
+          else:raise SystemExit('Incomplete installer. Nothing changed.')
+          guards,delta=json.loads(payload)
+          for n,h in guards.items():
+              if sha(read(n))!=h:raise SystemExit('Dependency changed: '+n)
+          for n in ['history.json','research.json','health.json','selection-data.json']:
+              if not isinstance(json.loads(read(n)),dict):raise SystemExit('Invalid data: '+n)
+          pending={}
+          for n,(previous,goal,ops) in delta.items():
+              raw=read(n)
+              if sha(raw)==goal:continue
+              if sha(raw)!=previous:raise SystemExit('Expected V18.69 or V18.70. File changed: '+n)
+              old=(raw or b'').decode()
+              new=''.join(old[x[0]:x[1]] if isinstance(x,list) else x for x in ops).encode()
+              if sha(new)!=goal:raise SystemExit('Patch verification failed: '+n)
+              pending[n]=new
+          for n,b in pending.items():Path(n).write_bytes(b)
+          assert all(sha(read(n))==q[1] for n,q in delta.items())
+          print('Verified V18.70. Files updated:',len(pending))
+          PATCH
+          for f in app.js atlas64.html atlas64.js audit-v183.html audit-v184.html audit57.html audit58.html automation_research.mjs blue-retention.html board56.js board66.html combo47-page.js combo47.html compare60.html compound-lab-v187.html cooling-trial.html decision-ui.js equal65.html equal65.js five-page.js five.html focus61.js global-shape-review.html index.html issue-context.js joint-validation.html joint-view.js kill-audit.html manifest.webmanifest match62.js method-column.html multiwindow-ui.js optimizer-v185.html pattern-study.html pattern-ui.js pool-lab-v186.html recent55.html records69.js retention.html review-ui.js review26148.html run63.html selection.html shape-ui.js signals-ui.js signals.html source69.html source69.js spaced-study.html ssq-shrink-study.html ssq139-review.html ssq148.html stage-report.html study53.html sw.js test_release64.mjs test_release69.mjs test_upgrade70.mjs trajectory.html view59.js; do case "$f" in *.js|*.mjs) node --check "$f";; esac; done
+          git diff --exit-code -- research.json history.json health.json selection-data.json seeds57.js seeds58.js
+      - name: Reconcile draw 26148 and refresh eligible records using the actual time
+        run: |
+          set -euo pipefail
+          python - <<'DRAW'
+          from pathlib import Path
+          from datetime import datetime,timezone
+          import json
+          p=Path('history.json')
+          h=json.loads(p.read_text())
+          rows=h['dlt']
+          verified={'issue':'2026148','date':'2026-12-26','main':[4,10,23,28,33],'extra':[4,9],
+           'verification':'cross-checked','sources':['江苏体彩网第26148期开奖公告 https://api.js-lottery.com/cms/post-148472.html','新浪体育第26148期 https://sports.sina.com.cn/l/2026-12-26/doc-inkfnrfk0221559.shtml']}
+          matches=[x for x in rows if x['issue']==verified['issue']]
+          if matches:
+              if len(matches)!=1 or any(matches[0][key]!=verified[key] for key in ('date','main','extra')):
+                  raise SystemExit('Conflicting draw 26148. No publish.')
+          else:
+              if rows[0]['issue']!='2026147' or rows[0]['date']!='2026-12-23':raise SystemExit('Missing current draw or inconsistent history. No publish.')
+              rows.insert(0,verified)
+              h['generatedAt']=datetime.now(timezone.utc).isoformat()
+              h['provenance']['dlt'].update(rows=len(rows),latestIssue=verified['issue'],status='第26148期已对照江苏体彩公告与新浪开奖报道。原接口状态见独立核验。',verifiedSupplement=verified['issue'])
+              p.write_text(json.dumps(h,ensure_ascii=False,indent=2)+'\n')
+          DRAW
+          node automation_research.mjs
+          node selection-archive.mjs
+          node --input-type=module <<'AUDIT'
+          import fs from 'node:fs'
+          import assert from 'node:assert/strict'
+          import {execFileSync} from 'node:child_process'
+          import {RULE69,verify69} from './records69.js'
+          import {issueContext,drawDeadline} from './issue-context.js'
+          import {board50} from './board56.js'
+          import {match62} from './match62.js'
+          import {render61} from './focus61.js'
+          const read=f=>JSON.parse(fs.readFileSync(f+'.json','utf8'))
+          const now=new Date(),history=read('history'),log=read('research'),health=read('health'),archive=read('selection-data')
+          const old=JSON.parse(execFileSync('git',['show','HEAD:research.json'],{maxBuffer:100000000}))
+          for(const r of old.records){
+           const t=log.records.find(x=>x.id===r.id)
+           if(!t){
+            const replaced=log.records.find(x=>x.replaces?.id===r.id)
+            assert.ok(replaced&&r.status==='pending'&&r.game===replaced.game&&r.targetDate===replaced.targetDate&&r.baseIssue===replaced.baseIssue)
+            assert.deepEqual(log.superseded.find(x=>x.id===r.id),r)
+            assert.ok(Date.parse(replaced.createdAt)<drawDeadline(r.game,r.targetDate))
+           }else if(r.status==='settled'||t.status==='pending')assert.deepEqual(t,r)
+           else for(const k of ['joint','picks','compoundPicks','policy','createdAt','baseIssue','targetDate'])assert.deepEqual(t[k],r[k])
+          }
+          for(const r of old.superseded||[])assert.deepEqual(log.superseded.find(x=>x.id===r.id),r)
+          for(const game of ['ssq','dlt']){
+           const rows=history[game],c=issueContext(game,rows,log,now)
+           if(c.stage==='overdue'){console.log(game,'draw due, no replacements');continue}
+           const r=c.record
+           assert.ok(r&&r.policy===RULE69&&verify69(r,rows,log.records),game+' latest policy missing')
+           assert.equal(health.games[game].activePlan.id,r.id)
+           assert.equal(log.records.filter(x=>x.game===game&&x.status==='pending').length,1)
+           const view=board50(game,rows,log,health,now)
+           assert.equal(view.ref,r.id)
+           const html=render61(view,rows,r)
+           assert.ok(html.includes('data-ref61="'+r.id+'"'))
+           assert.equal((html.match(/data-copy50/g)||[]).length,1)
+           assert.equal(match62(game,rows,log,health,0,now)?.id,r.id)
+           const entry=archive.locks.find(x=>x.game===game&&x.targetDate===r.targetDate)
+           assert.equal(entry.revisionKey,r.revisionKey)
+           for(const m of ['analyst','veteran','trend'])assert.deepEqual(entry.byMode[m].stages,r.stagesByMode[m])
+           console.log(game,r.targetDate,r.id,r.policy,'verified')
+          }
+          AUDIT
+      - name: Test updates, histories and both game rollovers
+        run: |
+          set -euo pipefail
+          python -B -m unittest -q test_reconcile_official_v183 test_v183_integration
+          node --test test_*.mjs
+      - name: Check local mobile rendering on the runner
+        run: |
+          set -euo pipefail
+          if command -v google-chrome >/dev/null 2>&1; then
+            python -m http.server 8960 --bind 127.0.0.1 >"$RUNNER_TEMP/serve62.log" 2>&1 &
+            pid=$!
+            trap 'kill "$pid" || true' EXIT
+            sleep 1
+            render_mobile(){
+              timeout 80s google-chrome --headless --disable-gpu --disable-dev-shm-usage --window-size=390,844 --user-data-dir="$RUNNER_TEMP/profile62-$1" --virtual-time-budget=10000 --dump-dom "http://127.0.0.1:8960/$2" >"$RUNNER_TEMP/m62-$1.html"
+            }
+            for game in ssq dlt; do
+              render_mobile "index-$game" "index.html?game=$game"
+            done
+            render_mobile five-ssq 'five.html?game=ssq&base=2026144'
+            render_mobile five-dlt 'five.html?game=dlt&base=2026146'
+            render_mobile trend 'index.html?game=ssq&page=trend'
+            render_mobile report ssq148.html
+            grep -q '2026148' "$RUNNER_TEMP/m62-report.html"
+            python - <<'PYTHON'
+          from html.parser import HTMLParser
+          import os,pathlib
+          class Page(HTMLParser):
+              def __init__(self,name):
+                  super().__init__()
+                  self.ids={}
+                  self.focus=[]
+                  self.shape=[]
+                  self.feed((pathlib.Path(os.environ['RUNNER_TEMP'])/('m62-'+name+'.html')).read_text())
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if 'id' in a:self.ids[a['id']]=a
+                  if tag=='section' and 'data-shape62' in a:self.shape.append((a['data-shape62'],a.get('data-base62'),a.get('data-target62')))
+                  if 'focus61' in a.get('class','').split() and 'data-ready50' in a:self.focus.append(a)
+          for game in ('ssq','dlt'):
+              screen=Page('index-'+game)
+              five=Page('five-'+game)
+              assert all(k in five.ids for k in ('period48','status48','result48')),game
+              prior,target=('2026144','2026145') if game=='ssq' else ('2026146','2026147')
+              assert (game,prior,target) in five.shape,game + ' shape review did not render for '+target
+              home=screen.ids
+              assert all(s in home for s in ('homeStatus60','trendCanvas','kill','history','focus61')), game
+              assert len(screen.focus)==1, game
+              mode=screen.focus[0]['data-ready50']
+              assert mode in ('locked','paused'), game
+              import json
+              expected=json.loads(pathlib.Path('health.json').read_text())['games'][game].get('activePlan')
+              if expected:
+                  assert mode=='locked' and screen.focus[0].get('data-ref61')==expected['id'], game + ' mismatch with current lock'
+              reasons={key for key in home if key.startswith('why61-')}
+              if mode=='locked':
+                  assert screen.focus[0].get('data-game50')==game,game
+                  counts=(33,16) if game=='ssq' else (35,12)
+                  assert reasons=={'why61-'+game+'-'+k+'-'+str(i) for k,n in zip(('main','extra'),counts) for i in range(1,n+1)}, game
+              else:
+                  assert not reasons,game
+          assert 'active' in Page('trend').ids['trend']['class'].split()
+          PYTHON
+          else
+            echo '::warning::Chrome unavailable; only automated module checks ran.'
+          fi
+      - name: Publish the verified release and matching data together
+        run: |
+          set -euo pipefail
+          git diff --exit-code -- seeds57.js seeds58.js
+          git add -- app.js atlas64.html atlas64.js audit-v183.html audit-v184.html audit57.html audit58.html automation_research.mjs blue-retention.html board56.js board66.html combo47-page.js combo47.html compare60.html compound-lab-v187.html cooling-trial.html decision-ui.js equal65.html equal65.js five-page.js five.html focus61.js global-shape-review.html index.html issue-context.js joint-validation.html joint-view.js kill-audit.html manifest.webmanifest match62.js method-column.html multiwindow-ui.js optimizer-v185.html pattern-study.html pattern-ui.js pool-lab-v186.html recent55.html records69.js retention.html review-ui.js review26148.html run63.html selection.html shape-ui.js signals-ui.js signals.html source69.html source69.js spaced-study.html ssq-shrink-study.html ssq139-review.html ssq148.html stage-report.html study53.html sw.js test_release64.mjs test_release69.mjs test_upgrade70.mjs trajectory.html view59.js history.json research.json health.json selection-data.json
+          git diff --cached --name-only | while IFS= read -r n; do case " app.js atlas64.html atlas64.js audit-v183.html audit-v184.html audit57.html audit58.html automation_research.mjs blue-retention.html board56.js board66.html combo47-page.js combo47.html compare60.html compound-lab-v187.html cooling-trial.html decision-ui.js equal65.html equal65.js five-page.js five.html focus61.js global-shape-review.html index.html issue-context.js joint-validation.html joint-view.js kill-audit.html manifest.webmanifest match62.js method-column.html multiwindow-ui.js optimizer-v185.html pattern-study.html pattern-ui.js pool-lab-v186.html recent55.html records69.js retention.html review-ui.js review26148.html run63.html selection.html shape-ui.js signals-ui.js signals.html source69.html source69.js spaced-study.html ssq-shrink-study.html ssq139-review.html ssq148.html stage-report.html study53.html sw.js test_release64.mjs test_release69.mjs test_upgrade70.mjs trajectory.html view59.js history.json research.json health.json selection-data.json " in *" $n "*) ;; *) exit 1;; esac; done
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Release V18.70 and synchronize verified pre-draw plans'
+            git push origin HEAD:main
+          fi
+      - name: Use existing Pages publishing mode
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mode=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.build_type')
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          if [ "$mode" = legacy ]; then gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"; elif [ "$mode" != workflow ]; then echo 'Unknown Pages mode'; exit 1; fi
+      - name: Assemble Pages files
+        if: steps.pages.outputs.mode == 'workflow'
+        run: |
+          mkdir -p "$RUNNER_TEMP/lottery-site"
+          for path in *.html *.css *.js *.json *.webmanifest *.svg; do
+            if [ -f "$path" ] && [ "$path" != package.json ]; then cp "$path" "$RUNNER_TEMP/lottery-site/"; fi
+          done
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.pages.outputs.mode == 'workflow'
+        with:
+          path: ${{ runner.temp }}/lottery-site
+  deploy:
+    needs: install
+    if: needs.install.outputs.mode == 'workflow'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Publish Pages
+        id: pages
+        uses: actions/deploy-pages@v4
+
+# V18.70 source changes. Preserve all lines.
+# V70 H4sIAAAAAAACA9W9e5ccx3En+lVavHvQM0ZhkO+qHHGAI8vytXdtydfU9f0DxPVmVWYNWpyZHnf3kIRJnANKokhKAElJfEgiKT4sihQlPizTJPgSz9mP
+# V70 skbPAH/5K+wvMqu6q2ca4FBrn4PVscGeqsyszIzIiF9ERkaee+iuarhdDlW+9p3xXet3We5yVjnJpal1bUNeelnYoqh1HhQvlGNaWlf4XDvNDa9K6ypf
+# V70 aeNNYNJZd1eG9kYhNaZtocpKeVGWubC6LFgohZUhKFUZbkXthZGMlUoZJ8sSzZRCqIoXVSlynws0FnY2BztNc9aVztTcmUrVrLDCcc1tWRmWm4IxVwjl
+# V70 mfVK8Sovq0p4J20pbe5KxRXjKqC5zT038qZI7eW5xv9qL11R1b4sWVEbYZWrcpUX+EhRmLKqizowtG4LwfAxzXzhqrLORS7R3tbg/qBN0z2WB2nQQxa/
+# V70 Vldc6qK2tSmMx5BFUeR1aQNmwZS2LoKSygWjeM4cahQczW0PfdgyIrWnfBlEpVQuRImRscAD06xwSgeT577IywLNyJC7Wjhr0CcXgi8rn/PamjjccdgK
+# V70 1WQw3DnlRtUF9HVtOzYtdK1Ents6mMqbvKqYcqVQxtd5qQuBf3hpOD4cciW5CUG6XILITpq8tJVZaLpLIk3sQp3VuWBotXC5YyB+XdXM+6rEC824MUF6
+# V70 G4zVuhJS1CGvFEOvhULD9/MiP7W7V24NqlNbw+q+pst5CVoXOat1yXkojRRMm1qg78aWwfNcGlFKFAKbBQyCGSWcYlVZ2TpneXnXpeyhu9zubuznubus
+# V70 zPMglFIaE1jI2linHGbCu+CqAuOsLfcStBXgNyGYyTWrLNdeSQl2Ij4PsuIMDKMlV2DyXMsyD7UOskRlNFEoU2D+VG0rZ0IumQYvYgXZShlWejRx7hzL
+# V70 uDDns7sG27vD0aT30Cjs+DAyPHtgMAqGX+rVo+F2r792uh5We2PD0fuz92/wYi1n/a/eu9NWK4dga82yarh7UbN5rfTc3KLW9nBvZ/I3bjIJo53xvNJu
+# V70 enJqb3CoHjoMJs6k5J0ejyduM/z51vCBeQPx0akaz27x4e8MBzuTr6Nr8zrx0an7B+FWdUZhHIiJw+hvttxO52NH+fBQn5XVGQd7dTo9GI/3wteHO5Pw
+# V70 4CSrtyffdqPNEH/9qRuHDAOY7I2/TS8nYQd/YOX8JVXJRgHSzd9DA5x3IbZ2qkrNHf0+h9jMhM0lOtBDqfGktx3GYzRhio1qbW/Xu0nI2dn5z/WvVG7n
+# V70 r93Ontsyxdn+/ou/23/x4+mnl6evP3fjnfemnz174+nPpk8/+e+fXrnx7ofTp6/sv/36v13+bn+9WkvrxtF8oObaheGWPxs7IZkS4DUep6HXdGMX3DbY
+# V70 2fxv4eLG1nBz4wz+ObuWhjg+u1YPtsAHK6ONM6O1TbcdNjY2wBL068SJ0VqaIzzrN630V+/d6fV6a9tul+qcG60NfDZa2x2iQxfxYxTuH4zRL3wNf1Wj
+# V70 gKH6r03OrxHpV/qn+6urzc+HU1NNH6neEF+ad3YF3UgD/avh5mqaYxoZxiekjeMb1Cttxa9s3LLq6kOxy6dP9/5y5363NaDZ7w13ti72JiO3Mx6A9r3h
+# V70 3mR3b7LW+2a4P4x6k+FedaHnenvjMOqPe2N3f/C93UF137g3HPX8yNWT8VpslKYq7IQRjXLj3Pmv4m8o2l0sOb+xs7e1RQ/c3mT4N9TN8MDGZLQX6FnL
+# V70 5/cMNncww6Ow0e93n3/dYSzU0TFapS9daiYAQ8+EsSyyWZIjf9OOdGX1q2FrpT++uFPds7e97UYX+6trxK1xDexMiLBEUOiHMHENbR9+uD997xf7L76V
+# V70 OKwfm8AkEBH/cqceHmriv08/fP36Zy9On3qv93eR/XunezcvPzF96sMbb3x/+vjP41NjwbSJk6dPXN2/8sT0s5/iRypx8MzL+48/TQU+/H2X269//tL+
+# V70 lUemT768/8qHaPTGv743/eHnNz7/5cHHn1+/9uT+s+/v/8ub+69cu/nWFbz9L5BIwxEW1zfBqCurl/790xfwgYPfvptGcf3ax/tP/BStH3z245uv/itW
+# V70 0fS9l268+yzWz3//ajNrqIwJS/Mqcsj4zGhtNOb1IfeAG0x6W0Pnu3MLbmsncLUR4X/bkAtvd4aTQX1xpdob4dUkypGV1bWZCHj44cOv0go828c0YFjT
+# V70 dz+KAuDl7mROf3Ilzc3Bp8/hYX89CYmXD95+YvqHR28+88j0nV/sP/5cQ7nV1UuXVpMwMhrKMMuxXArikwcGOx5i2nn/jfvRg78ajCfEtCv9XfRtfGH4
+# V70 QD8LG2fiMsEgw9oukR9l/IkT8xFDKFf33YN//d5WMAxDPjxB9PdfBLc1wXxgXnuX0qqN3chyKBRFncEX+lhX9w+q8P8NR/dhhQ12ejvu/sGmA0lPnAAa
+# V70 iJJtbXc0nAyr4RZJnwuTye54vb86K7e20AQmc5M6jCFBVywol9U1NAcKraxunKHOSCWpM0AE58+jO26y5cZGrV2YbG8RYigBTpkHuKxMLXUO+FJ4DQSq
+# V70 pa/wF8vzXMhC5iLUwB2syFVgti5VBc1fcEuYyfqaF87Xkgkpy1AxIGBVlrUQXAB5OOklkK+QjLADoUKXAyQL44qa5/hIQgyCMXRv+uib089e27/8CJYA
+# V70 OODglUdufPju9A/f7/2PD3vTp65MP/vNwSvPHPzmg+k7v2rW492nJ4PJVqCxCskz4D80czcteEwyxPu9dz2AKSvDTnXh1AhaFZrw3qiw4vK+967YyL13
+# V70 nbl7a7BzHyTMFp6NJxe3wCchTFD0wijUeLZ2uqlt5Fo1ns031RxXo8HupOdDDVk6HlWHSn+nW5g0t+CZFiTQ2hGMd90OvdHSZFbQAA6N9d8uX/73T5/C
+# V70 v7Ma225ri6pYZTOuBemHth9tD1pSH/4+10ahTlEsMEQCkM4wkAmoOfCa5aqGuVIA/foShFNGqNJ4ID9XALPmgL5OBq9A9RBgN3HgRLCDyrWXwrnKaclg
+# V70 ZBjumGG1kUYxhZKWeQceUaUuS1drnRfC56XJJa8YA15N7JBjYM3q+coEmihMTpwoMZ9rEZZgifjy3Ob5NTdZOcVX08PVUYBm2eldAOZaIckBSXj9k0eT
+# V70 sJkJX4iT/d+9evCL70PyTn91dUrT+t2bj169+RoJzIN3nocQmj75g+lTv5++8Mv9Z/5w/ZOr06fevf7Z5wfPvElwJK3xgimeWamiuCFV++0Lg3EvzmVv
+# V70 213sQVrv9iAqtwakXi+4HfwTemRXQcxurvX+cjLu1YMdt9WjQfUAjEgYoR23BQjhL/YuQAdDI+OPLfwz3tuCsv6zgBW/DTTYI527FUhqJLhGjbtqAmRF
+# V70 2vqBtUaytXgGYAEiaIJl4vsPP/yV0Voq+/DD7a81Ur0oNVqbRMz4Z/jz4Yejxu/1vrIyKxbnGcCJOh3l+iqaW6HSa7tuNA4rHQi0evfC83nDJ/vf7p9c
+# V70 maGv/nj8D/2zfcHXuYbEx3+F7q+e7K8zdpIV+BeCfpXW62BnL8TJt4qLTMDuMImD9/wAIJsXci7VCiUETH2Y0R5WqM7ByrqCBcwM5BOsNpj1SsBus2UZ
+# V70 HAziAvKNudpoX9aORXs/FyaoQpawbgVzAisDqwAGHXMlh1VW68IHGIVFVYiCcafqPMDkZyhuZF2JVqoJWs3v/PLghZ/dePeR/avvgOfw+9jyTKHrd7xA
+# V70 s7zINBN8mUjDRGcy10It0mqugaypYVLLmhW6yAOEQB3dKF5yZitSPq50XARbO1GagtXQGrXkQuGDDlKsAq2guoLJvYW2KWSB6a8LES3vOofuEhUEizIV
+# V70 Kx3UmDMYFgwny2HjOgkhZewCrSJ9IgJ7D+S68e4P9597+5jkEkQu/X8AuSyRSywnl86g56GEZuTS+Xxd+VJbiWVQV1iDglWVL7RmpeRlKYqAatATpdaV
+# V70 r7EysD6AFLzKrdYF99LkoBV+lV4Fm4NeoHFVanQbC5QpwIk86CIAT0hUVo6HvMaC8sJJkRNRdV7WiVZgDnTv4NPf7L/3PoAwAd53Pzp49I1jEUrCplCK
+# V70 3+l00oXOTJEvoVLOWMYtlx0aFfP1BN0E9AX+Zho/fO60wQQaXeaV51JXxinvBVZIbfICQpFXUvPcGaC82uWE6Bj3QdZO5kXIbWEh2SwjL4+UxjA8NYp7
+# V70 Tf9f5pCndW1KzslU47bkZahlQyNLNOoaMlhVN16FOXX1WGRSggEnsTudTAZoKjdLyVSQUJGtlpoMtyPQ//vW6E0+wHN3MY/ZzauqtKXTlisbygpzLKwv
+# V70 sERCresAxOQwxbnNORaMhooygOgopq0hh7KHRVcCfwuhgtdA8ayCcISWAqlzXWF91ZW0JcsrUMhURjjrFeqqss6B2xptpXI2czSQj2VtDPNn2xF82BqS
+# V70 ++xi68JshwBRTojia6ORuwh0EP9LVVt/y+oMRcSn4z0ytYIPHm3uwaIEBiKra0kD86JQ/5MLo+EDvW+MRkNYPIll9l/9p/1XH99/5VMguOmn351euwYT
+# V70 e/9HPzn45KUbv/7BwQvPJXdLeBB20mBncwNtNo6z3NrM5NHypY5hrCvobePSASD52//3r75hLMARHkYH3tm1EUzA2ZvVEyeaMWFU6Nf4HP2zBpszPPit
+# V70 eoUA2OpJfv5sQkuEqtDQDDFhtu4PI5jOxtJns1h3jE+HlWXNrGbtTEa/DvFboXnGuRK6xZ7fDA/03I7vbQ82o2Om11Tpbe+NJ72Juy9gGoDgyAMEoDjG
+# V70 OurtusmFtd63yCs0CrtbrgotAO3F7g2Cz3qYszDKWodaD8WAN4ej2Epj3ZMn6xT1tTW6e/8thF0q0bQ3HA02E9C9OAmnUPsU/eitACj/13u+9c3VngNC
+# V70 nCQYiz4SQqaxNHC1HUqLaE/uDB84s9EuRtu4upJP7b5wccMP3ObOEBSvxucIX0ZfUm8yupgKLnoIN9rGl/gEv8ghGH1x6cnaVtjZnFwAoVd2R4Ph6G+T
+# V70 o4OvM3B/U+YcO08eu/nr2bro9Y7Rizl4xsP0x2rz2TN8tW1pYZVMn47i9Y2r+y8+Mf3B7w/eemT/8eduXv4D7J/pHxqjCFZQ8rd0BhWZMDV9t2EPP5xm
+# V70 nCj8ZzBMIFXDCvUqa3qBZRIZeLgdVvzGGR8tiTNtHxcX7v7zr5P19fhzyb5KAOv6tasHv/t1d1bnk9SQtyXbqDuBzZto5cwWF+Z4i5yIk7T25gYO/Rru
+# V70 TWA3xYf1YDSe3JNY7GuT29kwGzT+1Q61el8hF3CUDl2qTTbO4KN+g2yogV+d8wRfnANYnWnK95//4Obz7//b5UemL3+cZiU5vZIsa+cjje+oaFoumNrp
+# V70 ilbzXMpEGTOXI4v9iZ7Kgyceh71MnrkXn2i69+JbNy//4sbnjyXNPetPr2lWNM3OnmP1rZHpCgYZjzfmXr6uK5ScoE9fwWhB9JuPXSWoHZ2j/baRC9Gb
+# V70 tpbkAO2IbDw08OvJ546Rrs8c7zOKr3eon82XyXr6mc0oud6h6qX2c3OrMv556eicfyXNrTYzsa1NO/KHH15ptUtHWz388Lnzq2k9HOKJ2VT1Dq2KV/b/
+# V70 5dmDV9+58c6v9p9/A6Qgn/Cr/4TJuv75SwfP/ny2XFsiXOrKshqq+MLGNoR8WhcgeFyfkebNLICFZ+SfrbM5g8QmFplkzt9xJFEmxZHEsnE0i4N47r2W
+# V70 reNofvS7g9/+iOj7zvMzzk4UbweRGhpfcLvBiA3aEgVPzXvSlJpx25E3t5AUqdlGpY0j+3SKESMlwi48bZhqzizdl0fY5qvLyH727AbRfXdvfGGhX02d
+# V70 ZjbPRe1+Ps1iQ8ywNQ4zHRDrx7dNzeqC29kMPm6kpCfL10hLl7RO0l9H1kp6fLz1ksoeHvziKu+qu/5s/4OW/pUnmo2RHqgOJiBslnj7qV9P3/5Zf72/
+# V70 WCrJgeTt33/uIyC7JBMuJWd2aOl7SMo0FV5868b3PktrZL5qoo6hP69dnb7wy5uXL6MDSQyRG+9kaPcqUsNuK4wmzfzT+jnZ7/VPLnwtEeRSCzhmguNS
+# V70 A3T+lnguIawLA9qtGVRAPYkGafvNTbpvJgN0YOK2dwncxA1VVdi42afO085XoQpYD4bpaD6UW3sBqJusHNoraI09LnQtVC6Up8gGQy5b4W0pnWZBlAxo
+# V70 Pw+cG1mqIFVty7JyjBWelc55zpPzJJdeqZIX0kvyyOvg0QcvnStsEYrccOUcrxjsvaAl9wULNQzJEJTVTmvdbPhL2vBPk3792k9vvhZdXDd++tLB099L
+# V70 ZvrNy0/Tds9bV268+8ix7D+eq0zLO95MN7nO8twstf9ATyVUwRIJZ2ELRLlcFkz4vKhhg+XCcZBFKuGcMDDIKmBbAXud4nSUKSopJew3JQtT5rV2ubIU
+# V70 V5PD9CyV9q4oIUNr0Fs6KYVj3pXgizygCofhL3npisBLqT2vuGS1U4UQmjztnRCNBlJ3YhCGeyPqCDrcjxwKA7EQt4o36CLEYwQRxAa1jhs2snH0z0MF
+# V70 Wlf+rtsDIOs8x1qLBSu3Q3Jnexvw+sSJpVYBqTiI1cWm+mkrkfxFT703ferH02vf6wodSIa0uRh3UH8AAbX/4mXSbVFuJAnTbAK0+jfJ4Y0LZzsSufl8
+# V70 enDiRPMD0rkxBgk/Ns9IXDdPk6iYvemC2gX7sVEpTbG5DG+a6XrwmzIzKd4UmePbQ7OT5oWcnzE4o9mMjeAQYvT6tcs3Hns/xWccfPejeYgGTUe7sZzL
+# V70 TBZSJuM6TVFrAm4sWvm0EdKx8mHnoGut5qZ90e5r4OwdTzgkjb5BI90aeEKmUms50e/ZpG0cMsKP2FSLE9ca+B3kvfCl9JQamc3k4SKzF7czIhsENxxt
+# V70 h9FGO0snTsyAZvso4Z6z4xjkMPjHMHuRzIBsM2sfrK5TFEZsvKHsQ2trcdyAdvV6Yr6M0FaWAouyxo5fJ4CRfWd95vTIyvVYLPUuUVdaVmScdvrmAs2Y
+# V70 mTKS3psyVCIwSJfC+zy6CiHRCm3LutbaGmZJdYhc12VhufGFzUVRa1nXzBUQaY5T9KSGdsm1FUFUpnCM59ZKco0VvvSFqISrhFBOyRqi1Rrhnais8DWr
+# V70 8taTT/x34zGYME+kuIrpC384/hayJCH3xQqkHf4h9XFnbz0XUKlLHf9KZymY6/AbWxhMiVKdHebJxV0a3faQQiPQz/bD7Ywc/qyQVmZC8bTj3ETmnqJg
+# V70 jEYZBlOBpLUKZelsGWxp6pJTBKvAyDyDEgULsdrLPC9UpbQCdmG0KYeXrnLks5YUjlsbUWlV6IpJikotbKgJAckCLQsDvtUSetDIovKCgSWFsaqoK2OK
+# V70 Zg9I645+2ybsacRcmzUPjugxTv54dUvVuBhtd1zlKLgkVFUsTFonbsNZX6foZeC/osCclbzSuRIUiQzcaL2qOZZcyKHueWWDtbzQJlgeUA8zVmofrDM8
+# V70 FF6UBedMmRoIwtuaO0wPL7WopXEylJU0qKOFtqpyZYknoiqLbtzGwSffnz79OPn3o+/1S2zGCIk2Cn7nB23oTCu2bOVo8LbO2Reuj0N8f2iJGCEyYZRp
+# V70 qb3rRsGwOdDnkv5X21oJa4vK6qKkvWkO6oC8IYeUFcqKvPZWMo8/BS+LUjD8KIywcVdHxZBkMEpuCy5dKEzgTgN1+to7TrutgeeeGVtTMHpurAsMHKaE
+# V70 YM409JYRAkL333zsxzdfe4mCJP71R8fbz+EAkPqOD88xjGc5U8vwPM8BV7mekYjCHk9tuZI2tOdLs4CGDEoYF3LIFYgYKCtWyVyBTl5hdZVByqqWPHcB
+# V70 UsuGMpc1CAUahiJoIlU8p2CqIlQ1/Wu0g36UyjKrc8B9xj3Wtcotbb5VkI0CFoMMooCdJmjXfCGkKga55CfVaX0yJ0KliLv9ly5T3N0jz0x/+ObxFqri
+# V70 tJFf3On0A0gRtIW9jIIKWCKDWZY3JASO29k8NRkNAKVm+6dCy1IHVZTcMR2MktpBPupSl96p3AfDTZ5bilky2he195V0EIcgKwBPJF8diCjAObKEGLYU
+# V70 POVt7rnyaMUJWM4shJrTNqr0pnJgEIsGbKkczDOhWpM6X2JST3/1xvWPnr55+amDl98me/rnV/ev/SbZ1l9iLVKEItmld/paFCrL40bXkbUogUSt5nmy
+# V70 rX2oYhh2Cu+PAtMpAEPHyoLOwFQhmNJKXVugUKUhASsBhFFJYaR3FTCAkrK0HCtKOubqytOmai1LzisXnNaeCUfUNhX32jGhSwctC+MeC7mCPQ5YarzA
+# V70 Wgbz1IAbHBRtItkWT0L8sfH+HANGx28T7h+D/Odh//Nw/2PH9GuKpudapeUR/oEi9fUccthaCg2FYb1UngNnaJbXrJSFYVVdMQB2SUF9wCM2t8KVUEbQ
+# V70 Vo4zXjtn6RRMUAY6SOfClrmQlaw94ZYACYkFBOztfQErHx8pfOUKAmewIrBqqgpozlbNjHJbNCrotZduvnVlevXZ4wkwqHCR3/E8D32bab7Mn6SFzaDc
+# V70 l4aHnu4Eh/rB/RG4a5IhMYDki4B7S+ojoaJKGiBbwxYYonFgVRq6K3BjobVspU2dS6BxEyQEH/Co5DVAOghqpedAqyJXTEqjSwZMG6K1xyEGlQSuVzUE
+# V70 rVZQcgF0xuKCmPRFDtI76yBpIUddXVuYeRarmKtaWLBcG2MnzR8D2gE6MTQKUqGx1YDnCxYJuo4R1HnFAXaB/oCclZLAXQSXuePB1RqgurIQIAVnonRe
+# V70 Cw5ADQEO4U/iAy0U0pU1Ux4oXDgVnIDlATuFAqxLAcDGZRUccTa3EE0F1pPhqvLGwkpedM/Rf43IysGO/3/2wuhid4gPDDxW/JIxapsJqzqz0xypuu1Z
+# V70 qmTqU4wUu5VJc1wbRukiy7kx0Rv0X1b6F4bbUKz91bW4aqg67YdECXM2Om76JzdP9k8stJELTmyv9IxOM4nEAheW/AI12MIWLhjhtQclXOEVKyikCQJJ
+# V70 wYyUlaiBsKwGMwLdusoyFY86Apl5DappA9nuSumhnSHAnDOWu0rkhpPQt97UvDIaZhWHkldVoZx0ANimRVo0ydc/fmb6z99N8Iri179MpKfKoEvu+Ig0
+# V70 U2SmWKaOjaXNClF8oazprrNDFhDLAa+hLBKdZycDIybLPR2DhZDB+zKHTc9hqtZVXhakQwxY2gQsx9Ix/OBag35FXepcArMJQ2HpTpLtD+sIuh2WDXCB
+# V70 xvoO4B9firo0WOJYjkJq2HMBGCAIX9LaZFLkhdeN9WO0JirVeztRW/eag0M5W/G0dxo9z8mrV5H3bGMnPNAjj+JCfMGCB/Zk8SfSMPrf6tpk+Jf3fOse
+# V70 wNGdzZXVJihIZ9ystn7Flf63+1m/F92H84NkG34teenQhd0FN+SsWHNQ1uPt7okTVOls/24PVhtsjdFVNx4TbYZb3nCQyruJa8/W5gxskk5XnZlefezg
+# V70 4zcoXqANHCHu7p+8EI+lrTWTsXqyT4+vf/Lo9T+8kHzmYJSmibtJOfVPkoeyf/fuGdoUjJvDsRV0jraWUZ/C9T/7SbMLfu3q9AdXb7zz6vTR16ef/ZTO
+# V70 A33yMv4kZ/2Hv7/++UvTt39GQSUf/v7G+29f/+g9iu2PR0fIZf3pL/af+Wj61M9Q+O7Tu82Xz62trcUeg3vD1jl2vplrWLerWftuDCpgLZ2PR/9WJtlg
+# V70 deMMdfnuEq2c68fjA29MP34WBMHvg9//AQs//U4WV/P76rP43fvawl9/uvDX1/vnzw3On+zffbo8Ay0ep3PLDXZWJqur9BS9bs8Q9uMDmkL8m6h3pr/e
+# V70 p73Sxt3bv3ucgOSMqpPBFkyWOae29E1O7JyhSJr7dgcC3yDZcCE4H0b4rzyzcOCNCvu1eIZ5TvC7T6PY3VEaUGx/2D3bb5jl6SdBmLQJPNv1PXo8Lg0s
+# V70 1kdT6cszLpkzKJAxMeiZ6csfX//4ydSVwZj2XdGlzWzBx0+T1wOzRAF85fnrH/8uhdzEWnF1UoH0eSqzwIdV4sM5y6QxLevLwZPvTV98c/rPzx786mOw
+# V70 3v7P3t1/7r2DJx4/+OSn+798EXwHHidKX6WoiLQ3nQ4DglsPXn/z+iev49+bL712/drH08d+0PLpOtG6XbVxbhJZz4DWl5ozbxrGURHdMYkmtEeGToOH
+# V70 /seHkZFWRkNyPO5s0qm7xWOMRIvIgQ09oSpWZ8xFWpeCxHOYSrH1TkNpuyyF91Bg0HoTj5mCVhIdyy4R53UPC8uTjVBoIiHBVDF2K6uy3bV05meMX3s7
+# V70 g38ANdfbwsVKAkPobnMUB1ClUIU83FNaho9/sBBTsN48PNzlf//08bRopz+BuHli+ukraW3++6dPYDR7k8kwarkCBk9mrRRRRW1uDUu3dSqGsJxK513n
+# V70 7rogMYPkmzXeckIf0DuirqqKAxnLigEO5pxbZ/PK1ZLLYJyHyZRr44Iv83isDsLYG10xUnOlNL40xjE6iidZLqUTSnpYtwWwNrRh7WHAFtqTWZVrz/Pb
+# V70 7cvTMbt/vjx94Q/Tz16j3b63/wmDTas8eYiiO+H4+IUXIiuKOx6/AKYXMHDjabnDCIYiajOeM12kkypzZEr0rJ12HEBAslBKrTD7unIAH5yyYlRl6Spv
+# V70 RaGqADPYMAXyB6YcTIMqmKrmBEBAHHLKAlM42ARVJVVeMSZd7YBdawXAYRTzsC6wcLxVks4sOfwLfjPKcNOGaJOrvFmEjZZbPCx8HHppJjMgKX6sfa4W
+# V70 ii3OfZxOIykS+Y536YLisPVMscyohv1qM0kbJrRODh/2nrlLF057k4QmGwk2Ro66Mq2xpZPeCuMlrbSvElBKmCZVvxtzPpyQ8o3i+N6dxaOd44kbTfZ2
+# V70 T1HQGGTqxYXxpklJ3VNSo3sqCvHbw/KUQuSQI1UpyouhlC2OsbeBjixD9bDblEEjOrqubt/I9t7WZJDCyBfTdLRNAf2jKSO+eK8lCeXljRgalMm/eFBJ
+# V70 pi9vJRdE+Vx+sXdl0TV5pJ04xUVzluewNR3dbpWuOQxZrnldKgENEqrCu4rTJo2AnUpbB6HWULdMlZ55DkPYqcpa2MNlTqqEB6gVVdiaacHIxwIVYoEc
+# V70 qsAErCDyZNMGbC50rXVBGX8qqBpIJpV7FozveiJSqHF2vHghyeJmM4XHfWvL98bNafox7JHQGwOZbqXTBxdduRXabBS75CTdgc2CEm6LDszGQDo6fODG
+# V70 7VFXOieQ4Opaigk6FAN04sThIKGqOZPSBHestH8vRvpSdPXsTSfIuvO6Y8rNSs7tuTPUkTZIp1oMz9kBVf82bO5tuVE0CmOgboKs9Pdqk7qjE7lRZd1B
+# V70 rNdua9yma4mRHtksuUoLzDq5LaaPv5eQdlf4AGB2w3dSYCZgUNdco5ieS7OYHiJiJk08WL88TGv+JFVA2UwClUSebnLgpEQk3djFXLBgvSxgrddlmQMS
+# V70 CW5yC/VaulzXijtNG/qw6w2eVSVAD/BNaY2qnArMpy1sK1lZG1VUmrb9FZ17w2rJixAUFDNnZYBWLTSlg5J14bF+pFS21KXl7Rb2LWIXH3lm+vTjaeoS
+# V70 IPoSCpZiF/P8jt8rswKYhy3NRcCZJLkN6KG6ZEypjGKqAPKauSrngCn4zWRd55AyQCuV4XWlBaWbEhqwtPI5MCmgErqAlzrXuuTk/81tcKVjobZC58DJ
+# V70 JuS6CmABClIIStIB30AbnzUPCk2UpsgLA+GXczCJbiCu4UXHTfkfkNrIUNymBtvHgd8HKXUqHrLsoEFpIT997nUBSGcrL0PphCirXDtbMlWAWQtuVK3L
+# V70 4CCffZ3byoJX0WngPApXqb02GozuK13mdPa11BwDryC8MUGmUAYmQ/AmFJhSCWtMsJKHOM/krLod5yY4nzZ4gQ7/CObVmTHyTmfegowxViwLWRI8K8C7
+# V70 KXRm2+0MajoT9EAo298pXK3klKeCEl0AcLOajGno1ZwLaV1VqZKSqMHEKkuIj7yoKRFKWVo6JVtCFZP3WAH3mxyoXkAdK0HChiwIz6sq9xxyrQoWFlvu
+# V70 aCcERqBlVWm8LBUrZW0rUqwP3XsXTfC9d63fewsMee9dGSEasPff36pkLDLw8dXa6VSBUOLf7422modzgya9roa7oVu+caTER6i7493WcCfEVzBv7tsc
+# V70 UbTD31fDreEolvm/YNZASscCUMrbofsOi71SMr6D3t6MD//xwqmvfzN1lJySeHYOYwed41t6tja+fzN1bvCPYRwfu52L6QsXm94OtrGUT6PgyQebkezu
+# V70 jXaH4zAvfuk8Ka5E+nbvhwhuAJLKUlKkk6QsiQE4xyuyuwOFy2sJY9tYAKpc55Z5pqwpeF0YaBINE5z2dJjxIZemVBW4r7TBUt4IaCFF25SwAEtZ1GXu
+# V70 PSstmfsQhqbmlD2Q9onAAs2y5fKP2ZPhusgE2ClxdZhcGHoIsa297blOLUnjAbwZzVwRyGAtdVFA94ENJYxLi/E6WJYQR8IbkTOeO1UqsLutSf5iiAIy
+# V70 udI5BACHMes0dK+XnskAvAjAK3RBcUK1d1g9MICkKUruXV0Z72WVh9AMMUbSXb/2I8Ikj/9g/5dPQz7tv/LUMd0JirZUzJ0ugSD6WSaEXRZQKSTTGVdc
+# V70 GZvoddi4iRCIprn23kD8SPCJMGCrwlTgUUAfn9eyDoWpydHjgqzzMkCgVEZoQ3kxFMWaKCCi4JjgPrgCUspVXvgyL6CgoFpy6B7twA917SoB3eK1pkwb
+# V70 TGqmOS2DRK5C/scEKSidqQXmPnZOwmNrZwV7nXPF0rQOdyeDbUiLEcVg6U64nCEzqVQUowMwBjRpKFknE8CPNZcAIJWQVWkpSscBHta1DgJo04mKy5xk
+# V70 e8EpulRp74vawk7DLGpbA5IWGmjFpqwInll8BIsg8DooRaiB0e5iYLLdGTRtrML3D955vomT/PRn0yvPQTWnNfAlzsTEICxrzJ0fxEDBfoIvQ5aUmifj
+# V70 BVg/UrBNzDme7PmLc+MAy4BJ4NNCVrxklL2H8CQkbRC2kqWhjKQeT0pK50OriFkTPNMaTK1ljMKqyCg2JUGosq4YN9KC5IYDs3qgNVtRVJcMTNcUc+xy
+# V70 BnOccXyhyJXSoQuxmijyz147+OEHtLX79JPTKx9/eTdpziiA8M4nHsW6Ls3moyGYeeOsWMioSjSD/VUC6soKKylgOl2tVI51BfNLSccsI4XpLKtLCSHB
+# V70 gSoAe7GGuKkdrxXpVyzsUJUaVKDYi9zp2ilptVV1CdvQeFPE8KwCekbBmlPSQPMAE+MZVBGrWuUj//jAhSYlLPi3gJxNIx0Ot9o4z/lxB8iWOkDd2rrK
+# V70 o3QuCuAE67m30Lc1C6WxMIoUIUFWB1NTUG6QguM/DNNAutYyVRYGoAHCWxTArXXMQBVyAfsgVJSQD/ZCKUpBYeyAL3nlYRdYfE8XTrbxUOTQBjcePP29
+# V70 xKjEopd/nmzXg1ce2f/nV46fwQiS845nUNKtSrFlSVcUpY2hWP+kH2D/oZe6oxlUDqvL1obC4n1FpwcqDqWZCw0R7hjsXu4pG6JRAdpS+DzwABNWgtK5
+# V70 pTiAuyBNVCkMpVamFMggTtDccU+MSb45TkQCwAfpPAN7W0pu57nQlQ+2tG0gdTRdUvKi69eeiKfin7zx4ZsU1Pnaj/d/9+rxchkpCsm+4/UB9GJmlh48
+# V70 MYAMvJBtZL3WvXR4/Ma7z1LGoE9ej2PWqkf7o0999+DRN2jf/7Of7j//wcEvvn/92ifJrYW3qaChHdRylGCksRQsKFpOoCPW0T8Zl28hgWirssKaAkOV
+# V70 0jnoq9IbRXnEKiAkKUCwqva2sID7dQ1dYr2vmPO5Jv1+V80FIEQOSK05Lyhq1Nga7QrBculhH9F6BhLHWtVACFLXNaQV4YQcDSfz75BftdwbbPlj+lcx
+# V70 czIGx4YHb+GbTcWYioFu3bgV4oXRcGuF9sznCYzDg9XWHv0xzmZZfaPLsUk9wzE2IlaK50ppCc+Nz2+QfJyFUPzfX/vrb9xzbvP8ufHJ/tcpF3f//MmV
+# V70 trmzK/EY3LYb7PTPinW+us5WKVvCaLKy4rIy5SzlhVWU32qxx9HDSh2eJzYgp+n8yHq2HbaHo4vxxJqb5CyemW97bnOItuQpSukaQ28rbLrq4swp7Xu0
+# V70 aCi/d8/t0jm9MXmgKc8m5cDZ2xkHOofYzhweYLlQgA1aowT3GyOYzCBUzA0wXuv9+SiEf0wpHHdHQ79XDcqt0IshlNA6FCDUNDTYmWXlSa3FLM0ujpoS
+# V70 RfZ2klcc1vygGuzSFnlbZ4J1GnqN4Y6+NZvmjUe8nYfkVE5xQCVeb2zOsi5qs25kcjlXa7N54+2TdKpwo5+S3nZS/bTSpclb8NXezhBvB/dTpmkfKE9t
+# V70 m9Gg37bVcsDfUFrpdM7+IZq39X6auD4F3szZ8oJDgX7zd84e7p/sMOpq9hBx0Pq582BZTBd+XMoitbPod6dRZjTJ6/TrT0Sb86GfaHhqdnajaZ+yWM35
+# V70 6NL8OCtxTKZ5TMHYw6xTluCV0XymOkmsYlqZ+XPeOSL8UMzztLdzaWPGxLtuPMm6Z1C7ycPxO7EyreXDjcY4YCUzbRv8fDQpgIUBb4MB3PAiz4UCvPJe
+# V70 ALdVwMmilrANsbqEgB6rGYXqKlXD5K6MxNs6XrHAK1kLK2FDlWQ2ATcDZJUQa2UA0kJDAnqtEqIMVcVZYaElXVE7lLHA4Hmr4uI54P1Pn0qOyCZd3/Hx
+# V70 sjQSi/aOV260LZkvDSrIKaagaM49drcT4zkhpgLIAwudVb40nocy+Ar4UcIWkTB3KF2bMIURdV5ZDfudwVSVNuR1CfuKkpRyTV6eUpKzHRBDh1yqyukK
+# V70 rRba5loZilWGkaoon0RuSgDKOneW+IPXbhZTYP5jHeha5ZShseuW/zKXIxDlubZZkbO8M3MAdWqe5rCA/R7qApOowcQYTC5LGPUVQBkTxnqhKlt77nTJ
+# V70 mPKYE4BrKGe6PsVhVVD+hMCMquvg6wJM7AxsQadKKdAkjE7PFbnKeAlDlHPDnFYBhqcnr4mvXQFosHBMpz2W04vd7MXM5k/v/8ubx2X3O/tMFbew5nO7
+# V70 1Jq3IpPkIU2k2tsxshOgjTkTQgQGc05bzD3QtQTQpqAXGIQWE5krOkNQWLJy8lI4rqyuajpBUpCJBMJ4WJSUYldYAG5YhwpmF9B6VZta1AIiqzQVCssa
+# V70 1GQW9gttknBYYoVu00mn3K6UXf+Tt2cJxvevvkbbojHr87HDtMWdv6unhMi0UEsTjOeZNerYJ0gKShQenThHy8fYlVmQy92zfUONSaKjbZEdZi7DGUsA
+# V70 A2sY1h7qgnZZGB3QLuvCFQWUkC0FpfL1nghbeJDPQtGEQJEWRubgEXIS4GmtLKzhquQUNlczJwjGy6LwRkgAcqFL2qxxgMssCAs7nc7tQcLSu4XUzM3W
+# V70 +OePHbz5oy8bs49Z1nd+ehqrs9wu2yUrOIdyssk66gTMpEOQ3MvSsBKmr64rLY0hFSQhbZ2vQgAFKzp9XjuhyI3MTEH3A4Bu3ocUdJIzr/Na5J6yNuTG
+# V70 lTCHOQUjcaGKotSGC69cnQsHWjtW0B4crXvI7oI7ujjqP9gxraOg/s9zTIP1MoxNJsfDmG462RrPp7SUMZIHyhmTx2F7Gse4Z/EOMXIlAE6VmAY6XkIu
+# V70 frzDvNRQbkzrwjkKIWQq+pp8Xuea7rQqlctzVuCfnNdVyCtYscIYrBtd6YCusCKQWPU1dKISjcISvHusp5u3J/vjXGUFnRoUzQGdZtxzMFqHshaYewh8
+# V70 Z4WjzQ0FpcGrYIHFsTZtxQKWdpGXWLLWiFILAEcDI1ywOp0azI2v6TS7t76qoefzXFPeYoNKVc5U7bWne7KqwkFfg11dpTFrOshQ6WIW5RG9ZNG1Qp6W
+# V70 5NF9/Ad0a8qLPzq+/1bbYxyoW6D+YV3KYbbf+ccQjcr00rTGuogup4bNW6fEDJdpGSAuCsgBRcnXwZnKKzCsh0gWdCBX0SFa2A2gDyCFMCjvmeMAVY7r
+# V70 klS+yQsN3q+DLkxVKNpxdRUlFLcwM0pW5ZD9LBTGcF95XVTABcFyDU0hIImq7inR5FCLmSbfnMVCHPeg9L07Xzzfswn4Py4NzNJkFrAsbTzGdTuA0Gp/
+# V70 yi6xxsWayLs3ksBok4qRYuyeF7r+8TPXP/mM7vC5+uzN732WDkJc//gHPa7/7fIjQtA/Of6R+PXdg9/9rkeNAwsSkp6+SMHN+y+/vv/8B02AW0w2SIeD
+# V70 PnmUKPvxk/v/dBkFkr87kZtC237/asxoGo8ORaI35ytSJChtVsblfONzdOWF69d+ePPnT6fmaM/62X9K2UxiVrDvN0lrn/+ADiD94vupB+mI0fSFV/Zf
+# V70 fvr6tbcilIgY89HXgSwwnBuf/5jKf+/tm8+/SQl4n/2cLINHnodRfOPyldnZpIVbkNqDM91LpfAVdOzghWuU1zdmjL352NWYdfNVurPkow9m50voNFQ8
+# V70 cZLOR3VvPZk+9VY6fZOcp03Gzjbkr5kXRcCGy5Rh//onr89ioptbUT7+KeVEe/43PcOINjf+9cMmv+O7T6VP3PjDTzH8gxfe2X/lMfJqf/Sj7omxNJl0
+# V70 Pia6edP5G/R//5NfTH/45v4L72NQ1Fo8Q4PWQDaI5xuPvXXj499iOKl88vzOrm+h81d04Obl69cut0kltenNbt5KJKUJe+YPXZ6cH9GJX+vko0zTijfX
+# V70 r/0Kb8CwDRM9+ubN772ZdnHptqr3P0rXwhyASd/5ZZqhxOPTp35949Ur86SUlD7tyXSlDNX96IP5jHOpdE5HteNZnsPX+IzDaBCS2/pQVLukezfwr8iX
+# V70 VKO8lcsrGU6VmmMOHacySW8YWh4Cmy4MKDhjdAzBOyVNwF8cQEMFGL+wrWFmMchoAGuAmbqoTe5FYSVJb8B1Y2gztVAQ2UKQLvZMlZSyhvEAg83ldVl5
+# V70 IytDCRcoBrn0jvLQSFnN0LnuOLab9M+tW3ujE4HbJzFxiotTIv82Y+vx/9prYxI60Tozsrn9CmKuCv7QVnPyljApgFO4DJQWCZYCoD20UZXnCkAMtoiB
+# V70 mZo7JisL4EXhLjBZS4pxJE8CIJUrBOE5Un2K0d0WIVeYPsxesDBqbACduKiNZYxCuQ0PygMJ1iwYXd4umu/mL57BKvo7cA94cf+VT/efe/Hg48//iGya
+# V70 RSb5nX85ibaAHUtVUw54DeRYNMBj/A+nxhdG6NchcpY1mI8O7lorLaUVwwxTSjkKSCPvGYxGXQdLJ3hKVRoJkJzD9rRF6Vyu4x2oZIY4bgTdqsCUAsvR
+# V70 9amKVTXFTIEbyPVkC64NHQFRpa1gu+bgAAv9KWK8/K2PXj115cYTvz94+ntcH3z6myLRMW12HZOOeabv/DuBcoimgi9zGAETUhoO2EAtHSGNDp+fy6VU
+# V70 Fa+wwCzKE22Yr+g+JmBCa7QNObC9qUtHN9TVDCZoqYH8LCwhrF5BseEwUOmi3rosTUXnHwpLwQa6LJRGq3SJca0VcwbGKWQesxVWZa7xt6w46M+OR0Rp
+# V70 iXyfvXnj84/+GA83Jyxt7niPEmz2zCwN5sHSgqwuCq1m1Ow4aZ2QnEKZpZIBMpjcMdY4pX1ROEqEVMJqVLUEuNclJG4IAcvUKispQJHFEAlQSGGdUn5i
+# V70 6wtI8oI5KBtt6KAAWAGgH/QralbnitI+gCJKGKEqA1MRC7l19vDbkbEBm8XsvHBEFqSw4zHQL+MV0goEtXf8kThoZ4okU8u25KWFzpRSN6lR0sXH6dDt
+# V70 PIzCAUgAHMCQd7qmi6m9szVF6NugnKMb1qHymIDgFBVnWIS0CZ57zssC1I17TFjBGpJAOUmpPbEsrQt1CdEdKD4IEgCmvPAapKxsFSztO/kKBj6al6xy
+# V70 3QV6/doT1z+72tDlxz/rHGL98WfXr729/8PXpz/+4THlK3lx7vxbvLji8ebHZWFa0QcrVJNMMKpHPXfKg3KFM8zklLWnAFah/HNcUtYzLE1VytozVksG
+# V70 8aqYUYbQHO1GgZqUHYV8e9IyxypNsVuldSUneewdyEnbLzYvuKzxiTzUvOIqeBCOYwFzjMPXouTtBVHGzi7xSkhmduvn9CWg9M+Pl1aQ8UzpO55e2tos
+# V70 Z3xpWsHoZW/UYXu8RkBP+UrXtYdWMjnd1GTq2jrtoctKCqMTvFKhpINRZU5JcuK+rM9LOu/kaIGBEqCILF0tLF1wHwjkKlE7VnBKFQk8qoWsQSLCREZh
+# V70 eanKYQWWklKKN5ndiyKmyiME/vWvff0vvrHR9xTD0F4IdX8czSlOzsBU6mv33PONb9/TJHsmH+IKZUG5J0xWzsVrSeNR03vvynrzv+ZT1TxdcnVpejOP
+# V70 jT/6ZGnZwwl6F18drXQoS+ctHh+tteT8a3q1eP5z+dPDdeaZto4+OVx2eUad5t2yo9uLr+afmD85XHZzj2ar6JS9lUu4fb+wt7v04eEa86MaR58cKXs4
+# V70 lv6WLw7XXIhZXfrwcI2ZHX3kwdGS8wCz+bOl0uPwy2WNzYMFlj07XH7JFshtXh2tPfMxLHl0pPR8r2jJoyOlu67wpQ+P1Oi4VJc9u2X55nDT4sPORyOQ
+# V70 oQivWz080vLtTto3RZbVIzotfHpJhrZ4dul24tAUHXGYMkBSqCQjVce7c3Nklc9rfvEqn5f94lX+H73659/+sit6XvO4K3peY8maXPZyWcXjrMl5+WOs
+# V70 k5iWUoCskjcAgDLg/H3bC9VeEWnpskaY/XVZK5g7hvLHBGOYrgJ3ZUUHzsqc9vvKeCtxCExLSWk4a5jHJqdd86BDbijDc611CWNXGsBypQECi1qAqwzg
+# V70 fCiqusCPUMNoKwPd6FqVMMAqGZqLV5WJwebUy5V+znr/8/Jrvf3Ln9x49c39F39741UK2E2+0INPfkrnXX74wf7lR6aP/2r6zi+SF5Ru6vnR5+l27v3H
+# V70 39p/7m0C7p+9M3300Zjcq3Ht77/y2I133utndI39PKnaQ3uDbGfow/jSRlyaK/NEaGm9b9CdgrM8a86v9GeXbX5nPNzpr662N1PeG68yXEmVN3vDuncu
+# V70 xkRmfb816Z9PQZMgVLqAaaW/2c82OzF9dGZ/A6+PXkM+L5O+tJF6NrvA4tZXVNDv+Ak3hvSdrA3vWxnNb5FqLjnc2DzZP90/SWWbHjrv0x1M45VzlDMg
+# V70 1Wl2sNdnV05cOt9tO+KJFdRub6a673w2i2Vc7Y6Bgnw3lrTbXiiepRv21tOO+nqTvi52kK6vpLwA602WhHm446VLt+w8fW/W5uxJc49faq7PLWOnGMf/
+# V70 9S992XEd+mhqfqENH8LuN462s0Yxp1k3NcRaVB7jcyK9Wz3EMhNXgp0oOLrfbT7impXIxikB3dpgZyeM/uLbf/1X2enr1z6ZWbGzVHKnm4hUiky964iQ
+# V70 sK2QMBXLnddVXQWpKTJKiVDyOsAag9mgCpHTRb0w2gIXtS2FsHRalHvhKdN4Rd4WWByhDIrOfpZSUFghHZSlu7NjgvHc1MZpw1hR88JWrA7My0pXsAZR
+# V70 y8lm61WLmAuq17kINkX8gpyHLneN1+XR8DxGMwm9xbdNuGuhMgi/mEnkCIkWr4nJzrWXcmItR6Iu8AUVvsXFdp16lPstS3HvM/Gyt7s5cvjARreJI0s6
+# V70 SpBb3/iyyKNNi90LbLJDvZjXgSyY3dfX1ow3u1HcBhXPOh1bTVsfBsZ7Rpde2LlmaermrGWabSxbfJECdnJlcspgXWImDf6TB1YLHlygS8QYVIJmrlRl
+# V70 oCNIjvboheahZhQnrJUnf8xdi/egNR9rLnft1YMHg+/FCPKSwq8dAFXva1tbvQdGA3Qu6w12qq29eNVsvD8WjY0v7uDnZFD1YLFOLsTK414ZANcySg9z
+# V70 MQZl+xQEPxxTGhn8xDTQLWuBIuGbOBcafBPQQitvnf7uz96mSe6+T08AAEeDqlOwHncL1eP5m+HCm2HnDV21231Hf8/fPkSB4bNQm1vcEt0pTpw1Np3T
+# V70 4s2DtYVS6dLKrL1JaF56C9ZiNJYPFTY2694hmbXMNq/ZNW86ldsbGjsJlzHIrQh1O8Vuc8i9U+o2yZu7M4ZFEkaGz4vNQW2n2EJk06HUO7cObkIDrSOD
+# V70 FvV4YwEWtK+SJtt4CK/WO1uQ/QylOg8KSqPT1BhAQszSwS5sW9p1rhe2LVONraHzG/XGmQ6kqcfxPsI/H2yFey7uVCt11t+b1EV/dVapvdqYRB0Ay8aZ
+# V70 RXl19IbhW0qrBlYlLU9i79Ztzeu3oAD1Zyd3JoEIgsW+Ul0I1X2dHLmj4XCygTFt3+epUBxSvJg6Zjsdjtcm27tYzSurGGYrt07FwbZXZ2EiNqLD78y8
+# V70 HrWa7cQ7HBvQNysfBc3GCr3MHsTk4Nvx0XxC8SO+Xs3itI8jmgGDrzzY+Syds9nYGT4AaIrVuxKvV8VHV7/a5EMiyqWmZvATvSbIQzdRt0mTaDJWHorf
+# V70 z6jFjEi7nkYzbyF2ZvVSrF3TFV9bFx8iNtiO/Y1jpfMle6MxVna6xQu4tko/Y7VLUZKC+QNQBp3QKYcQSM3pJ0qrRQIVdUKU2c2FleMHBlh5bUouH4gx
+# V70 esOd2NQDkMgXQroGnOQJxrvZZPO6AP1N56YWrgwfjnoXHJ5u0QAvzq72HkwgnqH0e3Qqp8MvUBOYoLASGYVu8aP3q/TPxpyVuhN3qbERGupQdtuNOIH9
+# V70 dN3mxTkbNEUubHyr/A6URHRPfmNnQroiZuMax2y/YPVzm9m5RrISwMdwvk70okNK1D49a1ZAvPU6SpG7l1RIb1bPJ5DTa1f2ZtPBQ9YJFYnj6jBO9hCd
+# V70 UNt26xHpxJ/tNb3rzVTSYl9dWJEJLceMsHdvzIWN6q9e6n6kmZ9+lq6bpclcWSKj9Ld5vi66oRWx+IU1SLu1vZ3xhUE9WWnwf7/ZSus3UH3WiOln6dCW
+# V70 yjgl7c9EkdH5oOYEl8rs+dv1rT2/Roy6cauOmm8Lua6OdPSQoRcJvXB1/Dmw7fkWAq6kjzTm3iJoI3jaXKubVOwtynQOdqWf4ImFojM8R9f8bfnsAhVY
+# V70 nd0n26aAu5ClzsRsbKvzNM+QS3sVrRL/dcrSsxKXSFzqs2UEI+evh9V9f0aIaeVCHO6t56Exr6OFEwlyaYN6dI6L85HSxNLLCW0bQs+GmXUaae0W0qkL
+# V70 LoO0q0N5k2e3Bj/11v7V1yiA63evzi/xfefK/rPvz+7Dvvnr526++q/Tn1xJRzjwm05xpGzLMZos5ZlO91Qm38FyiRFF7aVF18JsqjdmAggvjzLjV48s
+# V70 0FRvrh6aK0Ejk5La78D4ud3SLt1UeDVr/24aO2IutPeFNuo33S/ffPrQ01vV7dxW3dYX816HB3chESFkI0MQsGkOWZrM0oqlXao843SjREaxo826pVjB
+# V70 85fiuUvCPk0dKs8zLmJ5OjST0fm4porM4mJPvPGFTHmbtXlkUo8MtBWKD26ceXAGeVaz2OYhV8tXDs1wtA9jvWgf0qpuL3FvJizpjY1D9ZZ98cSJBxfv
+# V70 G10UCgvEapptKcSPlpiNMibEpqXZzE7WPXU62mhaOgdiLbslPsqcuXjKiFUPMdTRb7dgL1u8yvRQmY6INHZZgflZV/rq4sUHy8rDNJ7dPL/kdWtCn6WC
+# V70 DaXmMxFv2d5I7sB0e3p/NZJmHH13C9f2LjQcK8Y2R0s/HN/H9KBZO+blfDlq7lRNY4i/b1tw7ljK2mV5iFd2hpM/u00tmoNDz271wfaocUQ+2xtnthvI
+# V70 kp2bq/LmVz77ZfpLOLc1BVdGSZ1llKG0ew6a0OCljZkfIxXLFtdPF6VhBW40hmPLrqlwtkjMrJWyLQKMVyNsNMbj7auyeeWFwdDHKSv+LUifPrHIG3NJ
+# V70 dl/yJ5eDTczY9sDjXzpzjv80t0pg+o6QIjVJDkuaJ/x3OcVix+L1C9RkLBt/fVHp5supQvNHd7In21sbrWUdq6VZGx0Sk1RuLTlqgJn78SoJTJPh8R4J
+# V70 mgu6PqLfFZTVcPfiRqyXXJ+n7yZb24EQ5/7/M+f/5MzKuXvvHd977z3n/+Ts6t333nu6fXvm9OrZtXP8/MMPxxsuOp2gFuediAQ4ceIri0+PCux0kn7D
+# V70 bZxxkdl3Ns40MmdnFQY2HXIeTVZE1ifc2Ny4ke5a6ZB2N5J2NuvxupDOjM7oeqSX6esru8lVfLLfO9nrn5w9jKpxdUH2+WEYf3M4+es4Z0sogwGuZqcj
+# V70 AehLmrVu4qNcsIiXTxLHn4yXzqyuNsti9VaaeFHSfqEMPdvxYjaKCsqarlhp3JmLqPSrS8F+A6Nq6NFlLpOCUP5CpHd07yTAFWstRVxUpusqPgIWVo+D
+# V70 Rpr7sueIZDbIDsNvDdFgTPf8hb6X48KC1OZtUEEqEC+zaTR0xxlzy7KgVjOiQ2JuPm/zwkmJteWPqLGuj3pWKfFqdyqWKPiGNDM80/Q8O4p0mjcnl0xA
+# V70 SxBqDORYnKqGevUeIfs58ZqyR9pK5b4IxzSlOsbekQzfHfNv+ew2bcwSfpw7Yl5RXpTulM9V+qXuu5kebxPxiNXzt6JO+uixSHNI/8YJO6RC05KLyrIZ
+# V70 zTKNeUgbx4ZiCnPeNHD2KDMeR5jFyjNpRs2SIUwjOWRz7j//RjqCdOO139LBqx+++W+XH6Es6C++nKxQWI/TX12lq6Ti1VP7r3xKt6I88/Mb7767//wH
+# V70 tHedLreGOfrse/tX3/nPsjDnd4gNR6O93cnGYWt/bnC2fNyUzKKvenW2Vg9tUIJEdAdPaLbNY5XFDbrDXzrSPnnBqf3VTtfnlnBTrLNttpM2Q/0XWMOz
+# V70 ckebSIHHh+D7bSV1x6ZropaXKKojG+2xoNvC343tRzCEyIvlMVPim0lFE182ltJcfWw8VI6G94Wd5HldNj1zujUfnlygbFYrkY1m87N0ghaDGbDoZm0t
+# V70 Y/X2cOL7B89eoTOTj38Crk6n3W58/vL08fcSP08v/wQLIZ0WpMOGT18h18ln70yf+jV+UNjtG1evf3I1+VbSwbnb8fx/mkOl3S2cg4Hu3s5K2qBJgpa2
+# V70 Qjue+m3acky81zaydHpbPo/lm1WUHfI5pKdLq8dqXWxxuGpcNkf8Moe+2q6ts0f1zlJJmsZ9Ie7+piaiPGXZbKgzC+z06d6fktffN3M27u1Skz7rlXuU
+# V70 YWwQHfopFiI560cjunmsdzGQl773hSSiq7uOh9XmmzFuQBd1JepQ/aVT25RqxdQSB8XC3LTFj/q6zp5lGfuSELSJflnWwxYQx+CU23ztf8O91fpxmo8s
+# V70 RB0ccUwd9YqcPQYQHC3xZt/SezFzKiyFFdq0dn8XcIElSNrOR9gE+GwuA4Gx6K1BVxfKp6It5iGcuQw3LXGDzHzSS8Rmm0ryavIgT39yZf/DDw+eeTNe
+# V70 rfLxwac/jWerSXLuP/U03Zby/BvpYrl0YJkOC115dPr0b9PV1NN3Pzp49A06mv3Uu0mE7r/yKl2Zd0c5pr+QP0e3NXXOpX3E23MwdFzcTuhYSAnmdbw7
+# V70 Ma3jsbw7i56KpqVUf3Q0zopKZ6ePXkZ5+lZFFy8/PX1b90ca/MzNMC92aFzNpETxHEeztuv2xuF2IPlIvcZRNXeq3fJrD7Xbg5QWcek3u8rxCLBKz5dh
+# V70 JhI4syHftgsNIZNWWv51Svu4MTqUF7Kxknc3zuyuxayaGxttfsglwgsvFq28OTPXg7DlkxcuJhvN+tHDMve7zZuA8DgXi59vGzviT118v7wnBLop52R2
+# V70 aEzt887QHQ0SU38YbTfsm94empkmxJRaOnnyVq5Xu9JU7lJhpis7rLP0E7vD3ZXV/82mW8mawhRH7jsxFGt+OlswWxgupcllEbj2dVCcm1zJqtZaq9xI
+# V70 upijYGURFAUeV6IyxlZ1aVmtczqVe1dRMunLEtW05JoLL7WiXATW19azXDOdox1nK1/IqmDMFU5JxWxdKifK+YnQmBEuntydX9l9zMQwTfoveefngtNC
+# V70 ZEYsvbJbFpngOuWmpCB23SaBYCoUpWGFtDXzuQgh2LzMlWKi4o7ygtYyD6IsjSiF94rXhjKWU7KEUlLYKR0QxLRLWVPqxSoPvAaBTSGZsTwm3/aVpyeV
+# V70 LpkWilK1aboVVVFaSyEZb4LNOWMxgehz76UkfXS97rPvT19//uDj1yjXeTTHr3/yJFnkUQ9PP/qX6UuP9fonx2t/B94EWJoM/5xk0Aonj+v1a2/tP/PB
+# V70 wVvQ8u/1OKO/KXfHsz9He/svvD/91S+SFbT/L2/e/O3PmqOjMYVMuiyNvAbPff8Y+adPOwpKTNdoWZUpZSkE89L5/wWaCjyqmLgAAA==
