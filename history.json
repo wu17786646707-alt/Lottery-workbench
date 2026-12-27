@@ -1,6 +1,6 @@
 {
   "schema": "lottery-static-v12",
-  "generatedAt": "2026-12-27T02:06:35.907341+00:00",
+  "generatedAt": "2026-12-27T08:47:49.368420+00:00",
   "ssq": [
     {
       "issue": "2026148",
@@ -67422,8 +67422,9 @@
       ],
       "verification": "cross-checked",
       "sources": [
-        "江苏体彩网第26148期开奖公告 https://api.js-lottery.com/cms/post-148472.html",
-        "新浪体育第26148期 https://sports.sina.com.cn/l/2026-12-26/doc-inkfnrfk0221559.shtml"
+        "yangxb919/lottery-data (来源声明500.com)",
+        "新浪体育第26148期 https://sports.sina.com.cn/l/2026-12-26/doc-inkfnrfk0221559.shtml",
+        "江苏体彩网第26148期开奖公告 https://api.js-lottery.com/cms/post-148472.html"
       ]
     },
     {
@@ -123783,7 +123784,7 @@
       "primaryOfficialError": "HTTP Error 403: Forbidden"
     },
     "dlt": {
-      "status": "第26148期已对照江苏体彩公告与新浪开奖报道。原接口状态见独立核验。",
+      "status": "尚无交叉核验；官方单源补入0期；其余单源",
       "officialRows": 0,
       "checked": 0,
       "conflicts": 0,
@@ -123791,8 +123792,7 @@
       "mirrorError": "",
       "officialError": "HTTP Error 567: Unknown Status",
       "latestIssue": "2026148",
-      "rows": 2966,
-      "verifiedSupplement": "2026148"
+      "rows": 2966
     }
   },
   "quarantine": []

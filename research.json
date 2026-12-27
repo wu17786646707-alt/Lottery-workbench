@@ -1,6 +1,6 @@
 {
   "schema": "lottery-public-research-v1",
-  "generatedAt": "2026-12-27T02:06:36.272Z",
+  "generatedAt": "2026-12-27T08:47:51.994Z",
   "records": [
     {
       "id": "d9fc9018",
@@ -176401,6 +176401,44 @@
         "id": "98d179df",
         "policy": "research-v18.56-coverage",
         "createdAt": "2026-12-24T20:07:45.017Z"
+      },
+      "v187Compound": {
+        "createdAt": "2026-12-27T08:47:51.994Z",
+        "targetIssue": "2026149",
+        "targetDate": "2026-12-27",
+        "baseIssue": "2026148",
+        "mode": "multi",
+        "policy": "V18.7-lock-multiwindow-soft-kill-penalty",
+        "main": [
+          2,
+          4,
+          10,
+          13,
+          14,
+          22,
+          30
+        ],
+        "extra": [
+          2,
+          8,
+          11,
+          12
+        ],
+        "softKills": {
+          "main": [
+            8,
+            28,
+            3,
+            7
+          ],
+          "extra": [
+            7
+          ]
+        },
+        "bets": 28,
+        "cost": 56,
+        "source": "GitHub Actions before-draw public record",
+        "explain": "只使用已开奖的10/30/60/120期频率，软杀号减分而非禁止；分数不是开奖概率。"
       }
     },
     {
@@ -178565,6 +178603,45 @@
             }
           ]
         }
+      },
+      "v187Compound": {
+        "createdAt": "2026-12-27T08:47:51.994Z",
+        "targetIssue": "2026149",
+        "targetDate": "2026-12-28",
+        "baseIssue": "2026148",
+        "mode": "multi",
+        "policy": "V18.7-lock-multiwindow-soft-kill-penalty",
+        "main": [
+          2,
+          6,
+          17,
+          18,
+          25
+        ],
+        "extra": [
+          1,
+          4,
+          6,
+          7,
+          8,
+          9,
+          12
+        ],
+        "softKills": {
+          "main": [
+            30,
+            22,
+            34,
+            7
+          ],
+          "extra": [
+            11
+          ]
+        },
+        "bets": 21,
+        "cost": 42,
+        "source": "GitHub Actions before-draw public record",
+        "explain": "只使用已开奖的10/30/60/120期频率，软杀号减分而非禁止；分数不是开奖概率。"
       }
     }
   ],
