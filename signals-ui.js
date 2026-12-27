@@ -2,7 +2,7 @@ import {current69,checked69} from './view69.js'
 import {globalShapes} from './global-shapes.js';
 import {polygonView} from './ticket-signals.js';
 import {GAMES,mergeDraws,pad,escapeHTML as esc} from './core.js';
-import {drawDeadline,issueContext} from './issue-context.js?v=18.70';
+import {drawDeadline,issueContext} from './issue-context.js?v=18.71';
 import {patternPlot} from './pattern-plot.js';
 import {patternNames} from './chart-patterns.js';
 import {independentRanks,recentComparisons,pointPaths,destination} from './signal-study.js';

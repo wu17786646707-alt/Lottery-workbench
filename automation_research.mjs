@@ -258,7 +258,7 @@ export function run(now=new Date(),root='.'){
     }else records.push(fresh)
     changed=true
     health.activePlan={id:fresh.id,rule:fresh.policy,baseIssue:fresh.baseIssue,targetDate:target,createdAt:fresh.createdAt}
-    key.readiness=priorRecord?'开奖前已按 V18.69 重算，旧版另存':'已按 V18.69 生成本期方案'
+    key.readiness=priorRecord?'开奖前已按轮换规则重算，旧版另存':'已按轮换规则生成本期方案'
    }catch(e){
     key.readiness='本期未能核对，保留历史，不回退旧规则。'+e.message
     alerts.push(game+' '+key.readiness)

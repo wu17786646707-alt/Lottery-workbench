@@ -5,7 +5,7 @@ import {report62} from './widget62.js?v=18.68';
 import {GAMES,pad,escapeHTML as esc} from './core.js?v=18.0';
 import {settledAudit,findDrawForRecord,templateOptions,deterministicAlternatives,templateCoverage,MODE_NAMES} from './evidence.js?v=18.0';
 import {makeCompoundV15} from './multiwindow.js?v=18.0';
-import {tentativeIssue,recordStage} from './issue-context.js?v=18.70';
+import {tentativeIssue,recordStage} from './issue-context.js?v=18.71';
 const el=id=>document.getElementById(id);
 const names={ssq:'双色球',dlt:'大乐透'};
 const fmt=a=>a.map(x=>pad(x)).join(' ');
@@ -22,7 +22,7 @@ function storedAuditHTML(rec){
  const items=(rec.picks||[]).map(p=>`<tr><td>${esc(MODE_NAMES[p.mode]||p.mode)}</td><td>${p.main.filter(n=>main.has(n)).length}+${p.extra.filter(n=>extra.has(n)).length}</td></tr>`).join('');
  return `<div class="item"><strong>仓库已完成开奖核对 · 本机历史尚未齐全</strong><p class="small">真实开奖 ${esc(a.issue)}：${fmt(a.main)} + ${fmt(a.extra)}；核验标识 ${esc(a.verification||'未独立核验')}。</p><div class="v17-scroll"><table><thead><tr><th>研究员</th><th>主区+后区命中</th></tr></thead><tbody>${items}</tbody></table></div><p class="small">这只是已锁定号码与真实开奖结果的核对；暂缺开奖前基准数据，不能计算形态误差或软杀号误伤。请到“数据与备份”点击“立即同步”，再返回此页查看完整归因。</p></div>`;
 }
-import {jointCard} from './joint-view.js?v=18.70';
+import {jointCard} from './joint-view.js?v=18.71';
 function renderReview(){const c=context();if(!el('v17Record'))return;const recs=(c.publicLog?.records||[]).filter(r=>r.game===c.game).sort((a,b)=>String(b.targetDate).localeCompare(String(a.targetDate)));const choice=el('v17Record');const prior=choice.value;choice.innerHTML=recs.length?recs.map(r=>`<option value="${esc(r.id)}">目标第${esc(r.actual?.issue||tentativeIssue(r.baseIssue,r.targetDate)||'?')}期 (${esc(r.targetDate)}) · 基准第${esc(r.baseIssue)}期 · ${esc(r.status==='settled'?'已核对':recordStage(r)==='overdue'?'目标已过待同步':'待开奖')} · ${esc(r.policy||'旧版')}</option>`).join(''):'<option value="">暂无公开记录</option>';if(recs.some(r=>r.id===prior))choice.value=prior;const suitable=recs.find(r=>r.status==='settled' && findDrawForRecord(r,c.rows))||recs.find(r=>r.status==='settled')||recs.find(r=>findDrawForRecord(r,c.rows))||recs[0];if(!recs.some(r=>r.id===prior)&&suitable)choice.value=suitable.id;const rec=recs.find(r=>r.id===choice.value);const box=el('v17Audit');
 const area=el('review62')
 if(rec&&(rec.status!=='settled'||!rec.actual)){
@@ -41,7 +41,7 @@ function renderOptions(){const c=context(),base=el('v17Coverage'),selector=el('v
  const primary=c.issue68.record?.compoundPicks?.find(x=>x.mode===(current69(c.issue68.record)?'analyst':selector.value));
  if(!primary||audit68(game,rows[0],primary).hold){base.innerHTML=summary+'<p>该复式未通过发布检查，暂停展示。</p>';return;}
  if(current69(c.issue68?.record)){
-  base.innerHTML='<p>本期使用同一组 V18.69 主复式。此处只展示原档，不生成第二组备选。</p><p>'+esc(fmt(primary.main))+' + '+esc(fmt(primary.extra))+'</p><p>'+primary.bets+' 注，基本投注一倍 '+primary.cost+' 元，未含三张单式。</p>'+link69(game)
+  base.innerHTML='<p>本期使用同一组 主复式。此处只展示原档，不生成第二组备选。</p><p>'+esc(fmt(primary.main))+' + '+esc(fmt(primary.extra))+'</p><p>'+primary.bets+' 注，基本投注一倍 '+primary.cost+' 元，未含三张单式。</p>'+link69(game)
   return
  }
 }if(rows.length<30){base.innerHTML=summary+'<p class="small">历史数据不足，不能生成候选。</p>';return}try{const mode=selector.value,primary=game==='dlt'?c.issue68.record.compoundPicks.find(x=>x.mode===mode):makeCompoundV15(rows,game,mode,{window:120,search:360}),alternative=deterministicAlternatives(game,primary,rows);const blocks=[primary,alternative];summary+=blocks.map((x,i)=>audit68(game,rows[0],x).hold?'<p>该结构未通过发布检查，暂停展示。</p>':`<article class="v17-variant"><strong>${i===0?'默认复式':'同成本备选'}：${x.main.length}+${x.extra.length}</strong><p>${esc(fmt(x.main))} + ${esc(fmt(x.extra))}</p><p class="small">${opts[i].bets}注 / ${opts[i].cost}元。${i?'不预设偏好，仅展示另一种覆盖结构。':'沿用当前研究员的主复式生成方式。'}</p></article>`).join('');base.innerHTML=summary+'<p class="small">两种方案互为比较，不叠加进入预算；备选结构不是已公开锁定的实盘记录，也不会自动购买。</p>'}catch(e){base.innerHTML=summary+'<p class="small">候选生成失败：'+esc(e.message)+'</p>'}}

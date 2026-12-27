@@ -3,7 +3,7 @@ import {audit68} from './guard68.js'
 import {tracker,design,discountedD,combos,omit} from './design65.js'
 import {study65} from './summary65.js'
 import {decide56,verify56} from './live56.js'
-import {match62} from './match62.js?v=18.70'
+import {match62} from './match62.js?v=18.71'
 import {consecutive47} from './combo47.js?v=18.48'
 const embedded=globalThis.off65, $=n=>document.getElementById(n)
 const menus={sum:'同额结果',plan:'下期验单',review:'逐期复盘'}, games={ssq:'双色球',dlt:'大乐透'}
@@ -131,7 +131,7 @@ function decision(latest){
  try{d=compare(g,h,step,cut)}catch(e){return start+card('暂时无法核对',box(esc(e.message),true)+note('为避免混用期次，本页没有显示旧方案。'))}
  if(d.release69){
   const ref=d.release69
-  return card('V18.69 · 本期原档',note('本期已采用新评分、缩水和整注分配。下方与首页一致，旧规则换号仅供历史对照。')+
+  return card('本期原档',note('本期已采用新评分、缩水和整注分配。下方与首页一致，旧规则换号仅供历史对照。')+
    planLine('主复式',ref.comp)+ref.singles.map((t,i)=>planLine('单式 '+'ABC'[i],t)).join('')+link69(g))
  }
  const m=q.method,{V:v,[m]:a}=d.metrics,orig=d.plans.V,alt=d.plans[m],newly=[...a.pool].filter(t=>!v.pool.has(t)),removed=[...v.pool].filter(t=>!a.pool.has(t))

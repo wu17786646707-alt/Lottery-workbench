@@ -1,12 +1,12 @@
 import {current69,link69} from './view69.js'
 import {audit68} from './guard68.js';
-import {researcherPlan} from './selection-engine.js?v=18.70';
+import {researcherPlan} from './selection-engine.js?v=18.71';
 /** V17 shape-first, one-compound-at-a-time research view. */
 import {pickV15,makeCompoundV15,MODE_LABELS} from './multiwindow.js?v=18.0';
 import {shapePlan,softKill,exclusionRisk,featuresOf,extraShape,SHAPE_POLICY} from './shape-engine.js?v=18.0';
 import {GAMES,pad,escapeHTML as esc,hash} from './core.js?v=18.0';
 import {selectCompound,COMPOUND_TYPES} from './decision-engine.js?v=18.49';
-import {issueContext,fmtTarget,fmtBase,statusText} from './issue-context.js?v=18.70';
+import {issueContext,fmtTarget,fmtBase,statusText} from './issue-context.js?v=18.71';
 const el=id=>document.getElementById(id);
 const modes=['analyst','veteran','trend'];
 let result=null,previousGame=null;
@@ -42,7 +42,7 @@ function generate(){const c=context();if(stage(c).message68){pause68(stage(c).me
  render();}
 function render(){if(!result)return;const r=result,c=context();if(r.game!==c.game)return;if(stage(c).message68){pause68(stage(c).message68);return;}if(!stage(c).canRecommend){result=null;el('v16Alternatives').textContent='';el('v16Research').textContent='目标开奖时间已过但数据尚未同步，旧研究结果不再展示为下一期候选。';el('v16Primary').textContent='请先同步开奖号码再生成新一期研究。';for(const id of ['v16Select','v16Copy','v16Export'])el(id).disabled=true;return;}if(r.recordId!==stage(c).record?.id||r.fingerprint!==hash(JSON.stringify(c.rows.slice(0,300).map(x=>[x.issue,x.date,x.main,x.extra])))){result=null;el('v16Primary').textContent='历史数据已更新，请重新生成本期研究。';el('v16Select').disabled=true;el('v16Copy').disabled=true;el('v16Export').disabled=true;return}const low=r.softKill;
  if(current69(r)){
-  el('v16Research').innerHTML='<div class="item"><b>V18.69 · 共用同一组大底、精选和主复式</b><p>下列形态按三张单式分别统计。切换窗口不会改写研究原档。</p>'+link69(r.game)+'</div>'+
+  el('v16Research').innerHTML='<div class="item"><b>共用同一组大底、精选和主复式</b><p>下列形态按三张单式分别统计。切换窗口不会改写研究原档。</p>'+link69(r.game)+'</div>'+
    r.studies.map((x,i)=>'<article class="v16-research-card"><h3>单式 '+'ABC'[i]+'</h3>'+balls(x.single)+shapeHTML(x.single)+'<details><summary>逐号依据</summary>'+lineEx(x.single)+'</details></article>').join('')
  }else el('v16Research').innerHTML=`<div class="item"><strong>分析依据：已开奖第${esc(r.issue)}期；预测目标：${esc(fmtTarget(stage(c)))}</strong><p class="small">${esc(r.policy)} · 三位研究员共用真实开奖快照、分别采用不同的形态偏好和号码排序。系统不会给出“下一期号码概率最大”的无证据结论。</p><p class="small">${riskHTML(r.game,low.main,low.extra)}</p><details><summary>展开软杀号：哪些号码被降权、为什么？</summary><div class="v16-shape-grid">${[['主区',low.main],['后区',low.extra]].map(([label,a])=>`<div class="item"><b>${label}</b>${a.map(x=>`<p class="small">${pad(x.number)}：${esc(x.reason)}</p>`).join('')}</div>`).join('')}</div></details></div>`+
  r.studies.map(x=>`<article class="v16-research-card"><div class="row wrap"><h3>${esc(MODE_LABELS[x.mode])}</h3><span class="tag">形态先行 · ${r.window}期</span></div><p class="small">${esc(x.single.shapePlan?.reason||'历史形态研究')}</p><h4>单式候选</h4>${balls(x.single)}${shapeHTML(x.single)}<details><summary>逐球解释与软杀号记录</summary><div class="v16-explain-grid">${lineEx(x.single)}</div></details><p class="small">${isInside48(x.single,x.compound)}该研究员的复式属于比较方案，不是必须购买的建议。</p></article>`).join('');

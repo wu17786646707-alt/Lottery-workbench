@@ -1,7 +1,7 @@
 import {current69,checked69,link69} from './view69.js'
-import {match62} from './match62.js?v=18.70'
+import {match62} from './match62.js?v=18.71'
 import {jointPlan} from './joint-rule.js'
-import {issueContext,tentativeIssue} from './issue-context.js?v=18.70'
+import {issueContext,tentativeIssue} from './issue-context.js?v=18.71'
 import {inspect47,expand47,types47,packText47,pad47,nums47,ticket47,score47,esc47,label47,flow47,reason47,consecutive47} from './combo47.js?v=18.48'
 const $=id=>document.getElementById(id),title={ssq:'双色球',dlt:'大乐透'},note=(s,w=false)=>'<div class="note'+(w?' warn':'')+'">'+s+'</div>',fold=(s,x)=>'<details><summary>'+s+'</summary>'+x+'</details>'
 const table=(header,rows)=>'<div class="tbl"><table><thead><tr>'+header.split(' ').map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(v=>'<tr>'+v.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
@@ -154,7 +154,7 @@ function paint(i){
   let x=get(i)
   $('date47').innerHTML='<b>'+(x.d?'已开奖 '+x.id+' 期':'预计 '+esc47(x.id)+' 期')+'</b> · 基准 '+x.base.issue+' 期 · '+x.base.date+(x.d?'<br>实际　'+ticket47(x.d):'')+'<br>'+(x.rec?'原版来自工作台存档':'原版为历史规则模拟')+(snap?' · 离线快照，未联网更新':'')+(!log?' · 暂未取得公开档案':'')
   if(current69(x.rec)){
-    $('display').innerHTML='<section><h2>V18.69 · 整注核验</h2>'+note('本期主复式与三张单式均已去重。新规则不做第二次替换。')+
+    $('display').innerHTML='<section><h2>整注核验</h2>'+note('本期主复式与三张单式均已去重。新规则不做第二次替换。')+
      x.j.stages.slice(0,3).map((t,i)=>entry(['主大底','主精选','主复式'][i],t,x.d)).join('')+
      x.s.fixed.map((t,i)=>entry('单式 '+'ABC'[i],t,x.d)).join('')+link69(game)+'</section>'
   }else $('display').innerHTML=picks(x)+rise(x)+shape(x)+losses(x);$('query47').hidden=false;lookupPanel()

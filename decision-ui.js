@@ -1,12 +1,12 @@
 import {current69} from './view69.js'
 import {audit68} from './guard68.js';
-import {researcherPlan} from './selection-engine.js?v=18.70';
+import {researcherPlan} from './selection-engine.js?v=18.71';
 /** V18 next-draw decision screen: one explicit target, 30/120/300 fact evidence,
  * analyst-generated tickets, single-budget compound choice and no post hoc editing.
  */
 import {pickV15,makeCompoundV15,MODE_LABELS} from './multiwindow.js?v=18.0';
 import {GAMES,pad,escapeHTML as escape,hash} from './core.js?v=18.0';
-import {issueContext,fmtBase,fmtTarget,statusText} from './issue-context.js?v=18.70';
+import {issueContext,fmtBase,fmtTarget,statusText} from './issue-context.js?v=18.71';
 import {ballFacts,rolling30,selectCompound,validateCompound,COMPOUND_TYPES} from './decision-engine.js?v=18.49';
 const $=id=>document.getElementById(id);
 const fmt=arr=>(arr||[]).map(pad).join(' ');
@@ -67,7 +67,7 @@ function compute(){const c=context(),t=stage(c);if(!t.canRecommend||c.rows.lengt
  if(check.hold)throw Error(check.reasons.join(' ')+' 本次试算已暂停。');
  if(!validateCompound(c.game,compound)||compound.main.length+'+'+compound.extra.length!==template)throw Error('复式格式或金额异常');
  const same=template===primary.main.length+'+'+primary.extra.length;
- compound.origin=same?(current69(t.record)?'V18.69 三张单式共用同一主复式':'研究员原始结构'):'按所选结构转换的独立试算，未改动原单';
+ compound.origin=same?(current69(t.record)?'三张单式共用同一主复式':'研究员原始结构'):'按所选结构转换的独立试算，未改动原单';
  const correct=single.main.every(n=>compound.main.includes(n))&&single.extra.every(n=>compound.extra.includes(n));if(!correct&&!primary.independentSingle)throw Error('原版复式与单式不一致');
  const sig=hash(JSON.stringify(c.rows.slice(0,300).map(x=>[x.issue,x.date,x.main,x.extra])));
  currentPlan={lockId:t.record?.id||null,game:c.game,baseIssue:c.rows[0].issue,mode,window:single.snapshot.window,template,single,compound,signature:sig};
