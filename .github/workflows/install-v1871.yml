@@ -1,0 +1,170 @@
+name: Install V18.71 - repeat audit and unified release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/install-v1871*.yml']
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: lottery-data-and-research
+  cancel-in-progress: false
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.pages.outputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify V18.70 and install V18.71
+        run: |
+          set -euo pipefail
+          python - <<'PATCH'
+          from pathlib import Path
+          import json
+          V='18.71'
+          table='<h3>双色球 · 118 元 / 期</h3><table><tr><th>规则</th><th>有奖期</th><th>近600期有奖</th><th>同注达标期</th></tr><tr><td>当前</td><td>1177</td><td>191</td><td>14</td></tr><tr><td>复式避重</td><td>1227</td><td>213</td><td>12</td></tr><tr><td>全避重</td><td>1177</td><td>214</td><td>11</td></tr><tr><td>降权</td><td>1164</td><td>196</td><td>8</td></tr></table><h3>大乐透 · 132 元 / 期</h3><table><tr><th>规则</th><th>有奖期</th><th>近600期有奖</th><th>同注达标期</th></tr><tr><td>当前</td><td>962</td><td>185</td><td>10</td></tr><tr><td>避整对</td><td>945</td><td>179</td><td>11</td></tr><tr><td>全避重</td><td>962</td><td>190</td><td>9</td></tr><tr><td>降权</td><td>976</td><td>198</td><td>12</td></tr></table>'
+          import hashlib
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          guards,delta=({'source69.js': 'dee66a703844d822ac50d04bc95801ef22a7fbcd63c6919ee025bdaa54233c22', 'records69.js': 'f12cb974aa5118afcd69f48322073df1f21f550a35856e135fffc9e4417dec9c', 'engine.js': '9aba6f1a6c4f0892a1519bc6076800a824d09d441c7bcc2da39b397ab414014e'}, {'app.js': ['e3c106295314c4d753b7ef5e3b6f98a38468e744f9ca6e730597a84a9c460bda', 'fc31f6ecebf6c405211db9bc04a2b282d03984fe809aeeb64d1926243e58e423'], 'atlas64.html': ['9df18adf30233bec02fd4bbf2212cdaa3d3cb223038460a04a792f26a8f17c79', '1779b850f057aea58344ba820981896c578d3887a01801a8a103a656bea02818'], 'audit-v183.html': ['c726e483bfb920a2a60db64070ab1362f58de84d8c82801a4f7eb440fb963fc2', 'a0ecf73bf1af88f0d1dc0b6093e32db20db4c9b012bb2b565ab49a4d2c507fd9'], 'audit-v184.html': ['6f3e67d9cda83863ff82071f2f73832cc0046c0ba72ea6def10791295a3a5369', '73eaca55fa4630d9bd239bf21f3543db9f17634fae260a260f5d6b9d1c17a1f8'], 'audit57.html': ['581bd4e977d9d31cb5efe577048197e58e9df3d8d4a1e7f40fd2a3273ff857bf', '28586c269e78e8c8f83dd96fcf1b5c92f032104a9015f052d62326f0309ccdcd'], 'audit58.html': ['01de3fa378e7989f7e9097a833660378641d541d5b76ecff6b11122319b1bef3', 'bd81006a8fb928155e3f9d15256dc69e5d6027364d9dfc3d25cb6a5c14381d72'], 'automation_research.mjs': ['d271b023224ed59e60ca1562f4dd75c577fc39b07cb1b6c62a9d45964bf717e2', '1216e12390313c1f8dde3f1bf019cf0ce438a440aa5c93eb6e12dad3efe3a21b'], 'blue-retention.html': ['673d44b183d38f175ed223d3aa898e87614aa1c041de531d80efcd1ee495a555', 'afc7aa0d8c0f9d423e64e443dfddf5c615624f451e39c97960f89db8d844aef6'], 'board56.js': ['7664b45da8be62f2b03a332a0dab25f7ec34126531ba8e1b35d1c130fa482254', '4213fcdaa9ae89e7fb1ed7da0825960c14c2c2ef66cf3829231caf2866406801'], 'board66.html': ['a1fd2651ee7592e2c68a017993ba598dbd82c2ac224a43f480962da2c92df0c7', 'fe20b6eb470ea9b2f243f11af088a7df79a8f0667d4a3df042df613e45581328'], 'combo47-page.js': ['32bb7f62c5485c037fb989efb17e384eb2611753e1b638cd20bff26948fc6689', '61f4f25d709b10f458d977a4ec4993485f9a701449a9a1fe212f343af5d4a430'], 'combo47.html': ['b5de9a61e8d2b811046f03ad9f1ad201b52f36a3ebc36ef752594cabb3eb2cb8', '1ce92cf789a65b8e34b8a8fae225f3115622b962fd7205eac23b90cfb980e607'], 'compare60.html': ['014e7c40b6b79813ae86e1a542adfda19c72e17d069f6c4f769ae0e414220a68', '734cf4e5a6aae19342b795411aa8cac42889d6c1fbc24d55039e2d538408cdbc'], 'compound-lab-v187.html': ['136f56c8ecf6c8e65af0a3490957da801d96e479ecffc28527ce3e28a1c209c7', '56821f672a6d60290a844dc1d7acca4003ab2a106186728ece5ec95b7e63217b'], 'cooling-trial.html': ['fec2851e23b09d9b60ad97d14d5b5a2e490eef1641d3d6ca2249b819b4a13024', '5967b049e65c39b02d01b8133f356351082a490b515cb09ae77a0ec6df87154f'], 'decision-ui.js': ['df3b11caea55d02a5d8f6c1d5a025bae40424cf3c74982c6d29eb53bf84e149b', 'b27e0bca41f30a41ef97132c62dcc62c2cd72ad982906b5656acc748d91c6efe'], 'equal65.html': ['e464e75729b723c3fd89b6e922cb8231dd8e702518dca86948dd74d5ccfb99cb', '684476b2dbc4a64a286b1e98d0efa6381a4945c194f665516e227a1908a51e72'], 'equal65.js': ['10ee430fd4f5e654f0aeb9925bb5ad8774da9ad7b3b0aff92c99b9314f290cf2', '9866a8d8edb3cf3630545398adab4e2375e378ce5d2f770616539326d8d77417'], 'five-page.js': ['d0d383abf04d6e72a4ea28cdbb71515b282413cea99cb19f95807f614cd69d1e', 'f74a63d01065dc95bfb8e1ab105eab609943d21f349e93315f509f43ed13e5ed'], 'five.html': ['40cd5e9a568f6ab3d2e4447aa691ac2761d8f69d6f1c6506017374c84a3a1b86', '84add32c2ee4cecc1056b4e0425a514704a8c963b6db7b114aca98dc497335d1'], 'focus61.js': ['a353e1fd9fcd7690b8531fe29adb2fb6425241235553e3a0e2dbcea903278d58', 'feedc3c5617606ea48a2b5190816cd4ea3c129ffebd2fed24bcf931be877531e'], 'global-shape-review.html': ['9dd61d65c0c7b8b36db66a0372e30733a243db8d88891f0fd33b85d23c375d17', '2c7c676554d6670c1d24f23a88e9b8464354011b2956d10354aa3bfe3b109ae3'], 'index.html': ['b852621ceaaabfcc347c003afab99f40e2640de8deadd943774fa37799364616', '07fe6c5f9692e12efcc2708c84512eac0149c1ddc1e0cb21f7e7ab6af51478f1'], 'joint-validation.html': ['b5d930bf648c585c04f91218378ee41cb10be40d8567cc3f8d2cc3349b5b91b8', '9551ab7b5501a42be8f4448d48fa4b941f5005f7c2d0c1f220a2d0918836e3d9'], 'joint-view.js': ['79eaba0ef9257d916e75ce793e91ee432a15e0a34f1e4c37b687868da7154b57', '213b25b7754c9192f7c10ee53f7df5de701ed4475d3e7e0ab764cb2c2fcfd341'], 'kill-audit.html': ['3fd565ba7dc5b74819b5193ec8ae5756846f9fed6e8493391920b1ee903fb642', 'ed95ea596a34eb47a52273a51dc85e36e5f460cea01b3c7fbece6dc9c9d77df4'], 'manifest.webmanifest': ['44cd96721c21f642be400584d1cc7d1afbce93727a80d82f990cb6d3b40b3f9c', 'd08da74b1054cf64affa41c046a93d52538e658a496e51c7e334b1dce53df5b0'], 'match62.js': ['06de736b4c807b9e92ef0b5d4d74d928b38fb7dd0b9c2fc9366f1bd38c9630d8', '72f5405f8c88dc7a98515ab569d6e1bce48a8312683896b25177a2ad49305d3a'], 'method-column.html': ['2eabc576631c05a5354d3d03e82c473258c72efdab12408368b1dafc6dd3c7ee', '6ccb06fde040a6cc6084e95b4a545e8c33934cbd4ea011877d536318bf9da86f'], 'multiwindow-ui.js': ['4db9ea021dea8778acd2db78998dc5702d5a666ffac28aed55f0850350514377', 'e19dbe6fb76c320673d5838ce990d0ddbd9c663ba4cd731d6f947142921818f6'], 'optimizer-v185.html': ['81afd045dd8f9478a6659f57f8525799f7e90d098b4836e1fe44153006ac9e03', '678ee9d56c9de3d30973a7f84360a6530b08910b0f2580b0ac0b814ba4a762e3'], 'pattern-study.html': ['fcf5ad6b6e84bfc016393cb61c71da229cb85b3e05f9be9a7034701d4e87445e', '9bd19c7c16aeeb0cd218d3ded7a56eb775cbb357d7b964f020a2369420d3a658'], 'pattern-ui.js': ['114ecb501d1ff77a5fa439594fb1676d683a0af87ee4f8d436afc9030af0830c', '0408c4630ff82e9fe281589b66e758f2d3a1ac3fbec8dd99edbcea892ab1c31c'], 'pool-lab-v186.html': ['2904b8638fea828921f5dbfae72fd5ec579ee26b2b217e35ab7cdf9f9ae358a3', '2a887b2f3cdf751f8c9102c9e4227e3ab731691fb5ff79d53170f8a332dcc28d'], 'recent55.html': ['4bf4b26a4a6a6e72b2e51a1d0af8ec8d17cdf0b3ee2d00d196731d125cde9b98', '5d927f81dcc10ce6334b8ded4db7e7de508870e12f4f3f44c8c13731c5642505'], 'retention.html': ['1c3f2931ecbcf0d93c903b207beaf01c620d1c22becc1089d7ea8fa03b9d0578', '0524a233155e8fa4a9c209a47b3a2d4cdfab44f5826e0cc6c7117bc4146e9b12'], 'review-ui.js': ['15a8e2b352a331d5e734ca5c7208597546d21ad094128476b579f7a9bc9e1fa6', '2fc384b260b6711220fb639c2c600cbb54762d05f98a5b25f8a8c70a9c678439'], 'review26148.html': ['e064ffedf8cc1a65b3a4b3280483cd144aa71b7861160a54e9c3d5143dfa8cde', 'a8147e208d9ad238354fcfbcb526471821cb000b905fcf5b76585086c26fe442'], 'run63.html': ['1a6d3ce801a29a6acb54fe1251cf6f2f22ffb6c2803f4ff09161903f179d85a4', '91585a308915a46b7f8d209ef852e0f1d0f8c560e8495ff550c85cb449bd18bf'], 'selection.html': ['a49f4935acb16ad2f0a2bcb7388d62397425b2383ace60e296fe7de6d1e97422', 'c904461b70e67063440c469650010f1af55ad11755e25030ec3061b84da5cadc'], 'shape-ui.js': ['70d57f27d8dbd76abee21444512488b5612d4af72a2f2a084d94cf9769d81a81', '061323d2e6a6f7827303d1eaf3eb480a6396b501b0d710264ffd40fa67445947'], 'signals-ui.js': ['049fc7ad7f75f7b5b4a7708a7771fce7c0b3266d5a5c5e24308e6b2bdf60242e', '1f9c439333553f4e74b5fc98507a1792d6d5946f9babea7051b4bb7900e53664'], 'signals.html': ['e476dfb8b2d9dcf3bb775c71c6687c704fd5d62b3c8a1b7fc5ac50555e3ec588', '63653a094763fb82aec5dcf7307cca3590d88f7b7e61285d2ae525def8d42115'], 'source69.html': ['16785f2ffe586c84e736ac4d8d97eab0c735a0e8661dcd58c9a6e9150de2706c', '79b3bbd4fa0721fe6c50071f8190e654efb9bbfd23b353f397edf471268968b6'], 'spaced-study.html': ['212a82a01d5368407d9de74943da4e92f39e39212f6900b15161e4d782f0e65b', '7baad0e08b3dd2b1e84800a44dacdcc01028a81b3460955d145905e9b2e3fb41'], 'ssq-shrink-study.html': ['cf97a162d271044e69eac840cfd62722823ef9815634084b9c4f17a82954326d', '37dd4dd2cba9f6125eeb2e70a7cd8fe1820d9b8f2d85e16ea7c13bbf1d27c2d4'], 'ssq139-review.html': ['5cf48a7fbb6ce56a8919905b8452a9358ff540a6bd78d109c15175a6b3c1f970', '11d6d10e29e63dd943c98c8c8c06853a0b4bcd68dea1e66a64ae676953038b3a'], 'ssq148.html': ['0a64b4bb1839d863580a7d25693549650de78d8f0f74a8d413942624c6dcfcf9', 'fa91041d8c5c90ed8b2716c367a6dac5574739b2c953b27e226f68c5f77edddf'], 'stage-report.html': ['13e652704a3598d4529aefbea9e34133347fc2d54c6c9ce9f01cdc1b7aae30ca', '916849bda8f9052eca678f901ec919bebbed49e206142d7a9479b526eb48cb2a'], 'study53.html': ['390a0c590d1b9ab19e7edae65c4a697813f8a67ef1c14ed01c1b181e63df2b13', 'b689dc79a39103544ed57672b6df9dcaef2b0c10938b11bad1ff3ed85ddb3ac8'], 'sw.js': ['69765c3baf297b9ce503242fa0814927212523fc14cb15641cd4cafbeb3a8be5', '2708f928fe1811250be27cc650ff7f9a4aba2ac51773156174d800f9a97c29fb'], 'trajectory.html': ['8b03dbb116531512d35485f69df9d075057476a9cd83c800a8a43409fb4a2bf9', '8a6ff988d5908cbff77dd8956c9b139bcea4fdbf1d93e20caa825da3e72e2649'], 'view69.js': ['fb642c73f343933524a6300abb360a5083d0bfe1745f71fd5de61b944253dfc7', '937de18506926929672a20b9dc671cb38d4e82407e1adc0179c0277cd2f5d761']})
+          for n,h in guards.items():assert sha(Path(n))==h,n
+          for n,hashes in delta.items():
+           p=Path(n)
+           assert not p.is_symlink() and sha(p) in hashes,n
+           if sha(p)==hashes[1]:continue
+           s=p.read_text()
+           if p.suffix=='.html':assert 'workbench-release" content="18.70"' in s or 'workbench-release" content="'+V+'"' in s,p
+           t=s.replace('18.70',V)
+           if p.name in ['decision-ui.js','combo47-page.js','multiwindow-ui.js','review-ui.js','equal65.js','view69.js','shape-ui.js']:
+            t=t.replace('V18.69 · ','').replace('V18.69 ','').replace(' · V18.69',' · V'+V)
+           if p.name in ['app.js','index.html']:
+            t=t.replace(' / 选号规则 V18.69','').replace(' · 选号规则 V18.69','').replace('　·　选号规则 V18.69','')
+           if p.name=='focus61.js':
+            t=t.replace("选号规则 '+h(d.lock.version)+'","本期生成记录").replace('升级后已重算','此前升级后已重算').replace("　V18.69","　V"+V)
+            if 'data-origin71' not in t:t=t.replace("+archived+'</section>",'''+archived+'<details data-origin71><summary>查看选号规则与版本</summary><p>工作台 V'''+V+''' · 选号引擎 '+h(d.lock.version)+'。本次更新增加重号核查，保留原评分与原单。</p></details></section>''')
+           if p.name=='view69.js' and 'data-repeat71' not in t:
+            t=t.replace("  '<p>含三张单式共", """  '<p data-repeat71><b>与上期开奖重合的'+labels[1]+'　'+format(common(comp.extra,last.extra))+'</b>　上期 '+format(last.extra)+'。重号只作提示，不自动排除。</p><details><summary>重号规则 · 6,391 期等额比较</summary><style>.summary68 table{font-size:12px;width:100%;text-align:center;line-height:2}.summary68 th{background:#e1f2ec}</style>"""+table+"""<p>统计截至两彩第 2026148 期。双色球 3,485 期，大乐透 2,906 期。每期含主复式与三单。同注达标指至少 4 红加蓝或至少 3 前加双后。近 600 期包含在全期内。</p><p>复式避重允许单式保留蓝球。避整对只允许保留上期后区中的一个或零个。降权将上期副区分数减 0.10。多项比较后未证实稳定改善，保留原规则。中奖期数不代表盈利。</p></details>'+
+            '<p>含三张单式共""")
+           if p.name=='joint-view.js':t=t.replace("current69(rec)?'V18.69'","current69(rec)?'轮换规则'")
+           if p.name=='automation_research.mjs':t=t.replace('按 V18.69 ','按轮换规则')
+           if p.name=='focus61.js':t=t.replace('现在展示的是新版结果。','保留此前生成的轮换方案。')
+           if t!=s:p.write_text(t)
+          
+          for n,h in delta.items():assert sha(Path(n))==h[1],n
+          assert sum('workbench-release" content="'+V+'"' in p.read_text() for p in Path('.').glob('*.html'))>=35
+          PATCH
+          git diff --exit-code -- history.json research.json health.json selection-data.json
+      - name: Test updates, histories and both game rollovers
+        run: |
+          set -euo pipefail
+          python -B -m unittest -q test_reconcile_official_v183 test_v183_integration
+          node --test test_*.mjs
+      - name: Check local mobile rendering on the runner
+        run: |
+          set -euo pipefail
+          if command -v google-chrome >/dev/null 2>&1; then
+            python -m http.server 8960 --bind 127.0.0.1 >"$RUNNER_TEMP/serve62.log" 2>&1 &
+            pid=$!
+            trap 'kill "$pid" || true' EXIT
+            sleep 1
+            render_mobile(){
+              timeout 80s google-chrome --headless --disable-gpu --disable-dev-shm-usage --window-size=390,844 --user-data-dir="$RUNNER_TEMP/profile62-$1" --virtual-time-budget=10000 --dump-dom "http://127.0.0.1:8960/$2" >"$RUNNER_TEMP/m62-$1.html"
+            }
+            for game in ssq dlt; do
+              render_mobile "index-$game" "index.html?game=$game"
+            done
+            render_mobile five-ssq 'five.html?game=ssq&base=2026144'
+            render_mobile five-dlt 'five.html?game=dlt&base=2026146'
+            render_mobile trend 'index.html?game=ssq&page=trend'
+            render_mobile report ssq148.html
+            grep -q '2026148' "$RUNNER_TEMP/m62-report.html"
+            python - <<'PYTHON'
+          from html.parser import HTMLParser
+          import os,pathlib
+          class Page(HTMLParser):
+              def __init__(self,name):
+                  super().__init__()
+                  self.ids={}
+                  self.focus=[]
+                  self.shape=[]
+                  self.feed((pathlib.Path(os.environ['RUNNER_TEMP'])/('m62-'+name+'.html')).read_text())
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if 'id' in a:self.ids[a['id']]=a
+                  if tag=='section' and 'data-shape62' in a:self.shape.append((a['data-shape62'],a.get('data-base62'),a.get('data-target62')))
+                  if 'focus61' in a.get('class','').split() and 'data-ready50' in a:self.focus.append(a)
+          for game in ('ssq','dlt'):
+              screen=Page('index-'+game)
+              five=Page('five-'+game)
+              assert all(k in five.ids for k in ('period48','status48','result48')),game
+              prior,target=('2026144','2026145') if game=='ssq' else ('2026146','2026147')
+              assert (game,prior,target) in five.shape,game + ' shape review did not render for '+target
+              home=screen.ids
+              assert all(s in home for s in ('homeStatus60','trendCanvas','kill','history','focus61')), game
+              assert len(screen.focus)==1, game
+              mode=screen.focus[0]['data-ready50']
+              assert mode in ('locked','paused'), game
+              import json
+              expected=json.loads(pathlib.Path('health.json').read_text())['games'][game].get('activePlan')
+              if expected:
+                  assert mode=='locked' and screen.focus[0].get('data-ref61')==expected['id'], game + ' mismatch with current lock'
+              reasons={key for key in home if key.startswith('why61-')}
+              if mode=='locked':
+                  assert screen.focus[0].get('data-game50')==game,game
+                  counts=(33,16) if game=='ssq' else (35,12)
+                  assert reasons=={'why61-'+game+'-'+k+'-'+str(i) for k,n in zip(('main','extra'),counts) for i in range(1,n+1)}, game
+              else:
+                  assert not reasons,game
+          assert 'active' in Page('trend').ids['trend']['class'].split()
+          PYTHON
+          else
+            exit 1
+          fi
+      - name: Publish the verified release and matching data together
+        run: |
+          set -euo pipefail
+          git diff --exit-code -- seeds57.js seeds58.js
+          git add -- app.js atlas64.html audit-v183.html audit-v184.html audit57.html audit58.html automation_research.mjs blue-retention.html board56.js board66.html combo47-page.js combo47.html compare60.html compound-lab-v187.html cooling-trial.html decision-ui.js equal65.html equal65.js five-page.js five.html focus61.js global-shape-review.html index.html joint-validation.html joint-view.js kill-audit.html manifest.webmanifest match62.js method-column.html multiwindow-ui.js optimizer-v185.html pattern-study.html pattern-ui.js pool-lab-v186.html recent55.html retention.html review-ui.js review26148.html run63.html selection.html shape-ui.js signals-ui.js signals.html source69.html spaced-study.html ssq-shrink-study.html ssq139-review.html ssq148.html stage-report.html study53.html sw.js trajectory.html view69.js
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Release V18.71 repeat audit, preserve original plans'
+            git push origin HEAD:main
+          fi
+      - name: Use existing Pages publishing mode
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mode=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.build_type')
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          if [ "$mode" = legacy ]; then gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"; elif [ "$mode" != workflow ]; then echo 'Unknown Pages mode'; exit 1; fi
+      - name: Assemble Pages files
+        if: steps.pages.outputs.mode == 'workflow'
+        run: |
+          mkdir -p "$RUNNER_TEMP/lottery-site"
+          for path in *.html *.css *.js *.json *.webmanifest *.svg; do
+            if [ -f "$path" ] && [ "$path" != package.json ]; then cp "$path" "$RUNNER_TEMP/lottery-site/"; fi
+          done
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.pages.outputs.mode == 'workflow'
+        with:
+          path: ${{ runner.temp }}/lottery-site
+  deploy:
+    needs: install
+    if: needs.install.outputs.mode == 'workflow'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Publish Pages
+        id: pages
+        uses: actions/deploy-pages@v4
