@@ -1,12 +1,12 @@
 import {current69,link69} from './view69.js'
 import {audit68} from './guard68.js';
-import {researcherPlan} from './selection-engine.js?v=18.71';
+import {researcherPlan} from './selection-engine.js?v=18.73';
 /** V17 shape-first, one-compound-at-a-time research view. */
 import {pickV15,makeCompoundV15,MODE_LABELS} from './multiwindow.js?v=18.0';
 import {shapePlan,softKill,exclusionRisk,featuresOf,extraShape,SHAPE_POLICY} from './shape-engine.js?v=18.0';
 import {GAMES,pad,escapeHTML as esc,hash} from './core.js?v=18.0';
 import {selectCompound,COMPOUND_TYPES} from './decision-engine.js?v=18.49';
-import {issueContext,fmtTarget,fmtBase,statusText} from './issue-context.js?v=18.71';
+import {issueContext,fmtTarget,fmtBase,statusText} from './issue-context.js?v=18.73';
 const el=id=>document.getElementById(id);
 const modes=['analyst','veteran','trend'];
 let result=null,previousGame=null;

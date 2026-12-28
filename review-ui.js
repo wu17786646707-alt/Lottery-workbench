@@ -5,7 +5,7 @@ import {report62} from './widget62.js?v=18.68';
 import {GAMES,pad,escapeHTML as esc} from './core.js?v=18.0';
 import {settledAudit,findDrawForRecord,templateOptions,deterministicAlternatives,templateCoverage,MODE_NAMES} from './evidence.js?v=18.0';
 import {makeCompoundV15} from './multiwindow.js?v=18.0';
-import {tentativeIssue,recordStage} from './issue-context.js?v=18.71';
+import {tentativeIssue,recordStage} from './issue-context.js?v=18.73';
 const el=id=>document.getElementById(id);
 const names={ssq:'双色球',dlt:'大乐透'};
 const fmt=a=>a.map(x=>pad(x)).join(' ');
@@ -22,7 +22,7 @@ function storedAuditHTML(rec){
  const items=(rec.picks||[]).map(p=>`<tr><td>${esc(MODE_NAMES[p.mode]||p.mode)}</td><td>${p.main.filter(n=>main.has(n)).length}+${p.extra.filter(n=>extra.has(n)).length}</td></tr>`).join('');
  return `<div class="item"><strong>仓库已完成开奖核对 · 本机历史尚未齐全</strong><p class="small">真实开奖 ${esc(a.issue)}：${fmt(a.main)} + ${fmt(a.extra)}；核验标识 ${esc(a.verification||'未独立核验')}。</p><div class="v17-scroll"><table><thead><tr><th>研究员</th><th>主区+后区命中</th></tr></thead><tbody>${items}</tbody></table></div><p class="small">这只是已锁定号码与真实开奖结果的核对；暂缺开奖前基准数据，不能计算形态误差或软杀号误伤。请到“数据与备份”点击“立即同步”，再返回此页查看完整归因。</p></div>`;
 }
-import {jointCard} from './joint-view.js?v=18.71';
+import {jointCard} from './joint-view.js?v=18.73';
 function renderReview(){const c=context();if(!el('v17Record'))return;const recs=(c.publicLog?.records||[]).filter(r=>r.game===c.game).sort((a,b)=>String(b.targetDate).localeCompare(String(a.targetDate)));const choice=el('v17Record');const prior=choice.value;choice.innerHTML=recs.length?recs.map(r=>`<option value="${esc(r.id)}">目标第${esc(r.actual?.issue||tentativeIssue(r.baseIssue,r.targetDate)||'?')}期 (${esc(r.targetDate)}) · 基准第${esc(r.baseIssue)}期 · ${esc(r.status==='settled'?'已核对':recordStage(r)==='overdue'?'目标已过待同步':'待开奖')} · ${esc(r.policy||'旧版')}</option>`).join(''):'<option value="">暂无公开记录</option>';if(recs.some(r=>r.id===prior))choice.value=prior;const suitable=recs.find(r=>r.status==='settled' && findDrawForRecord(r,c.rows))||recs.find(r=>r.status==='settled')||recs.find(r=>findDrawForRecord(r,c.rows))||recs[0];if(!recs.some(r=>r.id===prior)&&suitable)choice.value=suitable.id;const rec=recs.find(r=>r.id===choice.value);const box=el('v17Audit');
 const area=el('review62')
 if(rec&&(rec.status!=='settled'||!rec.actual)){

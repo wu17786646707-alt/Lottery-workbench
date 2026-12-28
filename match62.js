@@ -1,6 +1,6 @@
 import {current69,checked69} from './view69.js'
 import {valid47,key47,consecutive47} from './combo47.js?v=18.48'
-import {board50} from './board56.js?v=18.71'
+import {board50} from './board56.js?v=18.73'
 import {drawDeadline,tentativeIssue,issueContext} from './issue-context.js'
 import {sizes62} from './shape62.js'
 const modes=['analyst','veteran','trend']

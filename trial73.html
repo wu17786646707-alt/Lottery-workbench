@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4f6f1">
+<title>开奖前同额对照 · 双彩研究室 V18.73</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f1;color:#193833;font:16px/1.64 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:760px;margin:auto;padding:24px 14px 54px}header{padding:6px 3px 16px}header a,a{color:#145a4e;text-decoration:none;font-weight:600}header small{letter-spacing:1px}h1,h2,h3,h4{margin:0;line-height:1.4}h1{font-size:28px;letter-spacing:-1px;margin-top:14px}h2{font-size:22px;margin-top:24px}h3{font-size:17px;margin-top:18px}h4{font-size:15px;margin:12px 0}small,.small,.sub,footer{font-size:13px;color:#58716b;overflow-wrap:anywhere}.sub{margin-top:7px}.muted{color:#47635c;font-size:14px}section,details.archive{border:1px solid #d9e4dc;background:white;border-radius:18px;padding:20px;margin-bottom:14px}details.archive section{border:0;padding:8px 0 0;margin:0}.line{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}em{font-size:13px;border-radius:7px;color:#146357;background:#e7f4ed;padding:4px 9px;font-style:normal;font-weight:650}p{margin:10px 0}p:last-child{margin-bottom:0}nav{display:flex;gap:4px;background:#dfebe5;border-radius:13px;padding:4px;margin:0 0 15px}nav>*{flex:1;border:none;background:none;text-align:center;color:#23554a;font:inherit;font-weight:650;border-radius:10px;padding:8px;cursor:pointer}nav [aria-pressed=true]{background:#115549;color:white}.scroll{overflow:auto;margin:10px 0 14px;-webkit-overflow-scrolling:touch}table{width:100%;border-spacing:0;font:14px/1.6 inherit;white-space:nowrap;font-size:14px}th,td{padding:9px 8px;background:white;text-align:left;border-bottom:1px solid #e5ece8}th{background:#eef5f1;color:#45675f}td:first-child,th:first-child{position:sticky;left:0;font-weight:600}details{border-top:1px solid #dee9e4}summary{cursor:pointer;font-weight:600;color:#105c50;padding:12px 1px}details.archive>summary{padding:2px}i{font-style:normal;font-weight:650;display:inline-flex;align-items:center;justify-content:center;width:clamp(23px,6.7vw,34px);height:clamp(23px,6.7vw,34px);background:#fcf0eb;color:#ae402a;border-radius:50%;font-size:clamp(12px,3.15vw,16px)}.balls{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin:9px 0 12px}.balls span{color:#879a96}i.blue{background:#e9f0fd;color:#295ca7}.notice{border-left:3px solid #ae702d;padding:9px 12px;background:#fff7e7;color:#834721;font-size:14px;margin:10px 0 16px}footer{margin-top:18px}button#reload{font:inherit;color:#0d554a;background:transparent;border:1px solid #bbd3ca;border-radius:9px;padding:4px 10px;cursor:pointer}#status{margin-bottom:12px}
+@media(max-width:430px){body{font-size:15px}main{padding:12px 10px 36px}section,details.archive{padding:15px}td,th{padding:8px 6px;font-size:13px}.balls{gap:3px}h1{font-size:25px}}@media print{body{background:white}nav,#reload{display:none}section{break-inside:avoid}.scroll{overflow:visible}td,th{font-size:11px}}
+</style></head>
+<body><main><header><div class="line"><a id="back" href="./index.html">‹ 双彩研究室</a><small>工作台 V18.73</small></div><h1>开奖前同额对照</h1><p class="muted">原单保留，模拟单独记录。每个彩种只检验一项调整。</p></header>
+<!--START--><nav><button data-game="ssq">双色球</button><button data-game="dlt">大乐透</button></nav>
+<div id="status" class="line"><span class="small" id="stamp"></span><button id="reload">刷新</button></div>
+<div id="message" aria-live="polite"></div><div id="report">正在核对原单与模拟记录…</div>
+<script type="module">
+import {report73} from './compare73.js?v=18.73'
+const $=k=>document.getElementById(k)
+let g=new URLSearchParams(location.search).get('game')==='dlt'?'dlt':'ssq',state,health,records,loading=false
+const all=document.querySelectorAll('[data-game]')
+function paint(){
+ for(const b of all)b.setAttribute('aria-pressed',b.dataset.game===g?'true':'false')
+ $('back').href='./index.html?game='+g
+ if(!state)return
+ const h=health.games[g],list=state[g],pending=list.filter(t=>!t.outcome),x=pending[0]?.frozen,r=records.find(t=>t.id===x?.reference)
+ const bad=(health.alerts||[]).some(s=>s.startsWith(g+' 对照暂停')||s.startsWith('对照登记暂停'))
+ const hide=bad||h.publication68?.hold||pending.length>1||!!x&&(!r||r.status!=='pending'||r.game!==g||r.baseIssue!==x.base.issue||h.activePlan?.id!==x.reference||x.base.issue!==h.latestIssue||h.statusCode!=='on-schedule')
+ let msg=bad?'对照记录存在冲突，暂停统计，等待核验。':h.officialError?'最近一次官方接口访问失败。保留已交叉核验的历史，待开奖后再次核对。':''
+ if(!navigator.onLine)msg='当前离线，以下是上次缓存的记录。'+msg
+ $('message').className=msg?'notice':''
+ $('message').textContent=msg
+ $('report').innerHTML=bad?'':report73(list,g,false,hide)
+ $('stamp').textContent='数据核对于 '+new Date(health.generatedAt).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})
+}
+async function load(){
+ if(loading)return
+ loading=true;$('reload').disabled=true
+ try{
+ const get=async file=>{const r=await fetch('./'+file+'.json',{cache:'no-store'});if(!r.ok)throw Error('data');return r.json()}
+ const [a,b]=await Promise.all([get('research'),get('health')])
+ if(!b.games||!a.records||a.trial73&&a.trial73.schema!=='trial73-v1')throw Error('format')
+ state=a.trial73||{ssq:[],dlt:[]};records=a.records;health=b;paint()
+ }catch{state=null;$('report').textContent='暂时无法核对研究档案，请稍后刷新。';$('stamp').textContent='';$('message').textContent=''}
+ finally{loading=false;$('reload').disabled=false}
+}
+for(const b of all)b.onclick=()=>{g=b.dataset.game;history.replaceState(null,'','?game='+g);paint()}
+$('reload').onclick=load;paint();load()
+</script><!--END-->
+<footer><strong>核对口径</strong><p>主复式内同一注至少中 4 红加蓝或 3 前加双后即达标。再多中至少一个主区号码计入更高档。整套加入三组单式，逐注核对，每期最多计一次。常规命中按双色球有蓝或至少 4 红、大乐透双后或前后合计至少 3 个统计，不计算奖金与收益。</p><p>前三份原单作为起点，之后模拟优先接续对应期自己的已核对主复式。未核验、截止后或错过登记的期次不补算。登记以北京时间为准，开奖前期号为预计值。评分用于比较，对未来中奖没有保证。</p></footer></main></body></html>

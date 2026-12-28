@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {track73,serialize73} from './trial73.mjs'
 import {RULE69,release69,makeRecord69,verify69} from './records69.js'
 import {review68} from './guard68.js'
 import {lock63,verify63} from './state63.js'
@@ -399,6 +400,12 @@ export function run(now=new Date(),root='.'){
    alerts.push('大乐透 '+diagnostics.dlt.readiness)
   }
  }
+ // Track only verified pre-draw decisions. Never overwrite a published ticket.
+ try{
+  const result=track73(existing.trial73,history,records,healthGames,now)
+  if(result.changed){existing.trial73=result.state;changed=true}
+  for(const [g,message] of Object.entries(result.errors))alerts.push(g+' 对照暂停 · '+message)
+ }catch(e){alerts.push('对照登记暂停 · '+e.message)}
  // Only append true before-the-draw records, no retrospective insertion.
  existing.records=records;existing.summary=Object.fromEntries(Object.keys(GAMES).map(g=>[g,summary(existing.records,g)]));
  existing.diagnostics=diagnostics;
@@ -409,7 +416,7 @@ export function run(now=new Date(),root='.'){
  // Update timestamp only when a real change happened; no daily meaningless commits.
  if(changed||!fs.existsSync(outputPath)){
   existing.generatedAt=now.toISOString();fs.mkdirSync(root,{recursive:true});
-  fs.writeFileSync(outputPath,JSON.stringify(existing,null,2)+'\n');
+  fs.writeFileSync(outputPath,serialize73(existing)+'\n');
  }
  return {changed,diagnostics,summary:existing.summary};
 }
