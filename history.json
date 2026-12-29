@@ -1,6 +1,6 @@
 {
   "schema": "lottery-static-v12",
-  "generatedAt": "2026-12-29T01:51:17.629Z",
+  "generatedAt": "2026-12-29T09:30:13.216759+00:00",
   "ssq": [
     {
       "issue": "2026149",
@@ -67442,6 +67442,7 @@
       ],
       "verification": "cross-checked",
       "sources": [
+        "yangxb919/lottery-data (来源声明500.com)",
         "上海体彩 26149 期开奖公告 https://www.shsportslottery.com/dlt/kjgg.html",
         "甘肃体彩 26149 期开奖公告 https://www.gstc.org.cn/newsDetail/070100/81188"
       ]
@@ -123824,19 +123825,15 @@
       "primaryOfficialError": "HTTP Error 403: Forbidden"
     },
     "dlt": {
-      "status": "26149 已按两地体彩公告核对补录，接口状态单列",
+      "status": "尚无交叉核验；官方单源补入0期；其余单源",
       "officialRows": 0,
-      "checked": 4,
+      "checked": 0,
       "conflicts": 0,
       "mirrorSource": "yangxb919/lottery-data",
       "mirrorError": "",
       "officialError": "HTTP Error 567: Unknown Status",
       "latestIssue": "2026149",
-      "rows": 2967,
-      "manual26149": [
-        "上海体彩 26149 期开奖公告 https://www.shsportslottery.com/dlt/kjgg.html",
-        "甘肃体彩 26149 期开奖公告 https://www.gstc.org.cn/newsDetail/070100/81188"
-      ]
+      "rows": 2967
     }
   },
   "quarantine": []
