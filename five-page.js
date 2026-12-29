@@ -1,12 +1,12 @@
-import {report62,bindQuery62} from './widget62.js?v=18.73'
+import {report62,bindQuery62} from './widget62.js?v=18.75'
 import {decide54,verify54,RULE54} from './live54.js'
 import {shapes51} from './audit51.js'
 import {summary49,panels49,report49} from './view49.js'
 import {metrics49} from './metrics49.js'
 import {RULE49,profile49} from './spread49.js'
-import {board50} from './board56.js?v=18.73'
+import {board50} from './board56.js?v=18.75'
 import {shapeLabels,encode,binLabel,fair48} from './dist48.js'
-import {issueContext} from './issue-context.js?v=18.73'
+import {issueContext} from './issue-context.js?v=18.75'
 import {decide49,prior48} from './five48.js'
 import {ticketBlock48,analysis48,verify48,game48,moves48} from './view48.js'
 import {score47,esc47,ticket47,combinations47,consecutive47} from './combo47.js?v=18.48'
@@ -115,7 +115,7 @@ function select(gm,base){
  if($('lossLink51'))$('lossLink51').href='./retention.html?game='+gm
  g=gm;version++;
  if(!snapshot){
-  $('home48').href='./index.html?game='+g+'&v=18.73'
+  $('home48').href='./index.html?game='+g+'&v=18.75'
   try{const url=new URL(location.href);url.searchParams.set('game',g);if(!base)url.searchParams.delete('base');window.history.replaceState(null,'',url.href)}catch{}
  }
  if($('shape51'))$('shape51').innerHTML=''

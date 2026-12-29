@@ -1,3 +1,4 @@
+import {RULE75,release75} from './source75.js'
 import {RULE69,release69} from './source69.js'
 import {review68} from './guard68.js'
 /** V17.2: explicit, read-only draw-vs-research identity.
@@ -50,8 +51,11 @@ export function scheduleContext(game,rows=[],publicLog=null,now=new Date()){
 export function issueContext(game,rows=[],publicLog=null,now=new Date()){
  const c=scheduleContext(game,rows,publicLog,now)
  // Old schedules are still replayable. Never present a stale local plan as the active policy.
+ const expected=+now>=release75?RULE75:RULE69
+ if(+now>=release75&&c.canRecommend&&(!c.record||publicLog.records.filter(x=>x.game===game&&x.status==='pending').length!==1))
+   return {...c,canRecommend:false,record:null,update70:'未取得唯一本期记录，请同步后再核对。'}
  if(+now>=release69&&c.canRecommend&&c.record&&
-   (c.record.policy!==RULE69||c.record.joint?.rule!==RULE69||Date.parse(c.record.createdAt)>+now||
+   (c.record.policy!==expected||c.record.joint?.rule!==expected||Date.parse(c.record.createdAt)>+now||
     c.targetDate!==nextRegularDate(game,c.baseDate))){
   return {...c,canRecommend:false,record:null,update70:'本期尚未同步到当前选号规则。请点同步，旧档仅供核对。'}
  }

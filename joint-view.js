@@ -1,4 +1,4 @@
-import {current69,checked69,link69} from './view69.js'
+import {draw75,current69,checked69,link69} from './view69.js'
 import {review68} from './guard68.js';
 import {shapes51} from './audit51.js'
 import {notice48} from './view48.js';
@@ -10,7 +10,7 @@ import {poolReview} from './pool-review.js';
 import {outerAudit} from './outer-audit.js';
 import {traceHTML,rearRationale,removalDiagnosis,compoundComparison} from './shrink-audit.js';
 import {escapeHTML} from './core.js';
-import {tentativeIssue,recordStage} from './issue-context.js?v=18.73';
+import {tentativeIssue,recordStage} from './issue-context.js?v=18.75';
 const esc=x=>escapeHTML(String(x));
 const nums=a=>a.map(n=>String(n).padStart(2,'0')).join(' ')||'—';
 const ticket=p=>nums(p.main)+' ＋ '+nums(p.extra);
@@ -44,7 +44,7 @@ function leadCard(rec,rows,header,flow){
       const outline=['主大底','主精选'].map((label,i)=>'<p>'+label+'　'+ticket(j.stages[i])+hit(j.stages[i],i)+'</p>').join('')
       return '<article class="item lead-board">'+header+draw+outline+tickets.map(render).join('')+
         '<p>一套主复式与三张单式。共 '+(fee/2)+' 种不同整注，基本投注一倍 '+fee+' 元。</p>'+
-        link69(rec.game)+(actual?'':copy)+flow+'</article>'
+        link69(rec.game,rec)+(actual?'':copy)+flow+'</article>'
     }
     const steps=j.review.panel.map((c,i)=>'<details><summary>'+'ABC'[i]+' 逐层核对</summary>'+c.map((u,k)=>'<p>'+['大底','精选',i?'个人小池':'主复式',j.retention?'最终单式':'独立单式'][k]+'　'+ticket(u)+hit(u,k===3?1:0)+'</p>').join('')+'</details>').join('');
     return '<article class="item lead-board">'+header+draw+tickets.map(render).join('')+(j.retention?'<details><summary>原选号规则的五项评分基准</summary>'+shapes51(rec.game,j)+'</details>':notice48(rec))+copy+(j.lab56?.meta.replace?'<p>A 单式从补位精选选取，不受主复式号码限制。对照小池不计额外投注。</p>':'')+(flow||steps)+
@@ -141,7 +141,7 @@ export function jointCard(rec,rows=[],flow=''){
  const j=rec.joint,stages=j.stages,ssq=rec.game==='ssq',actual=rec.actual;
  const header='<p>'+esc(ssq?'双色球':'大乐透')+' · '+esc(rec.actual?.issue||tentativeIssue(rec.baseIssue,rec.targetDate))+' 期 · '+esc(rec.targetDate)+' · 基准 '+esc(rec.baseIssue)+' · 版本 '+esc(rec.revision||1)+'</p>';
  if(j.lead){
-   const tag=current69(rec)?'轮换规则':j.lab56?'V18.56':j.lab54?'V18.54':j.lab52?'V18.52':j.retention?'V18.51':j.five?'V'+esc(j.five.v):j.review.choices?'V18.44':'V18.43';
+   const tag=draw75(rec)?'V18.75 · 按开奖评分':current69(rec)?'V18.69 · 历史轮换规则':j.lab56?'V18.56':j.lab54?'V18.54':j.lab52?'V18.52':j.retention?'V18.51':j.five?'V'+esc(j.five.v):j.review.choices?'V18.44':'V18.43';
    const identity=String(rec.id).startsWith('历史模拟')?'历史模拟':'记录 '+esc(rec.id||'');
    return leadCard(rec,rows,header+'<small>'+tag+' · '+identity+'</small>',flow);
  }

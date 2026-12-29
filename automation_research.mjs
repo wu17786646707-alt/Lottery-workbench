@@ -1,5 +1,7 @@
 #!/usr/bin/env node
+import {paired74} from './paired74.mjs'
 import {track73,serialize73} from './trial73.mjs'
+import {RULE75,release75,makeRecord75,verify75} from './records75.js'
 import {RULE69,release69,makeRecord69,verify69} from './records69.js'
 import {review68} from './guard68.js'
 import {lock63,verify63} from './state63.js'
@@ -107,6 +109,11 @@ export function run(now=new Date(),root='.'){
   for(const rec of records.filter(x=>x.game===game&&x.status==='pending')){
    const draw=rows.find(d=>d.issue>rec.baseIssue&&d.date===rec.targetDate);
    if(draw){
+    if((rec.policy===RULE75||rec.joint?.rule===RULE75)&&
+       (rows[rows.indexOf(draw)+1]?.issue!==rec.baseIssue||!verify75(rec,rows.slice(rows.indexOf(draw)+1)))){
+     alerts.push(game+' 开奖评分原单与基期不一致，暂缓结算')
+     continue
+    }
     if((rec.policy===RULE69||rec.joint?.rule===RULE69)&&
        (rows[rows.indexOf(draw)+1]?.issue!==rec.baseIssue||!verify69(rec,rows.slice(rows.indexOf(draw)+1),records))){
      alerts.push(game+' 原始轮换记录与基期不一致，暂缓结算')
@@ -227,6 +234,8 @@ export function run(now=new Date(),root='.'){
   // a verified, older, pending plan for the current pre-draw window. Keep the
   // original byte-for-byte (as JSON) apart from active and settled records.
   if(+now>=release69){
+   const modern75=+now>=release75
+   const policy=modern75?RULE75:RULE69, check=modern75?verify75:verify69, create=modern75?makeRecord75:makeRecord69
    const key=diagnostics[game]
    try{
     const pending=records.filter(r=>r.game===game&&r.status==='pending')
@@ -238,18 +247,20 @@ export function run(now=new Date(),root='.'){
      const r=priorRecord
      if(r.baseIssue!==latest.issue||r.actual||r.outcome||r.firstSettledAt||!(Date.parse(r.createdAt)<=+now)||
         !r.id||records.filter(t=>t.id===r.id).length!==1)throw Error('原记录时间、基期或编号异常')
-     if(r.policy===RULE69||r.joint?.rule===RULE69){
-      if(!verify69(r,rows,records))throw Error('当前版本已有记录未通过核验')
+     if(r.policy===policy||r.joint?.rule===policy){
+      if(!check(r,rows,records))throw Error('当前版本已有记录未通过核验')
       verify62(r,rows)
       key.readiness='已核对当前规则，同期不重复生成'
       health.activePlan={id:r.id,rule:r.policy,baseIssue:r.baseIssue,targetDate:target,createdAt:r.createdAt}
       continue
      }
-     if(r.policy!==RULE56||!verify56(r,rows)||(existing.superseded||[]).some(t=>t.id===r.id))
+     const migrated=modern75&&r.policy===RULE69&&r.joint?.rule===RULE69&&verify69(r,rows,records)
+     if(migrated)verify62(r,rows)
+     if((!migrated&&(r.policy!==RULE56||!verify56(r,rows)))||(existing.superseded||[]).some(t=>t.id===r.id))
        throw Error('无法确认旧版原档，保留待核对')
     }
-    const fresh=makeRecord69(game,rows,target,now,records)
-    if(!verify69(fresh,rows,records)||records.some(r=>r.id===fresh.id))throw Error('新记录无法独立复算或编号重复')
+    const fresh=create(game,rows,target,now,records)
+    if(!check(fresh,rows,records)||records.some(r=>r.id===fresh.id))throw Error('新记录无法独立复算或编号重复')
     fresh.shape62=lock62(fresh,rows)
     verify62(fresh,rows)
     if(priorRecord){
@@ -259,7 +270,7 @@ export function run(now=new Date(),root='.'){
     }else records.push(fresh)
     changed=true
     health.activePlan={id:fresh.id,rule:fresh.policy,baseIssue:fresh.baseIssue,targetDate:target,createdAt:fresh.createdAt}
-    key.readiness=priorRecord?'开奖前已按轮换规则重算，旧版另存':'已按轮换规则生成本期方案'
+    key.readiness=(modern75?'已按开奖历史评分，历史推荐不干预':'按旧版规则生成')+(priorRecord?'，原单另存':'')
    }catch(e){
     key.readiness='本期未能核对，保留历史，不回退旧规则。'+e.message
     alerts.push(game+' '+key.readiness)
@@ -402,8 +413,11 @@ export function run(now=new Date(),root='.'){
  }
  // Track only verified pre-draw decisions. Never overwrite a published ticket.
  try{
-  const result=track73(existing.trial73,history,records,healthGames,now)
+  const result=track73(existing.trial73,history,records,healthGames,now,existing.superseded||[])
   if(result.changed){existing.trial73=result.state;changed=true}
+  const fixed=paired74(existing.paired74,result.state,history,healthGames,now,result.errors)
+  if(fixed.changed){existing.paired74=fixed.state;changed=true}
+  alerts.push(...fixed.alerts)
   for(const [g,message] of Object.entries(result.errors))alerts.push(g+' 对照暂停 · '+message)
  }catch(e){alerts.push('对照登记暂停 · '+e.message)}
  // Only append true before-the-draw records, no retrospective insertion.

@@ -274,3 +274,5 @@ if __name__ == '__main__':
     run()
     from recovery56 import update as supplement56
     supplement56(DEST)
+    from cross74 import update74
+    update74(DEST)

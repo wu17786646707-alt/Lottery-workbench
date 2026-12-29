@@ -1,12 +1,12 @@
-import {current69,link69} from './view69.js'
+import {draw75,current69,link69} from './view69.js'
 import {audit68} from './guard68.js';
-import {researcherPlan} from './selection-engine.js?v=18.73';
+import {researcherPlan} from './selection-engine.js?v=18.75';
 /** V17 shape-first, one-compound-at-a-time research view. */
 import {pickV15,makeCompoundV15,MODE_LABELS} from './multiwindow.js?v=18.0';
 import {shapePlan,softKill,exclusionRisk,featuresOf,extraShape,SHAPE_POLICY} from './shape-engine.js?v=18.0';
 import {GAMES,pad,escapeHTML as esc,hash} from './core.js?v=18.0';
 import {selectCompound,COMPOUND_TYPES} from './decision-engine.js?v=18.49';
-import {issueContext,fmtTarget,fmtBase,statusText} from './issue-context.js?v=18.73';
+import {issueContext,fmtTarget,fmtBase,statusText} from './issue-context.js?v=18.75';
 const el=id=>document.getElementById(id);
 const modes=['analyst','veteran','trend'];
 let result=null,previousGame=null;
@@ -56,7 +56,7 @@ function render(){if(!result)return;const r=result,c=context();if(r.game!==c.gam
   return;
  }
  const theory=r.game==='ssq'?17721088:21425712;
- el('v16Primary').innerHTML=`<div class="v16-primary-top"><strong>${current69(r)?'共用主复式 · ':esc(MODE_LABELS[selected])+'的'}${esc(template)}复式</strong><span class="tag">仅一组 · ${p.bets}注 · ${p.cost}元</span></div>${balls(p)}${shapeHTML(p,true)}<p class="small">${esc(current69(r)?'基于分段评分、缩水和轮换':pick.single.shapePlan?.reason||'基于形态研究')}。${isInside48(pick.single,p)}${esc(p.origin||'策略覆盖')}，不需要另外购买重复单式。</p><p class="small">公平随机下，这一组复式覆盖 ${p.bets} 种开奖结果，对应一等奖概率约 ${(p.bets/theory*100).toFixed(6)}%，与任何其他${p.bets}注不重复的组合相同。</p><p class="${eligible?'footnote':'v16-warning'}">${eligible?`预算上限${budget}元，可覆盖这${p.cost}元的方案；剩余金额${budget-p.cost}元不会自动加注。`:`预算上限${budget}元，小于${p.cost}元：本页不产生可选的复式主方案，不提示你加预算。`}</p><details><summary>展开主展示复式的逐球依据</summary><div class="v16-explain-grid">${lineEx(p)}</div></details>`;
+ el('v16Primary').innerHTML=`<div class="v16-primary-top"><strong>${current69(r)?'共用主复式 · ':esc(MODE_LABELS[selected])+'的'}${esc(template)}复式</strong><span class="tag">仅一组 · ${p.bets}注 · ${p.cost}元</span></div>${balls(p)}${shapeHTML(p,true)}<p class="small">${esc(draw75(r)?'按开奖分段评分与组合条件缩水，历史推荐不参与':current69(r)?'基于分段评分、缩水和轮换':pick.single.shapePlan?.reason||'基于形态研究')}。${isInside48(pick.single,p)}${esc(p.origin||'策略覆盖')}，不需要另外购买重复单式。</p><p class="small">公平随机下，这一组复式覆盖 ${p.bets} 种开奖结果，对应一等奖概率约 ${(p.bets/theory*100).toFixed(6)}%，与任何其他${p.bets}注不重复的组合相同。</p><p class="${eligible?'footnote':'v16-warning'}">${eligible?`预算上限${budget}元，可覆盖这${p.cost}元的方案；剩余金额${budget-p.cost}元不会自动加注。`:`预算上限${budget}元，小于${p.cost}元：本页不产生可选的复式主方案，不提示你加预算。`}</p><details><summary>展开主展示复式的逐球依据</summary><div class="v16-explain-grid">${lineEx(p)}</div></details>`;
  el('v16Select').disabled=!eligible;el('v16Copy').disabled=!eligible;el('v16Export').disabled=!eligible;
  if(current69(r)){
   el('v16Alternatives').textContent='本期三张单式共用同一组原始主复式，只计一次。修改结构属于本机转换，原档不变。'

@@ -1,10 +1,10 @@
 import {current69,link69} from './view69.js'
 import {audit68} from './guard68.js';
-import {researcherPlan} from './selection-engine.js?v=18.73';
+import {researcherPlan} from './selection-engine.js?v=18.75';
 /* V15 mobile multi-window research report UI. No purchase functionality. */
 import {factTable,patterns,pickV15,makeCompoundV15,backtestV15,WINDOWS,MODE_LABELS,MW_POLICY} from './multiwindow.js?v=18.0';
 import {GAMES,pad,hash,escapeHTML as E} from './core.js?v=18.0';
-import {issueContext,fmtTarget,fmtBase,statusText} from './issue-context.js?v=18.73';
+import {issueContext,fmtTarget,fmtBase,statusText} from './issue-context.js?v=18.75';
 const $=id=>document.getElementById(id);
 let report=null,oldKey='',lastBacktest=null;
 function stage(c){return c.issue68??issueContext(c.game,c.rows,c.publicLog)}
@@ -61,7 +61,7 @@ function render(){status();renderFacts();
  if(report&&!stage(ctx()).canRecommend){report=null;oldKey='';$('v15Picks').textContent='目标开奖时间已过但数据尚未同步，本机旧候选已暂停展示，请更新真实历史开奖后再生成。';}if(report&&oldKey!==keyOf(ctx())){report=null;lastBacktest=null;$('v15Picks').innerHTML='<p class="sub">彩种、历史数据或参数已改变，请点击“生成三位研究员的本期报告”重新生成。</p>';$('v15BacktestResult').textContent='';}}
 function run(){try{ensureReport();render();renderPicks();$('v15Run').textContent='已生成本期研究报告（可重新生成）'}catch(e){$('v15Picks').textContent='无法生成：'+e.message}}
 function textReport(){const r=ensureReport();
- if(current69(r))return [GAMES[r.game].name+' · '+fmtTarget(stage(ctx()))+' · V18.73','主复式 '+fmt(r.picks[0].compound),...r.picks.map((p,i)=>'单式 '+'ABC'[i]+' '+fmt(p.single))].join('\n')
+ if(current69(r))return [GAMES[r.game].name+' · '+fmtTarget(stage(ctx()))+' · V18.75','主复式 '+fmt(r.picks[0].compound),...r.picks.map((p,i)=>'单式 '+'ABC'[i]+' '+fmt(p.single))].join('\n')
  return `${r.game==='ssq'?'双色球':'大乐透'} · 目标${fmtTarget(stage(ctx()))} · 基准${r.baseIssue}期 · ${r.policy}\n`+r.picks.map(p=>`${MODE_LABELS[p.mode]}\n单式 ${fmt(p.single)}\n复式 ${p.compound?fmt(p.compound)+'（'+p.compound.bets+'注/'+p.compound.cost+'元）':'暂停展示'}`).join('\n\n')+'\n历史统计评分不等于下一期开出概率。'}
 function copy(){try{const content=textReport();if(navigator.clipboard?.writeText)navigator.clipboard.writeText(content).then(()=>{$('v15Run').textContent='号码已复制'}).catch(()=>alert('复制失败，请使用导出JSON或长按号码复制'));else alert('浏览器不支持快捷复制，请使用导出JSON')}catch(e){alert(e.message)}}
 function importCoverage(){try{const r=ensureReport(),txt=r.picks.map(x=>fmt(x.single)).join('\n');

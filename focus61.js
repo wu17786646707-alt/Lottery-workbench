@@ -1,4 +1,4 @@
-import {current69,evidence69,link69,method69,summary69} from './view69.js'
+import {draw75,current69,evidence69,link69,method69,summary69} from './view69.js'
 // The current screen reads a single published record. Candidate pools are not entries.
 import {home63} from './state63.js'
 import {reasons61} from './reason61.js'
@@ -100,13 +100,19 @@ function why(g,r){
 }
 function version70(d,rec){
  const clock=new Date(Date.parse(rec.createdAt)+8*3600000).toISOString().slice(5,16).replace('T',' ')
- const prev=d.former,rep=rec.replaces
+ const prev=d.former,rep=rec.replaces,modern=draw75(rec)
+ const oldTitle=['大底','精选','主复式','单式 A','单式 B','单式 C']
+ const current=[...d.lock.panel[0].slice(0,3),...d.lock.singles]
+ const diff=(old,nw)=>keys.map((k,j)=>{
+  const gone=old[k].filter(n=>!nw[k].includes(n)),added=nw[k].filter(n=>!old[k].includes(n))
+  return gone.length||added.length?words[d.g][j+1]+' '+(list(gone)||'无')+' → '+(list(added)||'无'):''
+ }).filter(Boolean).join('，')||'号码相同'
  const archived=rep&&prev?'<details class="fold61" data-archive70><summary>升级前的记录 · '+h(prev.version)+' · 仅供核对</summary><div>'+
   '<p>旧编号 '+h(rep.id)+' 已归档，不再计入当期统计。已保存或已购买的号码不会改变。</p>'+
-  [...prev.panel[0].slice(0,3),...prev.singles].map((t,i)=>'<p><b>'+['原大底','原精选','原复式','原单式 A','原单式 B','原单式 C'][i]+'</b>　'+h(plain(t))+'</p>').join('')+'</div></details>':''
- return '<section class="tile61 version70" data-policy70="'+h(rec.policy)+'"><header><h3>本期生成记录</h3><span>'+(rep?'此前升级后已重算':'已按当前规则生成')+'</span></header>'+
+  [...prev.panel[0].slice(0,3),...prev.singles].map((t,i)=>'<p><b>原'+oldTitle[i]+'</b>　'+h(plain(t))+'<br>本期变化　'+h(diff(t,current[i]))+'</p>').join('')+'</div></details>':rep?'<p class="fine61">升级前记录尚未通过核对，请同步后再查看差异。</p>':''
+ return '<section class="tile61 version70" data-policy70="'+h(rec.policy)+'"><header><h3>选号规则 '+h(d.lock.version)+'</h3><span>'+(rep?'升级后已重算':'本期已生成')+'</span></header>'+
   '<p class="fine61">基于 '+h(display(d.g,rec.baseIssue))+' 期 · 北京时间 '+h(clock)+' 生成 · 编号 '+h(rec.id)+'</p>'+
-  (rep?'<p class="fine61">保留此前生成的轮换方案。旧单单独保留，已购票以票面为准。</p>':'')+archived+'<details data-origin71><summary>查看选号规则与版本</summary><p>工作台 V18.73 · 选号引擎 '+h(d.lock.version)+'。此处为原单的生成规则。独立模拟在「开奖前同额对照」核对，不改变原单。</p></details></section>'
+  (rep?'<p class="fine61">升级前的原单另存，已购票以票面为准。</p>':'')+archived+'<details data-origin71><summary>查看选号规则与版本</summary><p>工作台 V18.75 · 选号引擎 '+h(d.lock.version)+'。'+(modern?'正式选号只读取开奖数据，同一套号码可以连续入选。':'这里按当期原单核对，保留原有轮换规则。')+'独立试验不改变原单。</p></details></section>'
 }
 function current61(d,rows,rec,report){
  const g=d.g,p=d.lock,rotating=current69(rec),name=words[g][0]
@@ -116,12 +122,12 @@ function current61(d,rows,rec,report){
  if(!r.ok)return '<div class="tile61"><h2>等待核对</h2><p>'+h(r.error)+'</p></div>'
  const [big,mid,c]=p.panel[0]
  const info=h(name)+' · '+h(d.id)+' 期'
- const text=[info+(rotating?'　V18.73':'')+'　原单 '+h(d.ref),'主复式  '+plain(c),...p.singles.map((t,i)=>'单式 '+'ABC'[i]+'  '+plain(t))].join('\n')
- const desc='<p class="hint61">'+h(r.intro)+'</p><details class="fold61"><summary>权重、分区和换号规则</summary><div>'+r.method.map(x=>'<p>'+h(x)+'</p>').join('')+'</div></details>'
+ const text=[info+(rotating?'　'+h(p.version):'')+'　原单 '+h(d.ref),'主复式  '+plain(c),...p.singles.map((t,i)=>'单式 '+'ABC'[i]+'  '+plain(t))].join('\n')
+ const desc='<p class="hint61">'+h(r.intro)+'</p><details class="fold61"><summary>评分权重、分区和同注覆盖</summary><div>'+r.method.map(x=>'<p>'+h(x)+'</p>').join('')+'</div></details>'
  const shapes='<details class="fold61"><summary>上期到下期 · 两区形态估计</summary>'+preview62(g,rows,rec)+'</details>'
  const path='<section class="tile61 path61"><header><h3>选号依据</h3><span>截至 '+h(display(g,d.latest.issue))+' 期</span></header>'+(rotating?'':home63(g,rows,rec))+desc+shapes+notePrime(g,[big,mid,c,...p.singles],rows)+'</section>'
  return '<div class="focus61" data-ready50="locked" data-game50="'+g+'" data-ref61="'+h(d.ref)+'">'+
- '<header class="issue61"><div><div>'+h(d.date)+'　·　'+(rotating?'工作台 V18.73':'原单 '+h(d.ref))+'</div><h2>'+info+'</h2></div><b>'+(rotating?'本期已核验':'研究原档')+'</b></header>'+(rotating?version70(d,rec)+summary69(rec,d.latest,c,p.tickets,p.unique):summary68(report))+
+ '<header class="issue61"><div><div>'+h(d.date)+'　·　'+(rotating?'工作台 V18.75':'原单 '+h(d.ref))+'</div><h2>'+info+'</h2></div><b>'+(rotating?'本期已核验':'研究原档')+'</b></header>'+(rotating?version70(d,rec)+summary69(rec,d.latest,c,p.tickets,p.unique):summary68(report))+
  '<div class="layout61"><div class="main61">'+
  card('主大底',titleOf(big),pool(g,big)+'<p class="fine61">点号码查看入选、落选与评分依据。</p>')+
  card('主精选',titleOf(mid),pool(g,mid))+

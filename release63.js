@@ -24,7 +24,7 @@
     if(valid(active?.dataset.game))return active.dataset.game
     if(find('#gameDlt.selected'))return 'dlt'
     if(find('#gameSsq.selected'))return 'ssq'
-    const selected=find('select#game,select#studyGame')?.value
+    const selected=find('select#game,select#studyGame,select#game69')?.value
     if(valid(selected))return selected
     if(/^(#test|#recent|#)(dlt|ssq)$/.test(location.hash))return location.hash.slice(-3)
     return params().get('game')

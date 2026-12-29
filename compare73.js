@@ -29,7 +29,7 @@ export function card73(item,preview=false,hide=false){
  const same=delta[2][1]==='相同'
  const label=o?'已核对':preview?'离线留档':Date.now()>=when(z)?'待核对':'已登记'
  const heading='<div class="line"><strong>'+name(g)+' · '+esc(z.targetIssue)+'</strong><em>'+label+'</em></div>'
- if(hide&&!o)return '<section>'+heading+'<p>当前数据与公开状态未对齐，暂停展示待开奖明细。请刷新后查看。</p></section>'
+ if(hide&&!o)return '<section>'+heading+'<p>旧试验尚未核对。请以本期工作台的最新记录为准。</p></section>'
  let detail='<div class="sub">'+esc(z.targetDate)+'　·　基于 '+esc(z.base.issue)+' 期　·　原单 '+esc(z.reference)+'</div>'
  detail+='<h2>'+(same?'主复式相同':'主复式有变化')+'</h2>'
  detail+='<div class="small">'+(same?'两组共用以下主复式':'开奖前原方案')+'</div>'+balls(orig.plan.comp)
@@ -51,14 +51,14 @@ export function report73(entries,g,preview=false,hide=false){
  const settled=entries.filter(z=>z.outcome),count=(key,set,stat)=>settled.filter(t=>t.outcome[key][set][stat]>0).length
  const history=entries.slice().reverse()
  const size=g==='ssq'?'8+2 与三组单式，59 注共 118 元':'7+3 与三组单式，66 注共 132 元'
- let out='<section><div class="line"><strong>'+name(g)+' · 同额对照</strong><em>'+settled.length+' 期已核对</em></div><p>'+size+'。<br>模拟只作记录，无需增加一份支出。</p>'
+ let out='<section><div class="line"><strong>'+name(g)+' · 历史同额对照</strong><em>'+settled.length+' 期已核对</em></div><p>'+size+'。<br>模拟只作记录，无需增加一份支出。</p>'
  if(settled.length){
   out+=table(['按期统计','原单','模拟'],[['主复式达标','compound','goal'],['主复式更高档','compound','higher'],['整套达标','whole','goal'],['整套常规命中','whole','basic'],['整套头奖','whole','jackpot']].map(([n,set,k])=>[n,count('original',set,k),count('candidate',set,k)]))
   const only=(x,y)=>settled.filter(t=>t.outcome[x].compound.goal&&!t.outcome[y].compound.goal).length
   out+='<p class="small">主复式仅模拟达标 '+only('candidate','original')+' 期，仅原单达标 '+only('original','candidate')+' 期。不同方案命中不能拼接。</p>'
  }else out+='<p class="small">暂无开奖前登记并完成核对的期次。历史回测单独存放，不计入这里。</p>'
  out+='</section>'
- if(!entries.length)return out+'<section>本彩种暂无登记。只在原单通过核验且仍未开奖时登记，不补录已开奖期次。</section>'
+ if(!entries.length)return out+'<section>本彩种没有换版前的登记记录。</section>'
  if(!entries.some(t=>!t.outcome))out+='<section>当前暂无待开奖的登记。下方为已核对记录。</section>'
  return out+history.map((t,i)=>i?'<details class="archive"><summary>'+esc(t.frozen.targetDate)+' · '+esc(t.frozen.targetIssue)+' 期</summary>'+card73(t,preview,hide)+'</details>':card73(t,preview,hide)).join('')
 }

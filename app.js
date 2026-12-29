@@ -1,17 +1,17 @@
-import {current69,link69} from './view69.js'
+import {draw75,current69,link69} from './view69.js'
 import {audit68} from './guard68.js';
 import {mountTrend62} from './trend62.js';
-import {render61,wire61} from './focus61.js?v=18.73';
-import {board50,copy50} from './board56.js?v=18.73';
-import {mountPatterns} from './pattern-ui.js?v=18.73';
+import {render61,wire61} from './focus61.js?v=18.75';
+import {board50,copy50} from './board56.js?v=18.75';
+import {mountPatterns} from './pattern-ui.js?v=18.75';
 import {wideTrend} from './wide-trend.js';
-import {stageFlow} from './stage-flow.js?v=18.73';
-import {jointCard} from './joint-view.js?v=18.73';
-import {researcherPlan} from './selection-engine.js?v=18.73';
+import {stageFlow} from './stage-flow.js?v=18.75';
+import {jointCard} from './joint-view.js?v=18.75';
+import {researcherPlan} from './selection-engine.js?v=18.75';
 import {VERSION,POLICY,GAMES,pad,numsText,escapeHTML as E,hash,loadState,saveState,storageName,mergeDraws,auditIssues,parseCSV,parseBackup,fullBackup,downloadFile,syncData,syncLocalHistoryFirst,safeTicket,safeRecord,safeCompound,normalizeDraw} from './core.js?v=18.0';
 import {pick,stats,shape,classifyKill,rollingBacktest,evaluateKills,sensitivity,scoreLabel,hit,nextDraw,summarizePred,makeCompound,compoundHit,rollingCompoundBacktest,historicPatterns,repeatAndAdjacent} from './engine.js?v=18.0';
 import {pickV15,makeCompoundV15,backtestV15} from './multiwindow.js?v=18.0';
-import {issueContext,fmtTarget,fmtBase,statusText,tentativeIssue,recordStage} from './issue-context.js?v=18.73';
+import {issueContext,fmtTarget,fmtBase,statusText,tentativeIssue,recordStage} from './issue-context.js?v=18.75';
 import {selectCompound,validateCompound,COMPOUND_TYPES} from './decision-engine.js?v=18.49';
 import {exactCoverage} from './evidence.js?v=18.0';
 const el=id=>document.getElementById(id);const gameNames=Object.keys(GAMES);
@@ -297,7 +297,7 @@ function renderAll(){gameBar50();renderHealth();renderToday50();const nav48=el('
  renderIssueBanner();el('homeCandidateList').innerHTML=researchCardsHTML();el('freshnessStatus').textContent=rows.length&&meta.stale?'⚠ 最近记录可能滞后，请到数据中心核验官方开奖':rows.length?'依据已收录真实数据生成':'请先同步历史开奖记录';
  const done=records.map(rec=>({rec,draw:nextDraw(ui.state.draws[rec.game],rec.baseIssue)}));const matched=done.filter(x=>x.draw).length;el('homeResearch').innerHTML=`<p><strong>下一目标：${E(fmtTarget(currentIssue()))}</strong>。以下本机锁定与 GitHub 公开提前研究档案彼此独立。</p><p><strong>${records.length}</strong> 份本机研究快照，<strong>${matched}</strong> 份已可核对下一期开奖。</p><p class="sub">本机时间锁定不可作第三方防篡改证明；历史模拟战绩不会混进实盘成绩。</p>`;
  el('boardMainLabel').textContent=r.mainName+'（选'+r.mainCount+'个）';el('boardExtraLabel').textContent=r.extraName+'（选'+r.extraCount+'个）';el('storeLabel').textContent=storageName();el('storageNotice').textContent=`当前持久化方式：${storageName()}。请定期导出完整备份。更新网页前先备份；清除 Safari 网站数据可能丢失本机研究档案。`;
- renderPublicLog();el('syncSummary').textContent=ui.state.meta.status||'尚未同步';el('versionInfo').textContent=`工作台 V18.73，开奖前按当前规则生成，已开奖记录保持原样 / 走势连线与整注核验 / ${storageName()}；前端同步为打开网页后尝试。`;renderPage();}
+ renderPublicLog();el('syncSummary').textContent=ui.state.meta.status||'尚未同步';el('versionInfo').textContent=`工作台 V18.75，开奖前按当前规则生成，已开奖记录保持原样 / 走势连线与整注核验 / ${storageName()}；前端同步为打开网页后尝试。`;renderPage();}
 function renderPatternStats(){
  const rows=getRows();if(!el('patternStats'))return;
  if(rows.length<31){el('patternStats').textContent='至少需要31期才能比较重号和连号';return}
@@ -532,7 +532,7 @@ function renderCharts(rows){const back=ui.game==='ssq'?'蓝球':'后区',titles=
 function renderSensitivity(rows){
  const c=currentIssue();
  if(!c.canRecommend){el('sensitivity').textContent=c.message68||'本期原档待核对。';return}
- if(current69(c.record)){el('sensitivity').innerHTML='<p>本期已按三个 10 期窗口和主复式历史统一评分。参数对照只看历史，避免显示第二套本期号码。</p>'+link69(c.game);return}
+ if(current69(c.record)){el('sensitivity').innerHTML='<p>'+(draw75(c.record)?'本期按三个 10 期窗口与斜连信号评分，历史推荐不参与。':'本期按三个 10 期窗口和主复式历史统一评分。')+'参数对照只看历史，避免显示第二套本期号码。</p>'+link69(c.game,c.record);return}
  if(rows.length<30){el('sensitivity').textContent='需要至少30期历史数据';return}const sets=sensitivity(rows,ui.game,'trend');const ref=sets.find(x=>x.window===60)||sets[0];el('sensitivity').innerHTML=sets.map(x=>`<div class="item"><strong>走势窗口 ${x.window} 期</strong><p class="small">${E(numsText(x.main))} + ${E(numsText(x.extra))}</p><p class="small">相较 ${ref.window} 期：主区改选 ${E(numsText(x.main.filter(n=>!ref.main.includes(n))))||'无'}；后区改选 ${E(numsText(x.extra.filter(n=>!ref.extra.includes(n))))||'无'}。</p></div>`).join('')+'<p class="footnote">短窗与长窗的出现次数不同会改变走势评分和结果；这说明参数敏感性，不是确定的走势规律。</p>'}
 function renderCompare(){const p=ui.generated;if(p.length<2)return;const common=p[0].main.filter(n=>p[1].main.includes(n));el('researchCompare').innerHTML=`<div class="item"><h4>本期研究员分歧</h4><p class="small">A 与 B 主区共同选择：${common.length?numsText(common):'无'}；不同选择分别是 ${numsText(p[0].main.filter(n=>!common.includes(n)))} 和 ${numsText(p[1].main.filter(n=>!common.includes(n)))}。</p><p class="small">A 强调统计评分，B 强调组合结构；意见一致不代表概率提升。</p></div>`}
 async function importCsvText(text){try{if(text.length>6e6)throw Error('CSV 超过6MB，请分批导入');const parsed=parseCSV(text);const out=[];for(const g of gameNames){const m=mergeDraws(ui.state.draws[g],parsed.out[g],g,{source:'手动 CSV'});ui.state.draws[g]=m.rows;ui.state.meta.quarantine.push(...m.quarantine);out.push(`${GAMES[g].name} 新增${m.report.added}条、冲突${m.report.conflicts}条`)}ui.state.meta.quarantine=ui.state.meta.quarantine.slice(-150);await persist();renderAll();el('csvImportResult').textContent=out.join('；')+`；格式异常 ${parsed.errors.length} 条。`+parsed.errors.slice(0,4).join('；');notify('导入处理完毕，冲突数据不会覆盖现有开奖记录')}catch(e){notify('导入失败：'+e.message,true)}}
@@ -615,6 +615,6 @@ async function init(){
   try{renderAll()}catch(renderError){console.error('启动备用界面也失败',renderError)}
   notify('页面初始化异常，请尝试“同步”；原有 GitHub 开奖文件未删除。'+e.message,true);
  }
- if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js?v=18.73').catch(()=>{});
+ if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js?v=18.75').catch(()=>{});
 }
 init();

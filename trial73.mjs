@@ -2,6 +2,8 @@
 import {createHash} from 'node:crypto'
 import {build69,rank69,RULE69} from './source69.js'
 import {verify69} from './records69.js'
+import {verify62} from './model62.js'
+import {RULE75,verify75} from './records75.js'
 import {choose,extras,supplements,by,group,ids} from './helpers73.mjs'
 import {combinations47,valid47,consecutive47} from './combo47.js'
 import {tentativeIssue,drawDeadline} from './issue-context.js'
@@ -107,7 +109,29 @@ function resolve(item,ref,d,now){
   Date.parse(now)>=drawDeadline(g,z.targetDate)&&Date.parse(now)>=Date.parse(ref.firstSettledAt),'开奖待核验或与预登记期次不一致')
  return {actual:cut(d),at:now,original:measure73(z.original.plan,g,d),candidate:measure73(z.candidate.plan,g,d)}
 }
-export function track73(previous,history,records,health,now=new Date()){
+// Keep frozen trial inputs attached to their original ticket. On migration
+// the archived ticket stays pending and immutable. Its replacement supplies
+// only a verified settlement time and draw, never the trial's numbers.
+function trialSource(z,rows,records,archived){
+ const choices=records.filter(r=>r.game===z.game&&r.targetDate===z.targetDate)
+ const copies=archived.filter(r=>r.id===z.reference)
+ need(choices.length===1,'原单冲突')
+ const live=choices[0]
+ if(live.id===z.reference){
+  need(!copies.length,'原单重复')
+  return {ref:live,settlement:live,history:rows}
+ }
+ const ref=copies[0],i=rows.findIndex(t=>t.issue===z.base.issue)
+ need(copies.length===1&&i>=0&&ref?.game===z.game&&ref.targetDate===z.targetDate&&
+  ref.baseIssue===z.base.issue&&ref.status==='pending'&&ref.policy===RULE69&&
+  live.policy===RULE75&&live.baseIssue===ref.baseIssue&&live.replaces?.id===ref.id&&
+  live.replaces.policy===ref.policy&&live.replaces.createdAt===ref.createdAt&&
+  Date.parse(live.createdAt)>=Date.parse(z.at)&&verify75(live,rows,records),'历史原单与替换记录不符')
+ const history=rows.slice(i)
+ verify62(ref,history)
+ return {ref,settlement:live,history}
+}
+export function track73(previous,history,records,health,now=new Date(),archived=[]){
  const state=structuredClone(previous??{schema:'trial73-v1',ssq:[],dlt:[]})
  need(state.schema==='trial73-v1'&&['ssq','dlt'].every(g=>Array.isArray(state[g])),'模拟数据格式错误')
  const errors={},at=now.toISOString()
@@ -119,25 +143,24 @@ export function track73(previous,history,records,health,now=new Date()){
     const z=item.frozen
     need(z.game===g&&z.release===version&&item.id===digest(z)&&!seen.has(z.targetIssue)&&z.targetIssue>(checked.at(-1)?.frozen.targetIssue||'')&&Date.parse(z.at)<=+now,'登记重复或内容已变更')
     seen.add(z.targetIssue)
-    const choices=records.filter(r=>r.game===g&&r.targetDate===z.targetDate),ref=choices[0]
-    need(choices.length===1&&ref.id===z.reference,'原单冲突')
+    const {ref,settlement,history:past}=trialSource(z,rows,records,archived)
+    need(same(z,freeze(ref,past,records,checked,z.at)),'原单或历史已变更，暂停核对')
     if(item.outcome){
      const d=rows.find(t=>t.issue===z.targetIssue)
      need(item.outcomeDigest===digest(item.outcome)&&Date.parse(item.outcome.at)<=+now&&
-      same(item.outcome,resolve(item,ref,d,item.outcome.at)),'已结算记录冲突')
+      same(item.outcome,resolve(item,settlement,d,item.outcome.at)),'已结算记录冲突')
     }else{
-     need(same(z,freeze(ref,rows,records,checked,z.at)),'原单或历史已变更，暂停核对')
      const i=rows.findIndex(t=>t.issue===z.base.issue)
-     if(ref.status==='settled'||i>0){
-      item.outcome=resolve(item,ref,rows[i-1],at)
+     if(settlement.status==='settled'||i>0){
+      item.outcome=resolve(item,settlement,rows[i-1],at)
       item.outcomeDigest=digest(item.outcome)
-     }else need(ref.status==='pending'&&i===0,'原单状态异常')
+     }else need(settlement.status==='pending'&&i===0,'原单状态异常')
     }
     checked.push(item)
    }
    const ref=live?.activePlan, pending=a.filter(t=>!t.outcome)
    need(pending.length<=1,'同一彩种存在多份待核对记录')
-   if(ref&&live.statusCode==='on-schedule'&&!live.publication68?.hold&&+now<drawDeadline(g,ref.targetDate)){
+   if(ref&&ref.rule===RULE69&&live.statusCode==='on-schedule'&&!live.publication68?.hold&&+now<drawDeadline(g,ref.targetDate)){
     const list=records.filter(r=>r.game===g&&r.status==='pending'),r=list[0]
     need(list.length===1&&r.id===ref.id&&r.createdAt===ref.createdAt&&r.targetDate===ref.targetDate&&
       r.baseIssue===ref.baseIssue&&r.baseIssue===rows[0].issue&&live.latestIssue===r.baseIssue&&rows[0].verification==='cross-checked'&&
