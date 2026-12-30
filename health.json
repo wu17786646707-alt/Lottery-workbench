@@ -1,6 +1,6 @@
 {
   "schema": "lottery-health-v1",
-  "generatedAt": "2026-12-30T09:17:42.411Z",
+  "generatedAt": "2026-12-30T20:50:51.877Z",
   "games": {
     "ssq": {
       "latestIssue": "2026150",
@@ -9,7 +9,7 @@
       "sourceRows": 3547,
       "independentlyVerified": 49,
       "sourceVerification": "cross-checked",
-      "lastCheckAt": "2026-12-30T09:17:42.411Z",
+      "lastCheckAt": "2026-12-30T20:50:51.877Z",
       "firstObservedAt": "2026-12-29T21:25:55.804Z",
       "statusCode": "on-schedule",
       "delayDays": 0,
@@ -26,34 +26,34 @@
       }
     },
     "dlt": {
-      "latestIssue": "2026149",
-      "latestDate": "2026-12-28",
-      "expectedBySchedule": "2026-12-28",
-      "sourceRows": 2967,
+      "latestIssue": "2026150",
+      "latestDate": "2026-12-30",
+      "expectedBySchedule": "2026-12-30",
+      "sourceRows": 2968,
       "independentlyVerified": 4,
-      "sourceVerification": "cross-checked",
-      "lastCheckAt": "2026-12-30T09:17:42.411Z",
-      "firstObservedAt": "2026-12-29T01:51:18.127Z",
+      "sourceVerification": "official-only",
+      "lastCheckAt": "2026-12-30T20:50:51.877Z",
+      "firstObservedAt": "2026-12-30T20:50:51.877Z",
       "statusCode": "on-schedule",
       "delayDays": 0,
       "freshness": "最新开奖覆盖常规日程",
-      "settlement": "已核对26条，暂无逾期待核对记录",
+      "settlement": "已核对27条，暂无逾期待核对记录",
       "officialError": "HTTP Error 567: Unknown Status",
       "mirrorError": "",
       "activePlan": {
-        "id": "23d0bc52",
+        "id": "87f4571f",
         "rule": "research-v18.75-draw",
-        "baseIssue": "2026149",
-        "targetDate": "2026-12-30",
-        "createdAt": "2026-12-29T01:51:18.127Z"
+        "baseIssue": "2026150",
+        "targetDate": "2027-01-02",
+        "createdAt": "2026-12-30T20:50:51.877Z"
       },
       "publication68": {
         "hold": false,
         "flags": [],
         "reasons": [],
-        "overlap": 2,
+        "overlap": 1,
         "min": 0,
-        "max": 2,
+        "max": 1,
         "m": 7,
         "b": 3,
         "odd": 1,
@@ -61,9 +61,9 @@
         "pairs": 3,
         "compound": 63,
         "distribution": [
-          3,
-          30,
-          30,
+          18,
+          45,
+          0,
           0,
           0,
           0

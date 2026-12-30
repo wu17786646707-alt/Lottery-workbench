@@ -1,6 +1,6 @@
 {
   "schema": "lottery-static-v12",
-  "generatedAt": "2026-12-30T09:17:40.405563+00:00",
+  "generatedAt": "2026-12-30T20:50:49.507396+00:00",
   "ssq": [
     {
       "issue": "2026150",
@@ -67447,6 +67447,25 @@
   ],
   "dlt": [
     {
+      "issue": "2026150",
+      "date": "2026-12-30",
+      "main": [
+        2,
+        5,
+        23,
+        32,
+        35
+      ],
+      "extra": [
+        8,
+        9
+      ],
+      "sources": [
+        "上海体彩 第26150期开奖公告 https://www.shsportslottery.com/dlt/kjgg.html"
+      ],
+      "verification": "official-only"
+    },
+    {
       "issue": "2026149",
       "date": "2026-12-28",
       "main": [
@@ -123852,8 +123871,15 @@
       "mirrorSource": "yangxb919/lottery-data",
       "mirrorError": "",
       "officialError": "HTTP Error 567: Unknown Status",
-      "latestIssue": "2026149",
-      "rows": 2967
+      "latestIssue": "2026150",
+      "rows": 2968,
+      "supplement56": {
+        "issue": "2026150",
+        "sources": [
+          "上海体彩 第26150期开奖公告 https://www.shsportslottery.com/dlt/kjgg.html"
+        ],
+        "time": "2026-12-30T20:50:46.112169+00:00"
+      }
     }
   },
   "quarantine": []
