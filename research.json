@@ -1,6 +1,6 @@
 {
   "schema": "lottery-public-research-v1",
-  "generatedAt": "2026-12-30T20:50:52.497Z",
+  "generatedAt": "2026-12-31T20:59:23.721Z",
   "records": [
     {
       "id": "d9fc9018",
@@ -184402,7 +184402,7 @@
       "id": "c2bfc181",
       "game": "ssq",
       "policy": "research-v18.75-draw",
-      "status": "pending",
+      "status": "settled",
       "createdAt": "2026-12-29T21:25:55.804Z",
       "targetDate": "2026-12-31",
       "baseIssue": "2026150",
@@ -186545,6 +186545,363 @@
         "cost": 56,
         "source": "GitHub Actions before-draw public record",
         "explain": "只使用已开奖的10/30/60/120期频率，软杀号减分而非禁止；分数不是开奖概率。"
+      },
+      "jointHits": [
+        {
+          "main": [
+            5,
+            15,
+            16,
+            17,
+            22
+          ],
+          "extra": [
+            8
+          ]
+        },
+        {
+          "main": [
+            5,
+            15,
+            16,
+            17,
+            22
+          ],
+          "extra": [
+            8
+          ]
+        },
+        {
+          "main": [
+            17
+          ],
+          "extra": []
+        },
+        {
+          "main": [
+            5,
+            15,
+            22
+          ],
+          "extra": [
+            8
+          ]
+        }
+      ],
+      "firstSettledAt": "2026-12-31T20:59:22.765Z",
+      "outcome": {
+        "analyst": {
+          "main": 3,
+          "extra": 1
+        },
+        "veteran": {
+          "main": 2,
+          "extra": 0
+        },
+        "trend": {
+          "main": 2,
+          "extra": 0
+        },
+        "random": {
+          "main": 2,
+          "extra": 0
+        }
+      },
+      "actual": {
+        "issue": "2026151",
+        "date": "2026-12-31",
+        "main": [
+          5,
+          15,
+          16,
+          17,
+          22,
+          31
+        ],
+        "extra": [
+          8
+        ],
+        "verification": "cross-checked"
+      },
+      "grade62": {
+        "main": {
+          "actual": {
+            "odd": "4:2",
+            "big": "3:3",
+            "sum": "92–111",
+            "span": "25–29",
+            "zone": "1:4:1",
+            "prime": "3:3:0",
+            "road": "1:3:2"
+          },
+          "hits": {
+            "odd": false,
+            "big": true,
+            "sum": true,
+            "span": true,
+            "zone": false,
+            "prime": false,
+            "road": false
+          },
+          "joint": false
+        },
+        "extra": {
+          "actual": {
+            "odd": "0:1",
+            "big": "0:1",
+            "sum": "08",
+            "span": null,
+            "zone": "0:1:0",
+            "prime": "0:1:0",
+            "road": "0:0:1"
+          },
+          "hits": {
+            "odd": false,
+            "big": false,
+            "sum": false,
+            "zone": false,
+            "prime": true,
+            "road": false
+          },
+          "joint": false
+        }
+      },
+      "audit": {
+        "game": "ssq",
+        "policy": "research-v18.75-draw",
+        "baseIssue": "2026150",
+        "targetDate": "2026-12-31",
+        "actualIssue": "2026151",
+        "actualShape": {
+          "head": 5,
+          "tail": 31,
+          "zones": [
+            1,
+            4,
+            1
+          ],
+          "odd": 4,
+          "large": 3,
+          "sum": 106,
+          "span": 26,
+          "repeat": 2,
+          "adj": 2,
+          "neighbor": 3,
+          "diagonal": 1
+        },
+        "byMode": {
+          "analyst": {
+            "hitMain": 3,
+            "hitExtra": 1,
+            "predicted": {
+              "head": 4,
+              "tail": 29,
+              "zones": [
+                2,
+                3,
+                1
+              ],
+              "odd": 4,
+              "large": 3,
+              "sum": 96,
+              "span": 25,
+              "repeat": 2,
+              "adj": 2,
+              "neighbor": 1,
+              "diagonal": 1
+            },
+            "errors": {
+              "head": 1,
+              "tail": 2,
+              "zonesL1": 2,
+              "sum": 10,
+              "span": 1,
+              "odd": 0,
+              "large": 0,
+              "repeat": 0,
+              "adj": 0,
+              "neighbor": 2,
+              "diagonal": 0
+            },
+            "softKills": null,
+            "wasPredictedBeforeDraw": true
+          },
+          "veteran": {
+            "hitMain": 2,
+            "hitExtra": 0,
+            "predicted": {
+              "head": 9,
+              "tail": 32,
+              "zones": [
+                2,
+                2,
+                2
+              ],
+              "odd": 3,
+              "large": 3,
+              "sum": 111,
+              "span": 23,
+              "repeat": 2,
+              "adj": 2,
+              "neighbor": 2,
+              "diagonal": 1
+            },
+            "errors": {
+              "head": 4,
+              "tail": 1,
+              "zonesL1": 4,
+              "sum": 5,
+              "span": 3,
+              "odd": 1,
+              "large": 0,
+              "repeat": 0,
+              "adj": 0,
+              "neighbor": 1,
+              "diagonal": 0
+            },
+            "softKills": null,
+            "wasPredictedBeforeDraw": true
+          },
+          "trend": {
+            "hitMain": 2,
+            "hitExtra": 0,
+            "predicted": {
+              "head": 2,
+              "tail": 30,
+              "zones": [
+                2,
+                2,
+                2
+              ],
+              "odd": 3,
+              "large": 4,
+              "sum": 107,
+              "span": 28,
+              "repeat": 1,
+              "adj": 1,
+              "neighbor": 1,
+              "diagonal": 1
+            },
+            "errors": {
+              "head": 3,
+              "tail": 1,
+              "zonesL1": 4,
+              "sum": 1,
+              "span": 2,
+              "odd": 1,
+              "large": 1,
+              "repeat": 1,
+              "adj": 1,
+              "neighbor": 2,
+              "diagonal": 0
+            },
+            "softKills": null,
+            "wasPredictedBeforeDraw": true
+          },
+          "random": {
+            "hitMain": 2,
+            "hitExtra": 0,
+            "predicted": {
+              "head": 5,
+              "tail": 20,
+              "zones": [
+                2,
+                4,
+                0
+              ],
+              "odd": 2,
+              "large": 2,
+              "sum": 82,
+              "span": 15,
+              "repeat": 2,
+              "adj": 0,
+              "neighbor": 2,
+              "diagonal": 0
+            },
+            "errors": {
+              "head": 0,
+              "tail": 11,
+              "zonesL1": 2,
+              "sum": 24,
+              "span": 11,
+              "odd": 2,
+              "large": 1,
+              "repeat": 0,
+              "adj": 2,
+              "neighbor": 1,
+              "diagonal": 1
+            },
+            "softKills": null,
+            "wasPredictedBeforeDraw": true
+          }
+        },
+        "verified": "cross-checked",
+        "note": "旧版本无赛前软杀号记录的项目显示未记录，不得事后补算为提前预测。形态误差是事后审计而非中一等奖概率。"
+      },
+      "compoundOutcome": {
+        "analyst": {
+          "mainHits": 1,
+          "extraHits": 0,
+          "distributions": [
+            {
+              "main": 0,
+              "extra": 0,
+              "tickets": 14
+            },
+            {
+              "main": 1,
+              "extra": 0,
+              "tickets": 42
+            }
+          ],
+          "total": 56
+        },
+        "veteran": {
+          "mainHits": 1,
+          "extraHits": 0,
+          "distributions": [
+            {
+              "main": 0,
+              "extra": 0,
+              "tickets": 14
+            },
+            {
+              "main": 1,
+              "extra": 0,
+              "tickets": 42
+            }
+          ],
+          "total": 56
+        },
+        "trend": {
+          "mainHits": 1,
+          "extraHits": 0,
+          "distributions": [
+            {
+              "main": 0,
+              "extra": 0,
+              "tickets": 14
+            },
+            {
+              "main": 1,
+              "extra": 0,
+              "tickets": 42
+            }
+          ],
+          "total": 56
+        },
+        "random": {
+          "mainHits": 0,
+          "extraHits": 0,
+          "distributions": [
+            {
+              "main": 0,
+              "extra": 0,
+              "tickets": 56
+            }
+          ],
+          "total": 56
+        }
       }
     },
     {
@@ -188681,32 +189038,2181 @@
         "source": "GitHub Actions before-draw public record",
         "explain": "只使用已开奖的10/30/60/120期频率，软杀号减分而非禁止；分数不是开奖概率。"
       }
+    },
+    {
+      "id": "3a9251d2",
+      "game": "ssq",
+      "policy": "research-v18.75-draw",
+      "status": "pending",
+      "createdAt": "2026-12-31T20:59:22.765Z",
+      "targetDate": "2027-01-03",
+      "baseIssue": "2026151",
+      "window": 3548,
+      "revision": 1,
+      "revisionKey": "80027784",
+      "joint": {
+        "rule": "research-v18.75-draw",
+        "lead": "analyst",
+        "stages": [
+          {
+            "main": [
+              1,
+              2,
+              4,
+              5,
+              6,
+              7,
+              9,
+              10,
+              13,
+              14,
+              15,
+              16,
+              17,
+              19,
+              21,
+              22,
+              26,
+              27,
+              28,
+              29,
+              30,
+              32,
+              33
+            ],
+            "extra": [
+              3,
+              8,
+              10,
+              11,
+              12,
+              13
+            ]
+          },
+          {
+            "main": [
+              2,
+              4,
+              5,
+              9,
+              10,
+              15,
+              16,
+              17,
+              21,
+              22,
+              26,
+              27,
+              29,
+              30,
+              32
+            ],
+            "extra": [
+              3,
+              8,
+              12,
+              13
+            ]
+          },
+          {
+            "main": [
+              2,
+              9,
+              10,
+              15,
+              17,
+              27,
+              30,
+              32
+            ],
+            "extra": [
+              3,
+              12
+            ]
+          },
+          {
+            "main": [
+              4,
+              5,
+              16,
+              21,
+              22,
+              29
+            ],
+            "extra": [
+              8
+            ]
+          }
+        ],
+        "review": {
+          "panel": [
+            [
+              {
+                "main": [
+                  1,
+                  2,
+                  4,
+                  5,
+                  6,
+                  7,
+                  9,
+                  10,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  19,
+                  21,
+                  22,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  32,
+                  33
+                ],
+                "extra": [
+                  3,
+                  8,
+                  10,
+                  11,
+                  12,
+                  13
+                ]
+              },
+              {
+                "main": [
+                  2,
+                  4,
+                  5,
+                  9,
+                  10,
+                  15,
+                  16,
+                  17,
+                  21,
+                  22,
+                  26,
+                  27,
+                  29,
+                  30,
+                  32
+                ],
+                "extra": [
+                  3,
+                  8,
+                  12,
+                  13
+                ]
+              },
+              {
+                "main": [
+                  2,
+                  9,
+                  10,
+                  15,
+                  17,
+                  27,
+                  30,
+                  32
+                ],
+                "extra": [
+                  3,
+                  12
+                ]
+              },
+              {
+                "main": [
+                  4,
+                  5,
+                  16,
+                  21,
+                  22,
+                  29
+                ],
+                "extra": [
+                  8
+                ]
+              }
+            ],
+            [
+              {
+                "main": [
+                  1,
+                  2,
+                  4,
+                  5,
+                  6,
+                  7,
+                  9,
+                  10,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  19,
+                  21,
+                  22,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  32,
+                  33
+                ],
+                "extra": [
+                  3,
+                  8,
+                  10,
+                  11,
+                  12,
+                  13
+                ]
+              },
+              {
+                "main": [
+                  2,
+                  4,
+                  5,
+                  9,
+                  10,
+                  15,
+                  16,
+                  17,
+                  21,
+                  22,
+                  26,
+                  27,
+                  29,
+                  30,
+                  32
+                ],
+                "extra": [
+                  3,
+                  8,
+                  12,
+                  13
+                ]
+              },
+              {
+                "main": [
+                  2,
+                  9,
+                  10,
+                  15,
+                  17,
+                  27,
+                  30,
+                  32
+                ],
+                "extra": [
+                  3,
+                  12
+                ]
+              },
+              {
+                "main": [
+                  5,
+                  10,
+                  15,
+                  17,
+                  26,
+                  30
+                ],
+                "extra": [
+                  10
+                ]
+              }
+            ],
+            [
+              {
+                "main": [
+                  1,
+                  2,
+                  4,
+                  5,
+                  6,
+                  7,
+                  9,
+                  10,
+                  13,
+                  14,
+                  15,
+                  16,
+                  17,
+                  19,
+                  21,
+                  22,
+                  26,
+                  27,
+                  28,
+                  29,
+                  30,
+                  32,
+                  33
+                ],
+                "extra": [
+                  3,
+                  8,
+                  10,
+                  11,
+                  12,
+                  13
+                ]
+              },
+              {
+                "main": [
+                  2,
+                  4,
+                  5,
+                  9,
+                  10,
+                  15,
+                  16,
+                  17,
+                  21,
+                  22,
+                  26,
+                  27,
+                  29,
+                  30,
+                  32
+                ],
+                "extra": [
+                  3,
+                  8,
+                  12,
+                  13
+                ]
+              },
+              {
+                "main": [
+                  2,
+                  9,
+                  10,
+                  15,
+                  17,
+                  27,
+                  30,
+                  32
+                ],
+                "extra": [
+                  3,
+                  12
+                ]
+              },
+              {
+                "main": [
+                  2,
+                  9,
+                  21,
+                  22,
+                  27,
+                  32
+                ],
+                "extra": [
+                  13
+                ]
+              }
+            ]
+          ]
+        },
+        "gold": [],
+        "exclusions": {
+          "game": "ssq",
+          "method": "cold",
+          "baseIssue": "2026151",
+          "window": 30,
+          "main": [
+            {
+              "number": 8,
+              "frequency": 1,
+              "miss": 12,
+              "lowerBound": false,
+              "reason": "近30期出现1次，按低频排序"
+            }
+          ],
+          "extra": [
+            {
+              "number": 4,
+              "frequency": 0,
+              "miss": 32,
+              "lowerBound": false,
+              "reason": "近30期出现0次，按低频排序"
+            }
+          ]
+        }
+      },
+      "columnSourceByMode": {
+        "analyst": {
+          "main": [
+            1,
+            2,
+            4,
+            5,
+            6,
+            7,
+            9,
+            10,
+            13,
+            14,
+            15,
+            16,
+            17,
+            19,
+            21,
+            22,
+            26,
+            27,
+            28,
+            29,
+            30,
+            32,
+            33
+          ],
+          "extra": [
+            3,
+            8,
+            10,
+            11,
+            12,
+            13
+          ]
+        },
+        "veteran": {
+          "main": [
+            1,
+            2,
+            4,
+            5,
+            6,
+            7,
+            9,
+            10,
+            13,
+            14,
+            15,
+            16,
+            17,
+            19,
+            21,
+            22,
+            26,
+            27,
+            28,
+            29,
+            30,
+            32,
+            33
+          ],
+          "extra": [
+            3,
+            8,
+            10,
+            11,
+            12,
+            13
+          ]
+        },
+        "trend": {
+          "main": [
+            1,
+            2,
+            4,
+            5,
+            6,
+            7,
+            9,
+            10,
+            13,
+            14,
+            15,
+            16,
+            17,
+            19,
+            21,
+            22,
+            26,
+            27,
+            28,
+            29,
+            30,
+            32,
+            33
+          ],
+          "extra": [
+            3,
+            8,
+            10,
+            11,
+            12,
+            13
+          ]
+        }
+      },
+      "goldByMode": {
+        "analyst": [],
+        "veteran": [],
+        "trend": []
+      },
+      "stagesByMode": {
+        "analyst": [
+          {
+            "main": [
+              2,
+              4,
+              5,
+              9,
+              10,
+              15,
+              16,
+              17,
+              21,
+              22,
+              26,
+              27,
+              29,
+              30,
+              32
+            ],
+            "extra": [
+              3,
+              8,
+              12,
+              13
+            ]
+          },
+          {
+            "main": [
+              2,
+              9,
+              10,
+              15,
+              17,
+              27,
+              30,
+              32
+            ],
+            "extra": [
+              3,
+              12
+            ]
+          },
+          {
+            "main": [
+              4,
+              5,
+              16,
+              21,
+              22,
+              29
+            ],
+            "extra": [
+              8
+            ]
+          }
+        ],
+        "veteran": [
+          {
+            "main": [
+              2,
+              4,
+              5,
+              9,
+              10,
+              15,
+              16,
+              17,
+              21,
+              22,
+              26,
+              27,
+              29,
+              30,
+              32
+            ],
+            "extra": [
+              3,
+              8,
+              12,
+              13
+            ]
+          },
+          {
+            "main": [
+              2,
+              9,
+              10,
+              15,
+              17,
+              27,
+              30,
+              32
+            ],
+            "extra": [
+              3,
+              12
+            ]
+          },
+          {
+            "main": [
+              5,
+              10,
+              15,
+              17,
+              26,
+              30
+            ],
+            "extra": [
+              10
+            ]
+          }
+        ],
+        "trend": [
+          {
+            "main": [
+              2,
+              4,
+              5,
+              9,
+              10,
+              15,
+              16,
+              17,
+              21,
+              22,
+              26,
+              27,
+              29,
+              30,
+              32
+            ],
+            "extra": [
+              3,
+              8,
+              12,
+              13
+            ]
+          },
+          {
+            "main": [
+              2,
+              9,
+              10,
+              15,
+              17,
+              27,
+              30,
+              32
+            ],
+            "extra": [
+              3,
+              12
+            ]
+          },
+          {
+            "main": [
+              2,
+              9,
+              21,
+              22,
+              27,
+              32
+            ],
+            "extra": [
+              13
+            ]
+          }
+        ]
+      },
+      "primaryCompoundMode": "analyst",
+      "compoundDecision": "一份主复式，三张单式独立补位。研究员页复用同一份主复式。",
+      "picks": [
+        {
+          "mode": "analyst",
+          "label": "数据研究员 A",
+          "main": [
+            4,
+            5,
+            16,
+            21,
+            22,
+            29
+          ],
+          "extra": [
+            8
+          ],
+          "snapshot": {
+            "baseIssue": "2026151",
+            "window": 3548,
+            "policy": "research-v18.75-draw",
+            "seed": "research-v18.75-draw|analyst|2026151",
+            "hash": "1e8e3fc3",
+            "mainCount": 6,
+            "extraCount": 1,
+            "compound": false
+          },
+          "explanations": [
+            {
+              "kind": "main",
+              "number": 4,
+              "observed": 6,
+              "expected": 5.454545454545454,
+              "miss": 3,
+              "score": 0.466666667,
+              "reason": "近三段各出现 2 / 1 / 3 次，排序第 16 位。历史推荐不影响评分。同一期分散覆盖。"
+            },
+            {
+              "kind": "main",
+              "number": 5,
+              "observed": 7,
+              "expected": 5.454545454545454,
+              "miss": 0,
+              "score": 0.54,
+              "reason": "近三段各出现 3 / 2 / 2 次，排序第 9 位。历史推荐不影响评分。同一期分散覆盖。"
+            },
+            {
+              "kind": "main",
+              "number": 16,
+              "observed": 5,
+              "expected": 5.454545454545454,
+              "miss": 0,
+              "score": 0.473333333,
+              "reason": "近三段各出现 1 / 2 / 2 次，连续期斜连加 0.04，排序第 14 位。历史推荐不影响评分。同一期分散覆盖。"
+            },
+            {
+              "kind": "main",
+              "number": 21,
+              "observed": 7,
+              "expected": 5.454545454545454,
+              "miss": 8,
+              "score": 0.516666667,
+              "reason": "近三段各出现 2 / 4 / 1 次，排序第 11 位。历史推荐不影响评分。同一期分散覆盖。"
+            },
+            {
+              "kind": "main",
+              "number": 22,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 0,
+              "score": 0.566666667,
+              "reason": "近三段各出现 4 / 2 / 2 次，排序第 6 位。历史推荐不影响评分。同一期分散覆盖。"
+            },
+            {
+              "kind": "main",
+              "number": 29,
+              "observed": 6,
+              "expected": 5.454545454545454,
+              "miss": 3,
+              "score": 0.466666667,
+              "reason": "近三段各出现 2 / 1 / 3 次，排序第 15 位。历史推荐不影响评分。同一期分散覆盖。"
+            },
+            {
+              "kind": "extra",
+              "number": 8,
+              "observed": 5,
+              "expected": 1.875,
+              "miss": 0,
+              "score": 0.415,
+              "reason": "近三段各出现 3 / 2 / 0 次，排序第 2 位。历史推荐不影响评分。同一期分散覆盖。"
+            }
+          ],
+          "pattern": {
+            "repeat": 3,
+            "adjacent": 2
+          },
+          "bets": 1,
+          "cost": 2,
+          "summary": "副区采用与主复式不同的组合，单式独立。",
+          "shapePlan": null,
+          "shapeActual": null,
+          "softKills": null
+        },
+        {
+          "mode": "veteran",
+          "label": "经验研究员 B",
+          "main": [
+            5,
+            10,
+            15,
+            17,
+            26,
+            30
+          ],
+          "extra": [
+            10
+          ],
+          "snapshot": {
+            "baseIssue": "2026151",
+            "window": 3548,
+            "policy": "research-v18.75-draw",
+            "seed": "research-v18.75-draw|veteran|2026151",
+            "hash": "1e8e3fc3",
+            "mainCount": 6,
+            "extraCount": 1,
+            "compound": false
+          },
+          "explanations": [
+            {
+              "kind": "main",
+              "number": 5,
+              "observed": 7,
+              "expected": 5.454545454545454,
+              "miss": 0,
+              "score": 0.54,
+              "reason": "近三段各出现 3 / 2 / 2 次，排序第 9 位。历史推荐不影响评分。同一期分散覆盖。"
+            },
+            {
+              "kind": "main",
+              "number": 10,
+              "observed": 12,
+              "expected": 5.454545454545454,
+              "miss": 4,
+              "score": 0.656666667,
+              "reason": "近三段各出现 3 / 5 / 4 次，排序第 1 位。历史推荐不影响评分。同一期分散覆盖。"
+            },
+            {
+              "kind": "main",
+              "number": 15,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 0,
+              "score": 0.544047619,
+              "reason": "近三段各出现 5 / 2 / 1 次，排序第 8 位。历史推荐不影响评分。同一期分散覆盖。"
+            },
+            {
+              "kind": "main",
+              "number": 17,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 0,
+              "score": 0.606666667,
+              "reason": "近三段各出现 4 / 2 / 2 次，连续期斜连加 0.04，排序第 2 位。历史推荐不影响评分。同一期分散覆盖。"
+            },
+            {
+              "kind": "main",
+              "number": 26,
+              "observed": 5,
+              "expected": 5.454545454545454,
+              "miss": 16,
+              "score": 0.325,
+              "reason": "近三段各出现 0 / 2 / 3 次，排序第 25 位。历史推荐不影响评分。同一期分散覆盖。"
+            },
+            {
+              "kind": "main",
+              "number": 30,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 7,
+              "score": 0.581666667,
+              "reason": "近三段各出现 2 / 2 / 4 次，连续期斜连加 0.04，排序第 3 位。历史推荐不影响评分。同一期分散覆盖。"
+            },
+            {
+              "kind": "extra",
+              "number": 10,
+              "observed": 2,
+              "expected": 1.875,
+              "miss": 6,
+              "score": 0.25,
+              "reason": "近三段各出现 1 / 1 / 0 次，排序第 3 位。历史推荐不影响评分。同一期分散覆盖。"
+            }
+          ],
+          "pattern": {
+            "repeat": 3,
+            "adjacent": 0
+          },
+          "bets": 1,
+          "cost": 2,
+          "summary": "副区采用与主复式不同的组合，单式独立。",
+          "shapePlan": null,
+          "shapeActual": null,
+          "softKills": null
+        },
+        {
+          "mode": "trend",
+          "label": "走势图独立选号 C",
+          "main": [
+            2,
+            9,
+            21,
+            22,
+            27,
+            32
+          ],
+          "extra": [
+            13
+          ],
+          "snapshot": {
+            "baseIssue": "2026151",
+            "window": 3548,
+            "policy": "research-v18.75-draw",
+            "seed": "research-v18.75-draw|trend|2026151",
+            "hash": "1e8e3fc3",
+            "mainCount": 6,
+            "extraCount": 1,
+            "compound": false
+          },
+          "explanations": [
+            {
+              "kind": "main",
+              "number": 2,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 2,
+              "score": 0.558333333,
+              "reason": "近三段各出现 2 / 4 / 2 次，排序第 7 位。历史推荐不影响评分。同一期分散覆盖。"
+            },
+            {
+              "kind": "main",
+              "number": 9,
+              "observed": 7,
+              "expected": 5.454545454545454,
+              "miss": 4,
+              "score": 0.535,
+              "reason": "近三段各出现 2 / 3 / 2 次，排序第 10 位。历史推荐不影响评分。同一期分散覆盖。"
+            },
+            {
+              "kind": "main",
+              "number": 21,
+              "observed": 7,
+              "expected": 5.454545454545454,
+              "miss": 8,
+              "score": 0.516666667,
+              "reason": "近三段各出现 2 / 4 / 1 次，排序第 11 位。历史推荐不影响评分。同一期分散覆盖。"
+            },
+            {
+              "kind": "main",
+              "number": 22,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 0,
+              "score": 0.566666667,
+              "reason": "近三段各出现 4 / 2 / 2 次，排序第 6 位。历史推荐不影响评分。同一期分散覆盖。"
+            },
+            {
+              "kind": "main",
+              "number": 27,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 1,
+              "score": 0.566666667,
+              "reason": "近三段各出现 4 / 2 / 2 次，排序第 5 位。历史推荐不影响评分。同一期分散覆盖。"
+            },
+            {
+              "kind": "main",
+              "number": 32,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 1,
+              "score": 0.575,
+              "reason": "近三段各出现 3 / 3 / 2 次，排序第 4 位。历史推荐不影响评分。同一期分散覆盖。"
+            },
+            {
+              "kind": "extra",
+              "number": 13,
+              "observed": 2,
+              "expected": 1.875,
+              "miss": 3,
+              "score": 0.25,
+              "reason": "近三段各出现 1 / 1 / 0 次，排序第 5 位。历史推荐不影响评分。同一期分散覆盖。"
+            }
+          ],
+          "pattern": {
+            "repeat": 1,
+            "adjacent": 1
+          },
+          "bets": 1,
+          "cost": 2,
+          "summary": "副区采用与主复式不同的组合，单式独立。",
+          "shapePlan": null,
+          "shapeActual": null,
+          "softKills": null
+        },
+        {
+          "mode": "random",
+          "label": "随机基准",
+          "main": [
+            2,
+            5,
+            6,
+            15,
+            16,
+            30
+          ],
+          "extra": [
+            1
+          ],
+          "snapshot": {
+            "baseIssue": "2026151",
+            "window": 3548,
+            "policy": "research-v18.75-draw",
+            "seed": "research-v18.75-draw|random|2026151",
+            "hash": "1e8e3fc3",
+            "mainCount": 6,
+            "extraCount": 1,
+            "compound": false
+          },
+          "explanations": [
+            {
+              "kind": "main",
+              "number": 2,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 2,
+              "score": 0.558333333,
+              "reason": "独立对照，不计入主方案。"
+            },
+            {
+              "kind": "main",
+              "number": 5,
+              "observed": 7,
+              "expected": 5.454545454545454,
+              "miss": 0,
+              "score": 0.54,
+              "reason": "独立对照，不计入主方案。"
+            },
+            {
+              "kind": "main",
+              "number": 6,
+              "observed": 5,
+              "expected": 5.454545454545454,
+              "miss": 2,
+              "score": 0.4,
+              "reason": "独立对照，不计入主方案。"
+            },
+            {
+              "kind": "main",
+              "number": 15,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 0,
+              "score": 0.544047619,
+              "reason": "独立对照，不计入主方案。"
+            },
+            {
+              "kind": "main",
+              "number": 16,
+              "observed": 5,
+              "expected": 5.454545454545454,
+              "miss": 0,
+              "score": 0.473333333,
+              "reason": "独立对照，不计入主方案。"
+            },
+            {
+              "kind": "main",
+              "number": 30,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 7,
+              "score": 0.581666667,
+              "reason": "独立对照，不计入主方案。"
+            },
+            {
+              "kind": "extra",
+              "number": 1,
+              "observed": 1,
+              "expected": 1.875,
+              "miss": 10,
+              "score": 0.116666667,
+              "reason": "独立对照，不计入主方案。"
+            }
+          ],
+          "pattern": {
+            "repeat": 3,
+            "adjacent": 2
+          },
+          "bets": 1,
+          "cost": 2,
+          "summary": "独立对照，不计入主方案。",
+          "shapePlan": null,
+          "shapeActual": null,
+          "softKills": null
+        }
+      ],
+      "compoundPicks": [
+        {
+          "mode": "analyst",
+          "label": "数据研究员 A",
+          "main": [
+            2,
+            9,
+            10,
+            15,
+            17,
+            27,
+            30,
+            32
+          ],
+          "extra": [
+            3,
+            12
+          ],
+          "snapshot": {
+            "baseIssue": "2026151",
+            "window": 3548,
+            "policy": "research-v18.75-draw",
+            "seed": "research-v18.75-draw|analyst|2026151",
+            "hash": "1e8e3fc3",
+            "mainCount": 8,
+            "extraCount": 2,
+            "compound": true
+          },
+          "explanations": [
+            {
+              "kind": "main",
+              "number": 2,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 2,
+              "score": 0.558333333,
+              "reason": "近三段各出现 2 / 4 / 2 次，排序第 7 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "main",
+              "number": 9,
+              "observed": 7,
+              "expected": 5.454545454545454,
+              "miss": 4,
+              "score": 0.535,
+              "reason": "近三段各出现 2 / 3 / 2 次，排序第 10 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "main",
+              "number": 10,
+              "observed": 12,
+              "expected": 5.454545454545454,
+              "miss": 4,
+              "score": 0.656666667,
+              "reason": "近三段各出现 3 / 5 / 4 次，排序第 1 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "main",
+              "number": 15,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 0,
+              "score": 0.544047619,
+              "reason": "近三段各出现 5 / 2 / 1 次，排序第 8 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "main",
+              "number": 17,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 0,
+              "score": 0.606666667,
+              "reason": "近三段各出现 4 / 2 / 2 次，连续期斜连加 0.04，排序第 2 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "main",
+              "number": 27,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 1,
+              "score": 0.566666667,
+              "reason": "近三段各出现 4 / 2 / 2 次，排序第 5 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "main",
+              "number": 30,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 7,
+              "score": 0.581666667,
+              "reason": "近三段各出现 2 / 2 / 4 次，连续期斜连加 0.04，排序第 3 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "main",
+              "number": 32,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 1,
+              "score": 0.575,
+              "reason": "近三段各出现 3 / 3 / 2 次，排序第 4 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "extra",
+              "number": 3,
+              "observed": 2,
+              "expected": 1.875,
+              "miss": 1,
+              "score": 0.25,
+              "reason": "近三段各出现 1 / 1 / 0 次，排序第 4 位。历史推荐不影响评分。副区兼顾奇偶。"
+            },
+            {
+              "kind": "extra",
+              "number": 12,
+              "observed": 6,
+              "expected": 1.875,
+              "miss": 2,
+              "score": 0.466666667,
+              "reason": "近三段各出现 2 / 1 / 3 次，排序第 1 位。历史推荐不影响评分。副区兼顾奇偶。"
+            }
+          ],
+          "pattern": {
+            "repeat": 2,
+            "adjacent": 1
+          },
+          "bets": 56,
+          "cost": 112,
+          "summary": "新评分与分层筛选，同一套主复式只计一次。",
+          "shapePlan": null,
+          "shapeActual": null,
+          "softKills": null
+        },
+        {
+          "mode": "veteran",
+          "label": "经验研究员 B",
+          "main": [
+            2,
+            9,
+            10,
+            15,
+            17,
+            27,
+            30,
+            32
+          ],
+          "extra": [
+            3,
+            12
+          ],
+          "snapshot": {
+            "baseIssue": "2026151",
+            "window": 3548,
+            "policy": "research-v18.75-draw",
+            "seed": "research-v18.75-draw|veteran|2026151",
+            "hash": "1e8e3fc3",
+            "mainCount": 8,
+            "extraCount": 2,
+            "compound": true
+          },
+          "explanations": [
+            {
+              "kind": "main",
+              "number": 2,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 2,
+              "score": 0.558333333,
+              "reason": "近三段各出现 2 / 4 / 2 次，排序第 7 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "main",
+              "number": 9,
+              "observed": 7,
+              "expected": 5.454545454545454,
+              "miss": 4,
+              "score": 0.535,
+              "reason": "近三段各出现 2 / 3 / 2 次，排序第 10 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "main",
+              "number": 10,
+              "observed": 12,
+              "expected": 5.454545454545454,
+              "miss": 4,
+              "score": 0.656666667,
+              "reason": "近三段各出现 3 / 5 / 4 次，排序第 1 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "main",
+              "number": 15,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 0,
+              "score": 0.544047619,
+              "reason": "近三段各出现 5 / 2 / 1 次，排序第 8 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "main",
+              "number": 17,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 0,
+              "score": 0.606666667,
+              "reason": "近三段各出现 4 / 2 / 2 次，连续期斜连加 0.04，排序第 2 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "main",
+              "number": 27,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 1,
+              "score": 0.566666667,
+              "reason": "近三段各出现 4 / 2 / 2 次，排序第 5 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "main",
+              "number": 30,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 7,
+              "score": 0.581666667,
+              "reason": "近三段各出现 2 / 2 / 4 次，连续期斜连加 0.04，排序第 3 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "main",
+              "number": 32,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 1,
+              "score": 0.575,
+              "reason": "近三段各出现 3 / 3 / 2 次，排序第 4 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "extra",
+              "number": 3,
+              "observed": 2,
+              "expected": 1.875,
+              "miss": 1,
+              "score": 0.25,
+              "reason": "近三段各出现 1 / 1 / 0 次，排序第 4 位。历史推荐不影响评分。副区兼顾奇偶。"
+            },
+            {
+              "kind": "extra",
+              "number": 12,
+              "observed": 6,
+              "expected": 1.875,
+              "miss": 2,
+              "score": 0.466666667,
+              "reason": "近三段各出现 2 / 1 / 3 次，排序第 1 位。历史推荐不影响评分。副区兼顾奇偶。"
+            }
+          ],
+          "pattern": {
+            "repeat": 2,
+            "adjacent": 1
+          },
+          "bets": 56,
+          "cost": 112,
+          "summary": "新评分与分层筛选，同一套主复式只计一次。",
+          "shapePlan": null,
+          "shapeActual": null,
+          "softKills": null
+        },
+        {
+          "mode": "trend",
+          "label": "走势图独立选号 C",
+          "main": [
+            2,
+            9,
+            10,
+            15,
+            17,
+            27,
+            30,
+            32
+          ],
+          "extra": [
+            3,
+            12
+          ],
+          "snapshot": {
+            "baseIssue": "2026151",
+            "window": 3548,
+            "policy": "research-v18.75-draw",
+            "seed": "research-v18.75-draw|trend|2026151",
+            "hash": "1e8e3fc3",
+            "mainCount": 8,
+            "extraCount": 2,
+            "compound": true
+          },
+          "explanations": [
+            {
+              "kind": "main",
+              "number": 2,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 2,
+              "score": 0.558333333,
+              "reason": "近三段各出现 2 / 4 / 2 次，排序第 7 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "main",
+              "number": 9,
+              "observed": 7,
+              "expected": 5.454545454545454,
+              "miss": 4,
+              "score": 0.535,
+              "reason": "近三段各出现 2 / 3 / 2 次，排序第 10 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "main",
+              "number": 10,
+              "observed": 12,
+              "expected": 5.454545454545454,
+              "miss": 4,
+              "score": 0.656666667,
+              "reason": "近三段各出现 3 / 5 / 4 次，排序第 1 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "main",
+              "number": 15,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 0,
+              "score": 0.544047619,
+              "reason": "近三段各出现 5 / 2 / 1 次，排序第 8 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "main",
+              "number": 17,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 0,
+              "score": 0.606666667,
+              "reason": "近三段各出现 4 / 2 / 2 次，连续期斜连加 0.04，排序第 2 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "main",
+              "number": 27,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 1,
+              "score": 0.566666667,
+              "reason": "近三段各出现 4 / 2 / 2 次，排序第 5 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "main",
+              "number": 30,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 7,
+              "score": 0.581666667,
+              "reason": "近三段各出现 2 / 2 / 4 次，连续期斜连加 0.04，排序第 3 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "main",
+              "number": 32,
+              "observed": 8,
+              "expected": 5.454545454545454,
+              "miss": 1,
+              "score": 0.575,
+              "reason": "近三段各出现 3 / 3 / 2 次，排序第 4 位。历史推荐不影响评分。主区与上期开奖最多重合两个号。"
+            },
+            {
+              "kind": "extra",
+              "number": 3,
+              "observed": 2,
+              "expected": 1.875,
+              "miss": 1,
+              "score": 0.25,
+              "reason": "近三段各出现 1 / 1 / 0 次，排序第 4 位。历史推荐不影响评分。副区兼顾奇偶。"
+            },
+            {
+              "kind": "extra",
+              "number": 12,
+              "observed": 6,
+              "expected": 1.875,
+              "miss": 2,
+              "score": 0.466666667,
+              "reason": "近三段各出现 2 / 1 / 3 次，排序第 1 位。历史推荐不影响评分。副区兼顾奇偶。"
+            }
+          ],
+          "pattern": {
+            "repeat": 2,
+            "adjacent": 1
+          },
+          "bets": 56,
+          "cost": 112,
+          "summary": "新评分与分层筛选，同一套主复式只计一次。",
+          "shapePlan": null,
+          "shapeActual": null,
+          "softKills": null
+        },
+        {
+          "mode": "random",
+          "main": [
+            3,
+            5,
+            8,
+            11,
+            17,
+            19,
+            31,
+            33
+          ],
+          "extra": [
+            4,
+            10
+          ],
+          "bets": 56,
+          "cost": 112,
+          "policy": "seeded-compound-control-v1",
+          "createdAt": "2026-12-31T20:59:22.765Z"
+        }
+      ],
+      "featureSnapshot": {
+        "previousIssue": "2026151",
+        "policy": "research-v18.75-draw",
+        "patternHistory": {
+          "sample": 59,
+          "meanRepeat": 1.2033898305084745,
+          "meanAdjacent": 0.9322033898305084,
+          "currentAdjacent": 2,
+          "previousMain": [
+            5,
+            15,
+            16,
+            17,
+            22,
+            31
+          ],
+          "records": [
+            {
+              "issue": "2026151",
+              "repeat": 2,
+              "adjacent": 2
+            },
+            {
+              "issue": "2026150",
+              "repeat": 1,
+              "adjacent": 0
+            },
+            {
+              "issue": "2026149",
+              "repeat": 1,
+              "adjacent": 0
+            },
+            {
+              "issue": "2026148",
+              "repeat": 2,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026147",
+              "repeat": 0,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026146",
+              "repeat": 0,
+              "adjacent": 0
+            },
+            {
+              "issue": "2026145",
+              "repeat": 2,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026144",
+              "repeat": 2,
+              "adjacent": 2
+            },
+            {
+              "issue": "2026143",
+              "repeat": 2,
+              "adjacent": 0
+            },
+            {
+              "issue": "2026142",
+              "repeat": 1,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026141",
+              "repeat": 1,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026140",
+              "repeat": 0,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026139",
+              "repeat": 1,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026138",
+              "repeat": 1,
+              "adjacent": 0
+            },
+            {
+              "issue": "2026137",
+              "repeat": 1,
+              "adjacent": 0
+            },
+            {
+              "issue": "2026136",
+              "repeat": 2,
+              "adjacent": 0
+            },
+            {
+              "issue": "2026135",
+              "repeat": 1,
+              "adjacent": 0
+            },
+            {
+              "issue": "2026134",
+              "repeat": 2,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026133",
+              "repeat": 1,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026132",
+              "repeat": 0,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026131",
+              "repeat": 1,
+              "adjacent": 0
+            },
+            {
+              "issue": "2026130",
+              "repeat": 2,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026129",
+              "repeat": 2,
+              "adjacent": 0
+            },
+            {
+              "issue": "2026128",
+              "repeat": 1,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026127",
+              "repeat": 3,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026126",
+              "repeat": 1,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026125",
+              "repeat": 0,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026124",
+              "repeat": 0,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026123",
+              "repeat": 2,
+              "adjacent": 2
+            },
+            {
+              "issue": "2026122",
+              "repeat": 2,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026121",
+              "repeat": 1,
+              "adjacent": 0
+            },
+            {
+              "issue": "2026120",
+              "repeat": 0,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026119",
+              "repeat": 2,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026118",
+              "repeat": 1,
+              "adjacent": 2
+            },
+            {
+              "issue": "2026117",
+              "repeat": 1,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026116",
+              "repeat": 1,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026115",
+              "repeat": 2,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026114",
+              "repeat": 2,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026113",
+              "repeat": 2,
+              "adjacent": 2
+            },
+            {
+              "issue": "2026112",
+              "repeat": 0,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026111",
+              "repeat": 1,
+              "adjacent": 2
+            },
+            {
+              "issue": "2026110",
+              "repeat": 1,
+              "adjacent": 0
+            },
+            {
+              "issue": "2026109",
+              "repeat": 0,
+              "adjacent": 0
+            },
+            {
+              "issue": "2026108",
+              "repeat": 0,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026107",
+              "repeat": 0,
+              "adjacent": 0
+            },
+            {
+              "issue": "2026106",
+              "repeat": 3,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026105",
+              "repeat": 1,
+              "adjacent": 2
+            },
+            {
+              "issue": "2026104",
+              "repeat": 2,
+              "adjacent": 3
+            },
+            {
+              "issue": "2026103",
+              "repeat": 1,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026102",
+              "repeat": 1,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026101",
+              "repeat": 1,
+              "adjacent": 3
+            },
+            {
+              "issue": "2026100",
+              "repeat": 1,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026099",
+              "repeat": 1,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026098",
+              "repeat": 2,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026097",
+              "repeat": 2,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026096",
+              "repeat": 2,
+              "adjacent": 0
+            },
+            {
+              "issue": "2026095",
+              "repeat": 1,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026094",
+              "repeat": 2,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026093",
+              "repeat": 0,
+              "adjacent": 1
+            },
+            {
+              "issue": "2026092",
+              "repeat": 0,
+              "adjacent": 1
+            }
+          ],
+          "repeatDistribution": {
+            "0": 12,
+            "1": 25,
+            "2": 20,
+            "3": 2,
+            "4": 0,
+            "5": 0,
+            "6": 0
+          },
+          "adjacentDistribution": {
+            "0": 15,
+            "1": 35,
+            "2": 7,
+            "3": 2,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "method": "V18.75 只按开奖历史评分，分层筛选，同期分散，历次推荐不干预。"
+      },
+      "origin": "Public pre-draw workbench record; no private device records",
+      "format70": 1,
+      "shape62": {
+        "rule": "adjacent-62.1",
+        "g": "ssq",
+        "base": "2026151",
+        "start": "2003001",
+        "size": 3548,
+        "date": "2027-01-03",
+        "id": "3a9251d2",
+        "stamp": "2026-12-31T20:59:22.765Z",
+        "original": [
+          "2,9,10,15,17,27,30,32|3,12",
+          "4,5,16,21,22,29|8",
+          "5,10,15,17,26,30|10",
+          "2,9,21,22,27,32|13"
+        ],
+        "main": {
+          "single": {
+            "odd": [
+              "4:2",
+              865,
+              {
+                "4:2": 218,
+                "3:3": 306,
+                "5:1": 66,
+                "1:5": 58,
+                "2:4": 198,
+                "6:0": 13,
+                "0:6": 6
+              }
+            ],
+            "big": [
+              "3:3",
+              1252,
+              {
+                "3:3": 433,
+                "4:2": 317,
+                "2:4": 305,
+                "5:1": 113,
+                "1:5": 68,
+                "0:6": 8,
+                "6:0": 8
+              }
+            ],
+            "sum": [
+              "92–111",
+              1273,
+              {
+                "92–111": 457,
+                "112–131": 283,
+                "52–71": 96,
+                "132–151": 88,
+                "72–91": 331,
+                "32–51": 9,
+                "152–171": 9
+              }
+            ],
+            "span": [
+              "25–29",
+              1399,
+              {
+                "25–29": 597,
+                "20–24": 398,
+                "30–32": 167,
+                "15–19": 187,
+                "10–14": 48,
+                "5–9": 2
+              }
+            ],
+            "zone": [
+              "1:4:1",
+              130,
+              {
+                "1:1:4": 6,
+                "2:3:1": 14,
+                "2:1:3": 11,
+                "2:2:2": 22,
+                "3:1:2": 14,
+                "4:1:1": 4,
+                "4:2:0": 1,
+                "1:2:3": 8,
+                "0:2:4": 2,
+                "1:4:1": 2,
+                "0:3:3": 5,
+                "1:3:2": 11,
+                "3:2:1": 12,
+                "2:0:4": 1,
+                "0:4:2": 6,
+                "4:0:2": 2,
+                "5:1:0": 1,
+                "3:3:0": 2,
+                "5:0:1": 2,
+                "3:0:3": 2,
+                "2:4:0": 1,
+                "0:1:5": 1
+              }
+            ],
+            "prime": [
+              "3:3:0",
+              684,
+              {
+                "2:4:0": 198,
+                "4:2:0": 39,
+                "1:5:0": 120,
+                "0:6:0": 29,
+                "3:2:1": 34,
+                "4:1:1": 7,
+                "3:3:0": 140,
+                "2:3:1": 57,
+                "1:4:1": 50,
+                "5:1:0": 3,
+                "0:5:1": 7
+              }
+            ],
+            "road": [
+              "1:3:2",
+              323,
+              {
+                "2:2:2": 60,
+                "1:3:2": 19,
+                "4:1:1": 11,
+                "1:4:1": 17,
+                "0:3:3": 9,
+                "2:1:3": 29,
+                "3:2:1": 23,
+                "1:2:3": 36,
+                "3:1:2": 33,
+                "4:2:0": 7,
+                "2:3:1": 24,
+                "2:4:0": 6,
+                "3:0:3": 9,
+                "1:1:4": 11,
+                "3:3:0": 6,
+                "5:0:1": 2,
+                "0:4:2": 3,
+                "1:0:5": 1,
+                "0:2:4": 5,
+                "4:0:2": 4,
+                "1:5:0": 2,
+                "2:0:4": 5,
+                "0:5:1": 1
+              }
+            ]
+          },
+          "joint": [
+            "3:3 / 4:2",
+            292,
+            {
+              "3:3 / 4:2": 29,
+              "1:5 / 2:4": 4,
+              "3:3 / 2:4": 24,
+              "3:3 / 3:3": 33,
+              "2:4 / 1:5": 7,
+              "0:6 / 2:4": 1,
+              "2:4 / 2:4": 10,
+              "4:2 / 1:5": 3,
+              "0:6 / 3:3": 1,
+              "2:4 / 5:1": 8,
+              "4:2 / 4:2": 19,
+              "2:4 / 3:3": 21,
+              "3:3 / 5:1": 11,
+              "1:5 / 4:2": 4,
+              "4:2 / 3:3": 25,
+              "5:1 / 3:3": 13,
+              "4:2 / 2:4": 24,
+              "2:4 / 4:2": 13,
+              "5:1 / 2:4": 10,
+              "5:1 / 4:2": 7,
+              "4:2 / 5:1": 2,
+              "5:1 / 5:1": 2,
+              "3:3 / 1:5": 6,
+              "4:2 / 6:0": 2,
+              "5:1 / 6:0": 1,
+              "1:5 / 3:3": 4,
+              "6:0 / 3:3": 1,
+              "3:3 / 0:6": 1,
+              "2:4 / 6:0": 1,
+              "5:1 / 1:5": 1,
+              "3:3 / 6:0": 2,
+              "4:2 / 0:6": 1,
+              "1:5 / 5:1": 1
+            }
+          ]
+        },
+        "extra": {
+          "single": {
+            "odd": [
+              "0:1",
+              1756,
+              {
+                "1:0": 886,
+                "0:1": 870
+              }
+            ],
+            "big": [
+              "0:1",
+              1759,
+              {
+                "0:1": 879,
+                "1:0": 880
+              }
+            ],
+            "sum": [
+              "08",
+              208,
+              {
+                "10": 16,
+                "11": 18,
+                "12": 9,
+                "13": 7,
+                "14": 7,
+                "15": 17,
+                "16": 10,
+                "05": 18,
+                "08": 17,
+                "04": 17,
+                "02": 13,
+                "01": 13,
+                "06": 16,
+                "09": 13,
+                "07": 11,
+                "03": 6
+              }
+            ],
+            "zone": [
+              "0:1:0",
+              1080,
+              {
+                "0:0:1": 355,
+                "0:1:0": 322,
+                "1:0:0": 403
+              }
+            ],
+            "prime": [
+              "0:1:0",
+              1999,
+              {
+                "1:0:0": 732,
+                "0:1:0": 1135,
+                "0:0:1": 132
+              }
+            ],
+            "road": [
+              "0:0:1",
+              1090,
+              {
+                "1:0:0": 354,
+                "0:1:0": 397,
+                "0:0:1": 339
+              }
+            ]
+          },
+          "joint": [
+            "0:1 / 0:1",
+            858,
+            {
+              "1:0 / 0:1": 207,
+              "0:1 / 1:0": 200,
+              "0:1 / 0:1": 224,
+              "1:0 / 1:0": 227
+            }
+          ]
+        }
+      },
+      "v187Compound": {
+        "createdAt": "2026-12-31T20:59:23.721Z",
+        "targetIssue": "2026152",
+        "targetDate": "2027-01-03",
+        "baseIssue": "2026151",
+        "mode": "multi",
+        "policy": "V18.7-lock-multiwindow-soft-kill-penalty",
+        "main": [
+          4,
+          10,
+          13,
+          15,
+          22,
+          27,
+          30
+        ],
+        "extra": [
+          2,
+          8,
+          11,
+          12
+        ],
+        "softKills": {
+          "main": [
+            8,
+            28,
+            3,
+            23
+          ],
+          "extra": [
+            7
+          ]
+        },
+        "bets": 28,
+        "cost": 56,
+        "source": "GitHub Actions before-draw public record",
+        "explain": "只使用已开奖的10/30/60/120期频率，软杀号减分而非禁止；分数不是开奖概率。"
+      }
     }
   ],
   "summary": {
     "ssq": {
-      "settled": 25,
+      "settled": 26,
       "pending": 1,
       "byMode": {
         "analyst": {
-          "n": 25,
-          "meanMain": 1.44,
-          "meanExtra": 0.04
+          "n": 26,
+          "meanMain": 1.5,
+          "meanExtra": 0.077
         },
         "veteran": {
-          "n": 25,
-          "meanMain": 1.36,
-          "meanExtra": 0.04
+          "n": 26,
+          "meanMain": 1.385,
+          "meanExtra": 0.038
         },
         "trend": {
-          "n": 25,
-          "meanMain": 1.2,
-          "meanExtra": 0.12
+          "n": 26,
+          "meanMain": 1.231,
+          "meanExtra": 0.115
         },
         "random": {
-          "n": 25,
-          "meanMain": 1.12,
-          "meanExtra": 0.08
+          "n": 26,
+          "meanMain": 1.154,
+          "meanExtra": 0.077
         }
       }
     },
@@ -188740,14 +191246,14 @@
   "note": "Empty initial public record. First GitHub Actions run may produce a future draw prediction when upstream data is fresh. No retrospective live claims.",
   "diagnostics": {
     "ssq": {
-      "latest": "2026150",
-      "target": "2026-12-31",
-      "readiness": "已核对当前规则，同期不重复生成"
+      "latest": "2026151",
+      "target": "2027-01-03",
+      "readiness": "已按开奖历史评分，历史推荐不干预"
     },
     "dlt": {
       "latest": "2026150",
       "target": "2027-01-02",
-      "readiness": "已按开奖历史评分，历史推荐不干预"
+      "readiness": "已核对当前规则，同期不重复生成"
     }
   },
   "superseded": [

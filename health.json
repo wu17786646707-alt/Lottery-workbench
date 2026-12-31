@@ -1,28 +1,28 @@
 {
   "schema": "lottery-health-v1",
-  "generatedAt": "2026-12-31T09:22:54.774Z",
+  "generatedAt": "2026-12-31T20:59:22.765Z",
   "games": {
     "ssq": {
-      "latestIssue": "2026150",
-      "latestDate": "2026-12-29",
-      "expectedBySchedule": "2026-12-29",
-      "sourceRows": 3547,
-      "independentlyVerified": 49,
+      "latestIssue": "2026151",
+      "latestDate": "2026-12-31",
+      "expectedBySchedule": "2026-12-31",
+      "sourceRows": 3548,
+      "independentlyVerified": 50,
       "sourceVerification": "cross-checked",
-      "lastCheckAt": "2026-12-31T09:22:54.774Z",
-      "firstObservedAt": "2026-12-29T21:25:55.804Z",
+      "lastCheckAt": "2026-12-31T20:59:22.765Z",
+      "firstObservedAt": "2026-12-31T20:59:22.765Z",
       "statusCode": "on-schedule",
       "delayDays": 0,
       "freshness": "最新开奖覆盖常规日程",
-      "settlement": "已核对25条，暂无逾期待核对记录",
+      "settlement": "已核对26条，暂无逾期待核对记录",
       "officialError": "",
       "mirrorError": "",
       "activePlan": {
-        "id": "c2bfc181",
+        "id": "3a9251d2",
         "rule": "research-v18.75-draw",
-        "baseIssue": "2026150",
-        "targetDate": "2026-12-31",
-        "createdAt": "2026-12-29T21:25:55.804Z"
+        "baseIssue": "2026151",
+        "targetDate": "2027-01-03",
+        "createdAt": "2026-12-31T20:59:22.765Z"
       }
     },
     "dlt": {
@@ -32,7 +32,7 @@
       "sourceRows": 2968,
       "independentlyVerified": 5,
       "sourceVerification": "cross-checked",
-      "lastCheckAt": "2026-12-31T09:22:54.774Z",
+      "lastCheckAt": "2026-12-31T20:59:22.765Z",
       "firstObservedAt": "2026-12-30T20:50:51.877Z",
       "statusCode": "on-schedule",
       "delayDays": 0,
