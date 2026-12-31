@@ -1,6 +1,6 @@
 {
   "schema": "lottery-static-v12",
-  "generatedAt": "2026-12-30T20:50:49.507396+00:00",
+  "generatedAt": "2026-12-31T09:22:53.173119+00:00",
   "ssq": [
     {
       "issue": "2026150",
@@ -67460,10 +67460,11 @@
         8,
         9
       ],
+      "verification": "cross-checked",
       "sources": [
-        "上海体彩 第26150期开奖公告 https://www.shsportslottery.com/dlt/kjgg.html"
-      ],
-      "verification": "official-only"
+        "yangxb919/lottery-data (来源声明500.com)",
+        "上海体彩 26150 期 https://www.shsportslottery.com/dlt/kjgg.html"
+      ]
     },
     {
       "issue": "2026149",
@@ -123864,21 +123865,19 @@
       "primaryOfficialError": "HTTP Error 403: Forbidden"
     },
     "dlt": {
-      "status": "尚无交叉核验；官方单源补入0期；其余单源",
+      "status": "最新一期镜像与上海体彩交叉核验通过",
       "officialRows": 0,
-      "checked": 0,
+      "checked": 5,
       "conflicts": 0,
       "mirrorSource": "yangxb919/lottery-data",
       "mirrorError": "",
       "officialError": "HTTP Error 567: Unknown Status",
       "latestIssue": "2026150",
       "rows": 2968,
-      "supplement56": {
+      "check74": {
         "issue": "2026150",
-        "sources": [
-          "上海体彩 第26150期开奖公告 https://www.shsportslottery.com/dlt/kjgg.html"
-        ],
-        "time": "2026-12-30T20:50:46.112169+00:00"
+        "source": "https://www.shsportslottery.com/dlt/kjgg.html",
+        "time": "2026-12-31T09:22:49.321900+00:00"
       }
     }
   },
